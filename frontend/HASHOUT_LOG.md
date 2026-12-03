@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The workspace replaces the template's notes, starting with the strip of pictures · 0.3.0 (src/ui/workspace.ts, src/styles/workspace.css, src/main.ts, index.html; removed src/ui/notes-view.ts, src/styles/notes.css)
+
+The main area held the template's notes list, which FormDepth never needed; the notes commands stay in the engine (the template's document and undo still work under them), but their view and its stylesheet are gone. The workspace is a fixed grid: a bar across the top for the run controls, the strip of pictures on the left, the stage in the middle and the side column for results on the right. Each column has a set width and each row a set height, so filling any of them never moves another. The strip's rows are made once per item by `patchList` and are all one height (56 px) whatever their text. A thumbnail's bytes are fetched once, decoded off screen, and only then given to the row's image, whose box is reserved and hidden until then, so a row never shows a half-painted or broken picture; object URLs are let go when their item leaves. Selection is a class and `aria-selected` on two rows, kept in local storage, and arrow keys move it. Below 980 px the side column folds away.
+
 ## The project store follows the engine's project by revision · 0.3.0 (src/ui/project-store.ts)
 
 The window holds one copy of the project snapshot. It reloads when a `project` event names a revision it does not have and when the live channel reopens, and tells its listeners only when the revision moved, so a burst of events during a batch (each finished picture is one) makes one paint per change, and an agent's `project.add` over MCP shows in the window the same way a drop does. Overlapping loads fold into one more load. Nothing paints from it yet; the workspace reads it next.

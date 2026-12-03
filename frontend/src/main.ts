@@ -6,7 +6,7 @@ import './ui/preferences';
 import './ui/topbar';
 import './ui/menu';
 import './ui/side-panel';
-import './ui/notes-view';
+import './ui/workspace';
 import './ui/status';
 import './dock-adapter';
 
