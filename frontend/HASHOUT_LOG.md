@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The menu's mask and the wire's shade read their colour from tokens · 0.2.0 (src/styles/tokens.css, src/styles/menu.css, src/styles/prefs.css)
+
+The kit's checker held clause 4.16 (no raw colour in CSS outside a custom property) against two lines: the menu's mask wrote `#000` and `rgb(0 0 0 / calc(1 - var(--menu-more)))`, and the wire's shade `#000000`. Both are black on purpose, a mask's ink and a shadow, and not theme colours, so two tokens hold them, `--mask-ink` and `--wire-shade`, in every theme. The fading stop is now `color-mix(in srgb, var(--mask-ink) calc((1 - var(--menu-more)) * 100%), transparent)`, which resolves to the same colours (Chrome computes `rgb(0, 0, 0)` and, with the hint showing, a fully transparent black at the bottom) and still animates through the registered `--menu-more`. Checked again in headless Chrome at the five sizes: the same tops, heights and hint as before, and the checker reports no SHOULD clause not held.
+
 ## Leaving Home skips a disabled control when it places the focus · 0.2.0 (src/ui/home.ts)
 
 The focus fix above chose the workspace's first `input` or `button`, and in the notes view that is Clear, which is disabled while the list is empty; a disabled button refuses the focus, so in headless Chrome, leaving Home by pressing Enter on Workspace still left the focus on the body. The selector now skips disabled controls, so the focus lands in the note field. Checked the same way after the change.

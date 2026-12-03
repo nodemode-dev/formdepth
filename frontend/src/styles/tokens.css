@@ -38,6 +38,8 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --mask-ink: #000000;
+  --wire-shade: #000000;
 }
 
 :root[data-theme="light"] {
