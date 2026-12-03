@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The model catalogue pins every file to a revision, a size and a SHA-256 · 0.3.0 (app/models/catalogue.py)
+
+Each model names its publisher's Hugging Face repository, one commit of it, and each file it needs with the byte count and SHA-256 that commit serves, read from the Hub's API and from the files themselves. A download is asked for at that commit (`/resolve/<revision>/<path>`), never at `main`, so a later upload under the same name cannot change what FormDepth fetches without a new catalogue entry. The group comes from the licence alone: Apache-2.0 and MIT are free to use, anything else is the person's choice and needs their acceptance before a download. DA3-LARGE-1.1 is free to use: at the pinned revision its model card front matter and the Hub's metadata both say Apache-2.0, and the repository holds no other licence file; the publisher's GitHub table says CC BY-NC 4.0, which the entry's note and NOTICE.md record. The person chose to follow the repository's own declaration. DA3 entries carry `config.json` as well as the weights, since the network is built from it. DA3 runs at 504 (a multiple of its 14-pixel patch), V2 at 518. The metric entries are flagged so the writers can say metres.
+
 ## Depth Anything V2's network code is vendored for the torch path · 0.3.0 (vendor/depth_anything_v2/)
 
 Small runs on ONNX Runtime from the community's ONNX export, but Base and Large are published only as PyTorch checkpoints (`depth_anything_v2_vitb.pth`, `depth_anything_v2_vitl.pth`), which need the network that wrote them. The publisher's `depth_anything_v2` folder (Apache-2.0, at a561b84) is copied unchanged with its LICENSE. It imports only torch, torchvision, numpy and OpenCV, all of which the model runtime already brings. The same code also runs Small's `.pth` when torch is present, which keeps a second route for the one model that has both.

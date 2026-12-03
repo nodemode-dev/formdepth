@@ -34,7 +34,20 @@ Source files copied unchanged, each folder with its own licence file beside it.
 
 ### Model weights
 
-FormDepth distributes no model weights. A model the person chooses is downloaded from its publisher's Hugging Face repository at that moment, under the publisher's own licence, which the window shows before the download. Each model gets a row here, with its source, licence and whether it is free to use or the person's choice, before it enters the catalogue. None is listed yet: the catalogue arrives in 0.3.0.
+FormDepth distributes no model weights. A model the person chooses is downloaded from its publisher's Hugging Face repository at that moment, under the publisher's own licence, which the window shows before the download. Each model gets a row here, with its source, licence and whether it is free to use or the person's choice, before it enters the catalogue. Each is pinned to one revision and every file to its size and SHA-256, in `backend/app/models/catalogue.py`.
+
+| Model | Source (Hugging Face, pinned revision) | Licence | In FormDepth |
+| --- | --- | --- | --- |
+| Depth Anything V2 Small (ONNX export) | onnx-community/depth-anything-v2-small at 4472b73 | Apache-2.0 | free to use |
+| Depth Anything V2 Base | depth-anything/Depth-Anything-V2-Base at a4e71a6 | CC BY-NC 4.0 | your choice |
+| Depth Anything V2 Large | depth-anything/Depth-Anything-V2-Large at cbbb86a | CC BY-NC 4.0 | your choice |
+| Depth Anything 3 Small | depth-anything/DA3-SMALL at e08cab6 | Apache-2.0 | free to use |
+| Depth Anything 3 Base | depth-anything/DA3-BASE at f4a6c9b | Apache-2.0 | free to use |
+| Depth Anything 3 Large 1.1 | depth-anything/DA3-LARGE-1.1 at 0e109ae | Apache-2.0, as its model card and metadata declare at this revision (the publisher's GitHub table says CC BY-NC 4.0) | free to use |
+| Depth Anything 3 Mono Large | depth-anything/DA3MONO-LARGE at f465978 | Apache-2.0 | free to use |
+| Depth Anything 3 Metric Large | depth-anything/DA3METRIC-LARGE at 4010e39 | Apache-2.0 | free to use |
+| Depth Anything 3 Giant 1.1 | depth-anything/DA3-GIANT-1.1 at 72ee9f8 | CC BY-NC 4.0 | your choice |
+| Depth Anything 3 Nested Giant Large 1.1 | depth-anything/DA3NESTED-GIANT-LARGE-1.1 at b2359bd | CC BY-NC 4.0 | your choice |
 
 ### Window (frontend)
 
