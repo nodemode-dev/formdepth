@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The float TIFF holds the 0..1 map as 32-bit floats, one channel · 0.3.0 (app/depth/writers.py)
+
+The predecessor's float output (its issue #19) was cast to integers on the way out. `tiff32` hands OpenCV a contiguous single-channel float32 array, which its TIFF encoder writes as 32-bit IEEE samples, uncompressed. It holds the same near-white 0..1 map as the PNGs, at full precision, which is what compositing and displacement in Blender and the like expect from a float map. The model's raw values (metres for the metric models) go to EXR instead. Checked: the photo's map read back as float32 with no difference at all from what was written, from 0.0 to 1.0.
+
 ## 16-bit PNG spans 0 to 65535 and every file is written whole or not at all · 0.3.0 (app/depth/writers.py)
 
 The predecessor's 16-bit output was black (its issue #15): a float map was cast to 16 bits without being scaled, so every pixel was 0 or 1. Here the writers take the 0..1 map from `normalise.unit` and scale it by 65535 (or 255), rounded, so near and far use the full range. OpenCV encodes to bytes in memory and Python writes them, which works for any path on any system (`cv2.imwrite` cannot write a path outside the code page on Windows). Each file goes to `<name>.part` and is renamed when complete, so a crash or a full disk never leaves a half file that looks like a result. Checked on the photo's V2 map: the 16-bit PNG read back as uint16 from 0 to 65535 and equal to the scaled map, the 8-bit from 0 to 255.

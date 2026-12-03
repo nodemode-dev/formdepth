@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
 
-FORMATS = ("png16", "png8")
-SUFFIX = {"png16": ".png", "png8": ".png"}
+FORMATS = ("png16", "png8", "tiff32")
+SUFFIX = {"png16": ".png", "png8": ".png", "tiff32": ".tiff"}
 
 
 def _put(target: Path, data: bytes) -> Path:
@@ -33,6 +33,12 @@ def png8(target: Path, unit) -> Path:
     import numpy as np
 
     return _put(target, _encode(".png", np.round(unit * 255.0).astype(np.uint8)))
+
+
+def tiff32(target: Path, unit) -> Path:
+    import numpy as np
+
+    return _put(target, _encode(".tiff", np.ascontiguousarray(unit, dtype=np.float32)))
 
 
 def write(fmt: str, target: Path, unit, raw=None) -> Path:
