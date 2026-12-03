@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The theme, accent and density are in place before the first paint · 0.2.0 (index.html)
+
+A module script runs after the first paint, so a theme applied only by `themes.ts` would show Studio Dark for a frame and then switch. The page's first, classic script now reads `nodemode_ui_settings` and writes the profile's base tokens, `--surface-2`, the accent, `data-theme="light"` for Light and Sand, `data-oled` for AMOLED and the density class, as FormDeck's page does. It carries its own copy of the sixteen profiles as short arrays, in the order `--bg-primary`, `--bg-secondary`, `--bg-tertiary`, `--border-color`, `--border-light`, `--text-primary`, `--text-secondary`, `--text-muted`, `--canvas-bg`, `--grid-color`, then the surface; a profile changed in `src/ui/theme-profiles.ts` must change here too. The root's own background reads `--bg-primary`, so the space past the body is the theme's and not a fixed dark grey. Checked under 4x CPU and slow-network throttling with AMOLED, a green accent and Compact saved: the first animation frame already read `--bg-primary` `#000000`, the accent, `data-oled` and the density class, and the load had no layout shift.
+
 ## The tab shows FormDepth's mark · 0.2.0 (index.html, public/formdepth-mark.svg)
 
 The page named an empty icon until the app had its own. `public/formdepth-mark.svg` is a byte copy of `assets/formdepth_mark.svg`, the stand-in icon's source, and the page names it as an SVG icon; the browser asks for it once and the engine serves it from the built window. When the owner's own icon arrives, both files change together.
