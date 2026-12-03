@@ -9,6 +9,7 @@ import { onAppearance, setAccent, setDensity, setProfile } from './themes';
 const ORDER = ['General', 'Appearance', 'Agents'] as const;
 type Section = typeof ORDER[number];
 const ICONS: Record<Section, string> = { General: 'sliders', Appearance: 'palette', Agents: 'agent' };
+const RAIL_KEY = 'formdepth.prefsRailCollapsed';
 const DENSITIES: ReadonlyArray<readonly [Density, string]> = [['compact', 'Compact'], ['standard', 'Standard'], ['comfortable', 'Comfortable']];
 
 const group = (label: string, rows: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${rows}</section>`;
@@ -67,8 +68,19 @@ class PreferencesDialog extends Dialog {
     this.body.classList.add('ui-prefs-body');
     this.body.appendChild(box);
     q(this.frame, '.ui-dialog-head').prepend(el(`<span class="ui-prefs-headicon">${icon('settings')}</span>`));
+    const fold = el<HTMLButtonElement>(`<button class="ui-prefs-fold" type="button">${icon('fold')}</button>`);
+    let collapsed = stored(RAIL_KEY) === '1';
+    const paintRail = (): void => {
+      setClass(this.frame, 'is-rail-collapsed', collapsed);
+      const words = collapsed ? 'Expand the section names' : 'Collapse the section names';
+      setAttr(fold, 'title', words);
+      setAttr(fold, 'aria-label', words);
+      setAttr(fold, 'aria-expanded', String(!collapsed));
+    };
+    fold.addEventListener('click', () => { collapsed = !collapsed; store(RAIL_KEY, collapsed ? '1' : '0'); paintRail(); this.queueWire(); });
+    paintRail();
     this.rail = el('<div class="ui-prefs-rail"></div>');
-    this.rail.append(this.nav);
+    this.rail.append(this.nav, fold);
     const wire = el('<svg class="ui-prefs-wire" aria-hidden="true"><path class="ui-prefs-wire-shade"></path><path class="ui-prefs-wire-line"></path></svg>');
     this.port = el('<span class="ui-prefs-port" aria-hidden="true"></span>');
     this.frame.append(this.rail, wire, this.port);

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The rail folds down to its icons, and stays that way · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+A button under the tabs collapses the rail to 60 pixels of icons, each tab a square, and turns its double chevron to point back; the panel takes the room it frees, keeping the pair centred, and the wire is redrawn from the narrower tab. The state is kept in `formdepth.prefsRailCollapsed` and applied when the dialog is made, before it is ever shown. The button's title, label and `aria-expanded` say which way it will go.
+
 ## A section folds by its head · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 Each section's head is a button that hides its body (`hidden`, `aria-expanded`) and turns its chevron a quarter; the card keeps its head, so the column gets shorter and the sections below move up, which the person asked for with the click. Going to a folded section from the rail opens it first. A fold redraws the wire and asks the spy again, since the current section may have changed under the column's top.
