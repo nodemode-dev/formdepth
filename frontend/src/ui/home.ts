@@ -62,11 +62,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 </div>
 <div class="ui-home-page" data-view="models" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Models</h1><p class="ui-home-sub">No model comes with FormDepth. You download each one from its publisher on Hugging Face when you want it.</p></div></div>
-<div class="ui-home-grid ui-home-grid-2">
-<article class="ui-home-card"><span class="ui-home-card-icon">${icon('depth')}</span><h3 class="ui-home-card-title">Free to use</h3><p class="ui-home-card-text">Models whose licence lets you use them for anything, commercial work included: Depth Anything 3 Small, Base, Mono Large and Metric Large, Depth Anything V2 Small, Video Depth Anything Small, MoGe-2 and SAM 2.1.</p></article>
-<article class="ui-home-card"><span class="ui-home-card-icon">${icon('info')}</span><h3 class="ui-home-card-title">Your choice</h3><p class="ui-home-card-text">Models for non-commercial or research use only, such as the larger Depth Anything models. Each shows its licence, and downloads only after you accept it. They are never the default.</p></article>
-</div>
-<div class="ui-home-empty">${icon('depth')}<span>The catalogue, with sizes, licences and downloads, arrives in FormDepth 0.3.0.</span></div>
+<div class="ui-models" aria-live="polite"></div>
 </div>
 </div>
 </section>`;
