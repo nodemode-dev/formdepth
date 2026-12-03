@@ -11,6 +11,9 @@ HELP = """usage: formdepth-engine <command> [options]
   commands [FILTER]                  print the command catalogue as JSON
   run NAME [PARAMS]                  run a command; PARAMS is a JSON object, or key=value words
   doc                                print the notes and the revision
+  depth run PICTURE... [--model ID] [--size N] [--formats LIST] [--colour-map NAME] [--out DIR] [--far-white]
+                                     make depth maps here, without the engine, beside each picture or in
+                                     DIR; model dav2-small and formats png16,tiff32 when omitted
   undo [N]                           undo the last N changes (1 when omitted)
   redo [N]                           redo N changes undo took back
   mcp [--connect HOST:PORT|auto] [--headless]
@@ -229,7 +232,42 @@ def cmd_mcp(pos: list, opts: dict) -> int:
     return stdio.serve_headless()
 
 
-COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo")}
+def cmd_depth(pos: list, opts: dict) -> dict:
+    if not pos or pos[0] != "run" or len(pos) < 2:
+        raise Usage("depth run PICTURE... --model ID [--size N] [--formats png16,tiff32] [--colour-map NAME] [--out DIR] [--far-white]")
+    from pathlib import Path
+
+    from app.depth import jobs, service, writers
+    from app.depth.normalise import FlatMap
+
+    model = opts.get("--model") or "dav2-small"
+    formats = [w.strip() for w in (opts.get("--formats") or ",".join(jobs.DEFAULT_FORMATS)).split(",") if w.strip()]
+    unknown = [f for f in formats if f not in writers.FORMATS]
+    if unknown:
+        raise Usage("--formats takes %s, not %s." % (", ".join(writers.FORMATS), ", ".join(unknown)))
+    raw_size = opts.get("--size") or "0"
+    if not raw_size.isdigit():
+        raise Usage("--size is a whole number, not %s." % raw_size)
+    base = Path(os.environ.get("FORMDEPTH_CALLER_DIR") or os.getcwd())
+    folder = Path(opts["--out"]).expanduser() if opts.get("--out") else None
+    made = []
+    for word in pos[1:]:
+        picture = Path(word).expanduser()
+        picture = picture if picture.is_absolute() else base / picture
+        target = folder if folder is not None else picture.parent
+        target = target if target.is_absolute() else base / target
+        try:
+            result = service.estimate(model, picture, int(raw_size) or None)
+            written = service.write_all(result, target, picture.stem, formats, opts.get("--colour-map") or "", not opts.get("--far-white"))
+        except (service.Refused, FlatMap, ValueError) as exc:
+            raise Failed("%s: %s" % (picture.name, exc))
+        written.update({"picture": str(picture), "model": model})
+        made.append(written)
+    return {"ok": True, "results": made}
+
+
+COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "depth": cmd_depth}
+SPLITS = {"depth": (("--settings-dir", "--model", "--size", "--formats", "--colour-map", "--out"), ("--compact", "--far-white"))}
 
 
 def main(argv: list) -> int:
@@ -248,7 +286,7 @@ def main(argv: list) -> int:
         err("Unknown command %s. Run formdepth-engine --help." % name)
         return EXIT_USAGE
     try:
-        pos, opts = split(argv[1:])
+        pos, opts = split(argv[1:], *SPLITS.get(name, ()))
         settings_dir(opts)
         if name == "mcp":
             return cmd_mcp(pos, opts)
