@@ -14,6 +14,10 @@ Load `sub-skills/laws-and-logs/SUB-SKILL.md` first. The window renders what the 
 - Each part is a module under `frontend/src/ui/` that registers itself: `notes-view.ts` fills `hosts.main`, `side-panel.ts` fills `hosts.panel`, `status.ts` fills `hosts.status`. `frontend/src/main.ts` imports each once for its side effect.
 - Engine state reaches the window through stores: `ui/doc-store.ts` (the document, with the ids that changed), `io/catalogue.ts` (the command catalogue). Subscribe with `onChange`; never fetch on a timer.
 - Commands go out through `ui/run.ts` (`runCommand(name, params)`), which sends the window key; the pane shows a result only when the revision comes back.
+- Home (`ui/home.ts`) is a section of its own in the shell's grid, over the side panel and the main area, shown or hidden by `view.home` and never rebuilt; `onHome(fn)` and `homeShown()` tell a part whether it is covered. A page of Home is a `.ui-home-page[data-view]` with a `data-page` button in the side panel and the narrow row.
+- Preferences (`ui/preferences.ts`) is one dialog made once. A setting is a group in a section's `BODY`; a section is an entry in `ORDER`, `ICONS` and `BODY`, and gets a rail tab, the wire and the scroll spy for nothing. Its controls repaint in `sync()`, which runs on open and on `onAppearance`.
+- Appearance: `ui/themes.ts` (`setProfile`, `setAccent`, `setDensity`, `onAppearance`) over `ui/theme-profiles.ts`. A part that draws with its own colours reads the tokens, never a profile; it is retinted by the root's custom properties with no code of its own.
+- A menu, or anything opened at a point, takes its floor, cap and more-below hint from `ui/menu.ts` as FORM-MENU-OVERLAP-FIX 1.2.0 describes.
 
 ## Steps
 
