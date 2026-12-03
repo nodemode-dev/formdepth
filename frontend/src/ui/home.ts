@@ -35,9 +35,12 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-formats">${FORMATS.map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div>
 <div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-later>${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-later>${icon('folder')}<span>Open a folder</span></button></div>
 </div>
+<section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent projects</h2><button class="ui-btn ui-btn-ghost ui-btn-sm" type="button" data-page="recent">See all</button></div>
+<div class="ui-home-empty">${icon('folder')}<span>No projects yet. A project starts when you drop pictures or video above.</span></div></section>
 </div>
 <div class="ui-home-page" data-view="recent" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Recent projects</h1><p class="ui-home-sub">Every project on this computer, newest first.</p></div></div>
+<div class="ui-home-empty">${icon('folder')}<span>No projects yet. Projects arrive with depth in FormDepth 0.3.0.</span></div>
 </div>
 <div class="ui-home-page" data-view="models" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Models</h1><p class="ui-home-sub">No model comes with FormDepth. You download each one from its publisher on Hugging Face when you want it.</p></div></div>

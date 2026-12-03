@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Recent projects has its place before there are projects · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+Start has a Recent projects section with See all, and the Recent page its own heading, both showing one quiet empty line until the engine has projects. The section and the page exist now so that 0.3.0 fills a list into a place that already has its size, rather than adding a section that pushes the page down. `.ui-btn-ghost` and `.ui-btn-sm` join the button styles for See all and the like.
+
 ## Start's drop zone says honestly when it will open files · 0.2.0 (src/ui/home.ts, src/styles/home.css)
 
 FormDeck's hero, made for pictures and video: the depth icon, a title, a sentence, the formats FormDepth will read as chips (JPG, PNG, TIFF, EXR, HEIC, WEBP, MP4, MOV, WEBM), and Choose files and Open a folder. Nothing in the engine opens a project before 0.3.0, so a drop, Choose files and Open a folder all put one sentence in the status bar saying so, rather than a picker that leads nowhere. The drag-over state counts `dragenter` and `dragleave` so crossing a child does not drop it, and it changes only a border and a shadow, never a size.
