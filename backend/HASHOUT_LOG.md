@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## 16-bit PNG spans 0 to 65535 and every file is written whole or not at all · 0.3.0 (app/depth/writers.py)
+
+The predecessor's 16-bit output was black (its issue #15): a float map was cast to 16 bits without being scaled, so every pixel was 0 or 1. Here the writers take the 0..1 map from `normalise.unit` and scale it by 65535 (or 255), rounded, so near and far use the full range. OpenCV encodes to bytes in memory and Python writes them, which works for any path on any system (`cv2.imwrite` cannot write a path outside the code page on Windows). Each file goes to `<name>.part` and is renamed when complete, so a crash or a full disk never leaves a half file that looks like a result. Checked on the photo's V2 map: the 16-bit PNG read back as uint16 from 0 to 65535 and equal to the scaled map, the 8-bit from 0 to 255.
+
 ## Every model's answer is cleaned the same way and turned the same way round · 0.3.0 (app/depth/normalise.py)
 
 Two failures produced black or broken files in FormDepth's predecessor: a map with NaN in it, and a map with one value everywhere, whose scaling divided by zero. `clean` replaces any non-finite value with the median of the finite ones and reports how many it filled; a map with no finite value, or whose range is below a millionth of its size, raises `FlatMap` with a sentence starting `flat_map` and writes nothing. `unit` scales to 0..1 and turns it so near is white by default, whatever the model gives: V2 gives disparity (near is large), DA3 gives depth or metres (near is small). `near_white=False` gives the other convention for programs that want far as white. The raw values, metres included, stay untouched for the float writers. Checked: a map with twelve of thirty values NaN filled all twelve and scaled to 0..1; all-NaN and all-0.5 maps raised with their sentences; V2 Small and DA3 Small maps of the same photo both had the near cat brighter than the far corner, and correlated at 0.94.
