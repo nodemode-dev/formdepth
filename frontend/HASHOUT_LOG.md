@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The splash's bar is the family orange · 0.2.0 (public/splash.html)
+
+The window's default accent is now `#f97316`, and the splash still filled its bar in the template's lavender, so a first start went from one accent to another. The splash is served by the shell from its own origin and cannot read the window's storage, so it cannot know a person's chosen accent; it takes the default, which is what a first start shows anyway.
+
 ## The splash shows FormDepth's mark instead of a placeholder letter · 0.2.0 (public/splash.html)
 
 The template's splash drew a grey rounded square with an F until the app had its own art. It now shows `formdepth-mark.svg`, the same file as the tab's icon, by a relative path the shell's splash window resolves next to it, under the shell's policy, which allows the app's own images. The mark is drawn at 88 pixels with 8 pixels pulled back above and below, because the icon's tile is inset in its square: the visible tile is the old square's 72 pixels, so the text and the bar under it stay where they were.
