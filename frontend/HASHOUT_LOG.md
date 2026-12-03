@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The tab shows FormDepth's mark · 0.2.0 (index.html, public/formdepth-mark.svg)
+
+The page named an empty icon until the app had its own. `public/formdepth-mark.svg` is a byte copy of `assets/formdepth_mark.svg`, the stand-in icon's source, and the page names it as an SVG icon; the browser asks for it once and the engine serves it from the built window. When the owner's own icon arrives, both files change together.
+
 ## The menu keeps under the bar, takes at most three quarters of the window and shows what is below · 0.2.0 (src/ui/menu.ts, src/styles/menu.css)
 
 The family's menu fix (FormVis 2.8.3 and 2.8.4, FORM-MENU-OVERLAP-FIX 1.2.0) applied to the one menu this window has, the top bar's, which is placed by CSS and has flat rows. It started at the menu button's bottom plus 4 pixels, 2 pixels inside the 40-pixel bar, and its cap, `100vh` less the bar and 32 pixels, let it run to the bottom edge. Removed:
