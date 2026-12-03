@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The top bar's Home button shows whether Home is open · 0.2.0 (src/ui/topbar.ts)
+
+A Home button leads the top bar's tools, set apart from Undo and Redo by the existing gap. It runs `view.home` and carries `is-on` and `aria-pressed` while Home shows, painted from `homeShown()` at mount and from `onHome` after, so it is right on the first frame whichever of the two modules mounts first (`main.ts` imports Home before the top bar, so the command already exists when the button reads its title).
+
 ## Home and Workspace are window commands · 0.2.0 (src/ui/home.ts)
 
 `view.home` shows Home or leaves it, `view.workspace` leaves it; both are in the menu's and the palette's Window group. They have no keys: Mod+H belongs to the system on a Mac and is reserved in `commands.ts`, and no other combination is obvious enough to be worth learning yet.
