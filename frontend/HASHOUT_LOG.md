@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## On AMOLED, Preferences is black where FormDeck's is · 0.2.0 (src/styles/prefs.css)
+
+The groups are tinted by mixing `--bg-tertiary` into the card, which under AMOLED gives a dark grey that lights the pixels the theme exists to keep dark. As in FormDeck, under `data-oled` the column, the rail's list, the groups and the fold button take `--bg-primary`, pure black; the sections keep their edges and shadows, so they still read as cards.
+
 ## Under 760 pixels Preferences drops its rail and wire · 0.2.0 (src/styles/prefs.css)
 
 A rail, a gap and a usable panel do not fit side by side in a narrow window, so below 760 pixels the rail, the wire and the port are not shown and the panel takes the window's width less the usual margin. Every section stays reachable by scrolling the column and folding what is in the way; the rail's state is unchanged and comes back when the window widens.
