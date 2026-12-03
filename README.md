@@ -40,13 +40,16 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-## What works in 0.1.0
+## What works in 0.2.0
 
-0.1.0 is the starting point: the Form app template made into FormDepth, with its name, ports, identifier, licence and icon. It boots, its engine answers, its agent dock and MCP server run, and it keeps the Form App Contract, but the work it does is still the template's list of notes. Depth, models and masks arrive in the versions that follow:
+0.2.0 gives FormDepth the Form look. It opens on **Home**: a side panel you can resize or hide, a drop zone for pictures, folders and video, recent projects, the Models page and what each coming version brings. **Preferences** floats beside its section rail, joined to it by the family's wire, and holds sixteen themes (AMOLED Black among them), nine accents or any colour you pick, three densities and whether FormDepth opens on Home. Your theme is in place before the window's first frame. The menu stays under the top bar, takes at most three quarters of the window and shows a small pill when more rows are below. [`docs/MANUAL.md`](docs/MANUAL.md) walks through each part.
+
+The work FormDepth does is still the template's list of notes, and its engine, agent dock and MCP server are the template's. Depth, models and masks arrive in the versions that follow:
 
 | Version | What it brings |
 | --- | --- |
-| 0.2.0 | the Form look: FormDeck's home page, the floating Preferences panel on its wire, every Form theme including AMOLED Black |
+| 0.1.0 | the starting point: the Form app template made into FormDepth, with its name, ports, identifier, licence and icon |
+| 0.2.0 | the Form look: Home, Preferences on its wire, sixteen themes including AMOLED Black, the menu fix (this version) |
 | 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit and float output, 147 colour maps |
 | 0.4.0 | SAM 2.1 masks and video depth |
 | 0.5.0 | MoGe-2 geometry, the Blender add-on, the FormSculpt and FormVis hand-offs |
