@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Appearance shows the sixteen themes as swatches · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+One 28-pixel swatch per profile, in eight columns: the profile's own `--bg-secondary` filling it, its `--border-light` as the edge and a dot of its text colour in the corner, so a light theme reads as light and High Contrast as stark before it is chosen. The colours go in as custom properties set from script once, when the dialog is made, and the stylesheet draws from them. A click calls `setProfile`; `onAppearance` repaints the chosen swatch (accent border and ring), its `aria-pressed` and the theme's name under the grid, whether the change came from here, the top bar's switch or the palette. On opening, the focus lands on the chosen swatch.
+
 ## Three ways into Preferences, all one command · 0.2.0 (src/ui/topbar.ts, src/ui/home.ts)
 
 A gear at the end of the top bar's tools, Preferences at the foot of Home's side panel (where FormDeck keeps it) and a third button under the drop zone's two. All three are `data-cmd="prefs.open"`, which `app.ts` already turns into the command, and the two that stand for the dialog carry `data-prefs-open`, `aria-haspopup="dialog"` and `aria-expanded`, kept true while the dialog is open by a later entry.

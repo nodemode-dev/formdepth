@@ -20,6 +20,13 @@
 .ui-prefs-group { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-3) var(--space-3); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--bg-tertiary) 60%, var(--surface-2)); box-shadow: var(--shadow-sm); }
 .ui-prefs-label { margin: 0 0 var(--space-hair); color: var(--accent-ink); font-size: var(--fs-11); font-weight: var(--fw-bold); letter-spacing: 0.07em; text-transform: uppercase; }
 .ui-prefs-field { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: var(--ctl); color: var(--text-secondary); font-size: var(--fs-12); }
+.ui-prefs-field.is-top { align-items: start; }
+.ui-prefs-field.is-top > span:first-child { padding-top: var(--space-1); }
 .ui-prefs-run { grid-template-columns: minmax(0, 1fr) auto; }
 .ui-prefs-note { margin: var(--space-hair) 0 0; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.45; }
 .ui-prefs-note code { font-family: var(--font-mono); color: var(--text-secondary); }
+
+.ui-prefs-themes { display: grid; grid-template-columns: repeat(8, var(--swatch)); gap: var(--space-2); }
+.ui-prefs-swatch { position: relative; width: var(--swatch); height: var(--swatch); padding: 0; border: 2px solid var(--sw-line); border-radius: var(--radius); background: var(--sw-bg); cursor: pointer; }
+.ui-prefs-swatch::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--sw-ink); opacity: 0.7; }
+.ui-prefs-swatch.is-active { border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--accent-color-dim); }

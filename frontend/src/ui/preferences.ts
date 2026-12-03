@@ -1,22 +1,27 @@
 import { commands } from './commands';
 import { Dialog } from './dialogs';
-import { el, q, setClass } from './dom';
+import { el, q, setAttr, setClass, setText } from './dom';
 import { icon } from './icons';
+import { readAppearance, THEMES } from './theme-profiles';
+import { onAppearance, setProfile } from './themes';
 
-const ORDER = ['Agents'] as const;
+const ORDER = ['Appearance', 'Agents'] as const;
 type Section = typeof ORDER[number];
-const ICONS: Record<Section, string> = { Agents: 'agent' };
+const ICONS: Record<Section, string> = { Appearance: 'palette', Agents: 'agent' };
 
 const group = (label: string, rows: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${rows}</section>`;
 const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
+  Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`),
   Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor and Antigravity in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
 };
 
 class PreferencesDialog extends Dialog {
   private readonly sections = new Map<Section, HTMLElement>();
+  private readonly themes: HTMLElement;
+  private readonly themeName: HTMLElement;
   private current: Section | '' = '';
 
   constructor() {
@@ -32,6 +37,23 @@ class PreferencesDialog extends Dialog {
     this.body.appendChild(box);
     q(this.frame, '.ui-dialog-head').prepend(el(`<span class="ui-prefs-headicon">${icon('settings')}</span>`));
 
+    this.themes = q(box, '.ui-prefs-themes');
+    this.themeName = q(box, '.ui-prefs-theme-name');
+    for (const [id, th] of Object.entries(THEMES)) {
+      const b = el<HTMLButtonElement>(`<button class="ui-prefs-swatch" type="button" aria-pressed="false"></button>`);
+      b.dataset.theme = id;
+      b.title = th.label;
+      b.setAttribute('aria-label', th.label);
+      b.style.setProperty('--sw-bg', th.vars['--bg-secondary'] ?? '');
+      b.style.setProperty('--sw-line', th.vars['--border-light'] ?? '');
+      b.style.setProperty('--sw-ink', th.vars['--text-primary'] ?? '');
+      this.themes.appendChild(b);
+    }
+    this.themes.addEventListener('click', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-theme]')?.dataset.theme;
+      if (id) setProfile(id);
+    });
+
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
       if (id) { this.close(); commands.run(id); }
@@ -39,11 +61,23 @@ class PreferencesDialog extends Dialog {
     const done = el<HTMLButtonElement>('<button class="ui-btn ui-btn-primary" type="button">Done</button>');
     done.addEventListener('click', () => this.close());
     this.foot.appendChild(done);
+    onAppearance(() => this.sync());
+  }
+
+  private sync(): void {
+    const a = readAppearance();
+    for (const b of Array.from(this.themes.children) as HTMLElement[]) {
+      const on = b.dataset.theme === a.theme;
+      setClass(b, 'is-active', on);
+      setAttr(b, 'aria-pressed', String(on));
+    }
+    setText(this.themeName, THEMES[a.theme]?.label ?? '');
   }
 
   show(section?: Section): void {
+    this.sync();
     this.mark(section ?? (this.current || ORDER[0]));
-    this.open();
+    this.open(this.themes.querySelector<HTMLElement>('.is-active') ?? undefined);
   }
 
   private mark(name: Section): void {
