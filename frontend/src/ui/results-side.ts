@@ -1,18 +1,23 @@
 import { onShellMounted } from '../app';
-import type { DepthResultEntry } from '../io/depth-api';
+import { depthApi, type ColourMap, type DepthResultEntry } from '../io/depth-api';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { modelStore } from './model-store';
 import { projectStore } from './project-store';
-import type { ViewMode } from './viewer';
+import { GREY, rampFrom, type ViewMode } from './viewer';
 import { chooseResult, onSelect, selectedItem, shownResult, viewer } from './workspace';
 
 const MODE_KEY = 'formdepth.viewMode';
+const MAP_KEY = 'formdepth.colourMap';
 const MODES: ReadonlyArray<readonly [ViewMode, string]> = [['depth', 'Depth'], ['picture', 'Picture'], ['wipe', 'Wipe'], ['side', 'Side by side']];
 
 const VIEW = `<section class="ui-side-sec" data-sec="view"><h3 class="ui-side-title">View</h3>
 <div class="ui-seg ui-side-modes" role="group" aria-label="What the stage shows">${MODES.map(([v, l]) => `<button type="button" data-mode="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
 <div class="ui-side-row"><span class="ui-side-zoom">Fit</span><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-fit>${icon('fold')}<span>Fit</span></button></div>
+</section>
+<section class="ui-side-sec" data-sec="colour"><h3 class="ui-side-title">Colour map</h3>
+<input class="ui-input ui-side-filter" type="search" placeholder="Filter 170 maps" aria-label="Filter colour maps" autocomplete="off">
+<div class="ui-side-maps" role="listbox" aria-label="Colour maps"></div>
 </section>
 <section class="ui-side-sec" data-sec="results"><h3 class="ui-side-title">Depth maps</h3>
 <div class="ui-side-results" role="listbox" aria-label="Depth maps of this picture"></div>
@@ -64,6 +69,44 @@ onShellMounted(({ hosts }) => {
     chooseResult(id);
     paintResults();
   });
+
+  const maps = q(side, '.ui-side-maps');
+  const filter = q<HTMLInputElement>(side, '.ui-side-filter');
+  let all: ColourMap[] = [];
+  let chosenMap = stored(MAP_KEY) ?? 'gray';
+  const paintMaps = (): void => {
+    const word = filter.value.trim().toLowerCase();
+    const shown = all.filter((m) => !word || m.name.toLowerCase().includes(word));
+    patchList(maps, shown, {
+      key: (m) => m.name,
+      create: (m) => el(`<button class="ui-side-map" type="button" role="option" aria-selected="false"><span class="ui-side-map-swatch" style="background: linear-gradient(90deg, ${m.stops.join(', ')})"></span><span class="ui-side-map-name"></span></button>`),
+      update: (node, m) => {
+        setText(q(node, '.ui-side-map-name'), m.name);
+        setClass(node, 'is-selected', m.name === chosenMap);
+        setAttr(node, 'aria-selected', String(m.name === chosenMap));
+      },
+    });
+  };
+  const applyMap = (): void => {
+    const m = all.find((x) => x.name === chosenMap);
+    view.setRamp(m ? rampFrom(m.stops) : GREY);
+  };
+  maps.addEventListener('click', (e) => {
+    const name = (e.target as HTMLElement).closest<HTMLElement>('.ui-side-map')?.dataset.key;
+    if (!name) return;
+    chosenMap = name;
+    store(MAP_KEY, name);
+    applyMap();
+    paintMaps();
+  });
+  filter.addEventListener('input', paintMaps);
+  void depthApi.colourMaps().then((list) => {
+    all = list;
+    setAttr(filter, 'placeholder', `Filter ${list.length} maps`);
+    paintMaps();
+    applyMap();
+    maps.querySelector<HTMLElement>('.is-selected')?.scrollIntoView({ block: 'nearest' });
+  }).catch(() => { setAttr(filter, 'placeholder', 'Colour maps need ./formdepth install-ml'); filter.disabled = true; });
 
   const kept = stored(MODE_KEY) as ViewMode | null;
   if (kept && MODES.some(([v]) => v === kept)) view.setMode(kept);
