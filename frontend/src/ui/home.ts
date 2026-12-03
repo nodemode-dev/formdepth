@@ -38,6 +38,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <button class="ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
 <button class="ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
+<div class="ui-home-narrow">${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent')}${nav('models', 'depth', 'Models')}</div>
 <div class="ui-home-page" data-view="start">
 <div class="ui-home-head"><div><h1 class="ui-home-title">Welcome to FormDepth</h1><p class="ui-home-sub">Depth maps, masks and 3D from your pictures and video, made on this computer.</p></div>
 <div class="ui-home-head-actions"><button class="ui-btn" type="button" data-go="workspace">${icon('command')}<span>Open the workspace</span></button></div></div>

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Below 720 pixels Home trades its side panel for a row of pages · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+The shell already hides its commands column under 720 pixels. Home does the same with its side panel, its edge and its tab, and shows the three pages as a row of buttons at the top of the main area, which `page()` marks like the panel's (they share `data-page`); the drop zone stacks its icon, text and buttons. The row is in the markup from the start and only shown by the media query, so crossing 720 pixels changes styles and never the document.
+
 ## Home's side panel is resized by its edge and hidden by its tab · 0.2.0 (src/ui/home.ts, src/styles/home.css)
 
 As FormDeck's home: a 4-pixel separator at the panel's right edge drags its width between 180 and 420 pixels and hides it below 120, and a tab on the edge hides or shows it. The width is a custom property on Home's own element, `--home-nav-w` (232 pixels from the tokens file until moved), and both are kept in `formdepth.homeNav` and `formdepth.homeNavHidden` and read when Home mounts, before the window is revealed, so a narrowed or hidden panel never shows at its default first. Dragging changes one property per pointer move and nothing is rebuilt.
