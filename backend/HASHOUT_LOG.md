@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## project.list, project.add, project.remove and project.clear · 0.3.0 (app/cmd/commands/project.py)
+
+The project's four operations as catalogue commands, so the window, the command line and agents share them. `project.list` is read-only and answers with the whole snapshot (items, results, folder). Adding takes a path, since an agent or the command line has a file, not bytes; the window's drop goes through its own upload route. Removing says, in its summary, that the original file elsewhere is untouched, because an agent reading only the catalogue should not fear deleting someone's photo. Each store error comes back as a command error, so HTTP answers 422 with the sentence.
+
 ## The project keeps its own copy of each picture, and its results beside it · 0.3.0 (app/project/store.py)
 
 A project is the folder `project/` in the data folder: `project.json` (format `formdepth-project`, a revision, the items and the results per item) and `items/<id>/` with the picture copied in as `source.<ext>` and each result's files under it. Copying means a picture moved or renamed later still has its depth maps, and removing an item deletes one folder. Items come from a path (the command line and agents) or from bytes (a drop on the window); either is read once as a picture before it is kept, so a broken file is refused at the door with the reader's sentence and leaves nothing behind. Limits: 500 items, 200 MB a file. A result is replaced when one with the same id (model and input size) comes again, so running twice does not pile up. Each change writes `project.json` through a `.part` and publishes a `project` event with the new revision. The notes document is untouched: projects have no undo in this version, since a depth run is not something to step back through like an edit.
