@@ -30,6 +30,7 @@ Source files copied unchanged, each folder with its own licence file beside it.
 | Work | Licence | Where |
 | --- | --- | --- |
 | Depth Anything 3 0.1.1 (ByteDance-Seed/Depth-Anything-3, the `depth_anything_3` wheel on PyPI): the network definitions, their configs, the input and output processing and the small helpers they import; nothing else of the package (its command line, Gradio app, benchmarks, services and Gaussian rendering are left out, and so are its dependencies `evo` (GPL-3.0), open3d, gsplat and gradio) | Apache-2.0, Copyright (c) 2025 ByteDance Ltd. and/or its affiliates | `backend/vendor/depth_anything_3/` |
+| Depth Anything V2 (DepthAnything/Depth-Anything-V2, `main` at a561b84): the `depth_anything_v2` folder, the DPT head and the DINOv2 backbone it carries. The code is Apache-2.0; the weights of its Base and Large models are not, and are never bundled | Apache-2.0; the DINOv2 files Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/depth_anything_v2/` |
 
 ### Model weights
 

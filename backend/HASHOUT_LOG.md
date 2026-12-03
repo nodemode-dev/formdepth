@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Depth Anything V2's network code is vendored for the torch path · 0.3.0 (vendor/depth_anything_v2/)
+
+Small runs on ONNX Runtime from the community's ONNX export, but Base and Large are published only as PyTorch checkpoints (`depth_anything_v2_vitb.pth`, `depth_anything_v2_vitl.pth`), which need the network that wrote them. The publisher's `depth_anything_v2` folder (Apache-2.0, at a561b84) is copied unchanged with its LICENSE. It imports only torch, torchvision, numpy and OpenCV, all of which the model runtime already brings. The same code also runs Small's `.pth` when torch is present, which keeps a second route for the one model that has both.
+
 ## Depth Anything 3's network code is vendored, not installed · 0.3.0 (vendor/depth_anything_3/)
 
 The `depth_anything_3` package on PyPI (0.1.1) is Apache-2.0 but requires `evo` (GPL-3.0), open3d, gsplat, gradio and more, none of which a depth map needs, and it caps Python at 3.13. Installing it would put a GPL package in the engine's environment and in any frozen build. Only the files the network needs are copied, byte for byte from the 0.1.1 wheel: `cfg.py`, `specs.py`, `registry.py`, `configs/`, the whole `model/` folder, and from `utils/` the alignment, geometry, ray, logger, constants and parallel helpers and the input and output processors. The folder keeps the package's own name because its files import each other as `depth_anything_3.*`; FormDepth's loader puts `backend/vendor` on the import path before it imports them. The package's LICENSE sits beside the code. No file here is edited: a change FormDepth needs goes in its own loader. Checked by loading DA3-SMALL's weights from its Hugging Face revision with this copy on CPU: 437 of 443 keys load, the six left are the auxiliary ray head's last convolution (`head.scratch.output_conv2_aux.*`), which a depth map does not use, and a 504 by 504 depth map came back finite in four seconds.
