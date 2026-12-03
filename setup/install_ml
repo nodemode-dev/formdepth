@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+torch=0
+index=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --torch) torch=1 ;;
+    --index-url) shift; [ $# -gt 0 ] || app_die "--index-url needs a URL"; index="$1"; torch=1 ;;
+    *) app_die "install-ml takes --torch and --index-url URL, not $1" ;;
+  esac
+  shift
+done
+app_venv
+cd "$FORMDEPTH_ROOT/backend"
+app_say "installing the model runtime: numpy, Pillow, OpenCV, matplotlib, ONNX Runtime (about 150 MB)"
+pip install -r requirements-ml.txt
+if [ "$torch" = 1 ]; then
+  app_say "installing PyTorch and the Depth Anything 3 helpers (about 1 GB on CPU, more with CUDA)"
+  if [ -n "$index" ]; then
+    pip install torch torchvision --index-url "$index"
+  fi
+  pip install -r requirements-torch.txt
+else
+  app_say "skipped PyTorch: V2 Base and Large and Depth Anything 3 need it; add --torch to install it"
+fi
+python -c 'import json, sys; sys.path.insert(0, "."); from app.depth import runtime; print(json.dumps(runtime.report(), indent=2))'
+app_say "model runtime installed; restart FormDepth if it is running"

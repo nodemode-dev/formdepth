@@ -84,5 +84,6 @@ def ready(runner: str) -> bool:
 
 
 def missing(runner: str) -> str:
-    need = "ONNX Runtime" if RUNNERS[runner] == "onnx" else "PyTorch"
-    return "runtime_missing: this model needs %s and the imaging packages, which are not installed in FormDepth's engine. Run %s (it asks before installing anything large), then restart FormDepth." % (need, INSTALL)
+    if RUNNERS[runner] == "onnx":
+        return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. Run %s, then restart FormDepth." % INSTALL
+    return "runtime_missing: this model needs PyTorch and the imaging packages, which are not installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
