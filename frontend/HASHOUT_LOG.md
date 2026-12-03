@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Preferences is a dialog of sections, made once and kept · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css, src/main.ts, index.html)
+
+FormDeck's Preferences (`frontend/src/ui/dialogs-file.ts`, `PreferencesDialog`, and `styles/app-dialogs.css`, Apache-2.0) rebuilt on this template's `Dialog`: a tall centred panel (`ui-scrim-center` drops the scrim's top padding for it alone) whose body is one scrolling column of sections, each a card with an icon, a name and a chevron over its groups; a group is a tinted inset card with an accent label in capitals. The dialog is made on the first `prefs.open` and kept, so opening it again shows the same nodes. The first section is Agents: the dock's Show or Hide (a `data-run` row runs the window command after closing the dialog) and how an outside agent reaches the MCP server. `prefs.open` takes Mod+Comma, the system's own key for preferences on a Mac.
+
 ## The top bar's Home button shows whether Home is open · 0.2.0 (src/ui/topbar.ts)
 
 A Home button leads the top bar's tools, set apart from Undo and Redo by the existing gap. It runs `view.home` and carries `is-on` and `aria-pressed` while Home shows, painted from `homeShown()` at mount and from `onHome` after, so it is right on the first frame whichever of the two modules mounts first (`main.ts` imports Home before the top bar, so the command already exists when the button reads its title).
