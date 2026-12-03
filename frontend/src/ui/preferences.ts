@@ -2,8 +2,8 @@ import { commands } from './commands';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setText } from './dom';
 import { icon } from './icons';
-import { readAppearance, THEMES } from './theme-profiles';
-import { onAppearance, setProfile } from './themes';
+import { ACCENTS, readAppearance, THEMES } from './theme-profiles';
+import { onAppearance, setAccent, setProfile } from './themes';
 
 const ORDER = ['Appearance', 'Agents'] as const;
 type Section = typeof ORDER[number];
@@ -13,7 +13,9 @@ const group = (label: string, rows: string): string => `<section class="ui-prefs
 const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
-  Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`),
+  Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
+    + group('Accent', `<div class="ui-prefs-field"><span>Accent</span><div class="ui-prefs-accents" role="group" aria-label="Accent colours"></div></div>`
+    + note('The theme and accent use the same setting as the other Form apps.')),
   Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor and Antigravity in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
 };
@@ -22,6 +24,7 @@ class PreferencesDialog extends Dialog {
   private readonly sections = new Map<Section, HTMLElement>();
   private readonly themes: HTMLElement;
   private readonly themeName: HTMLElement;
+  private readonly accents: HTMLElement;
   private current: Section | '' = '';
 
   constructor() {
@@ -49,9 +52,22 @@ class PreferencesDialog extends Dialog {
       b.style.setProperty('--sw-ink', th.vars['--text-primary'] ?? '');
       this.themes.appendChild(b);
     }
+    this.accents = q(box, '.ui-prefs-accents');
+    for (const a of ACCENTS) {
+      const b = el<HTMLButtonElement>(`<button class="ui-prefs-accent" type="button" aria-pressed="false"></button>`);
+      b.dataset.accent = a;
+      b.title = a;
+      b.setAttribute('aria-label', `Accent ${a}`);
+      b.style.setProperty('--sw', a);
+      this.accents.appendChild(b);
+    }
     this.themes.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-theme]')?.dataset.theme;
       if (id) setProfile(id);
+    });
+    this.accents.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-accent]')?.dataset.accent;
+      if (a) setAccent(a);
     });
 
     box.addEventListener('click', (e) => {
@@ -72,6 +88,11 @@ class PreferencesDialog extends Dialog {
       setAttr(b, 'aria-pressed', String(on));
     }
     setText(this.themeName, THEMES[a.theme]?.label ?? '');
+    for (const b of Array.from(this.accents.querySelectorAll<HTMLElement>('[data-accent]'))) {
+      const on = b.dataset.accent?.toLowerCase() === a.accentColor.toLowerCase();
+      setClass(b, 'is-active', on);
+      setAttr(b, 'aria-pressed', String(on));
+    }
   }
 
   show(section?: Section): void {
