@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Models page states the owner's model rule before the catalogue exists · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+The rule of `CLAUDE.md` § Models, in the person's words: nothing comes with FormDepth, each model is downloaded from its publisher when wanted, models free to use are one group and non-commercial or research-only ones the person's choice, shown with their licence and fetched only after it is accepted. The names in the free group are the ones verified for the plan on 3 December 2026; the page says the catalogue itself, with sizes and downloads, comes in 0.3.0.
+
 ## Start says what FormDepth makes, and in which version · 0.2.0 (src/ui/home.ts, src/styles/home.css)
 
 Four cards (Depth maps, Masks, 3D, Your apps and agents), each with the version that brings it, the same versions `DEV_PLAN.md` and the README give, and the running version beside the heading. A person opening 0.2.0 sees what is coming and when, instead of buttons that do nothing; each card's line is removed when its version lands and the card becomes a way in.
