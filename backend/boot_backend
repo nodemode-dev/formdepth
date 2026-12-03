@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+[ -f venv/bin/activate ] || { echo "[formdepth] backend venv missing, run ./formdepth install" >&2; exit 1; }
+source venv/bin/activate
+port="${FORMDEPTH_PORT:-8294}"
+case "$port" in
+  5294|5295) echo "[formdepth] error: FORMDEPTH_PORT is $port, a port the window takes (5294 for the window, 5295 for its preview). Unset FORMDEPTH_PORT to use 8294, or set it to another free port." >&2; exit 1 ;;
+esac
+if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+  echo "[formdepth] error: port $port, the engine's, is taken by another program, perhaps FormDepth started earlier. Stop that program, or set FORMDEPTH_PORT to a free port." >&2
+  exit 1
+fi
+watch=()
+if [ "${FORMDEPTH_RELOAD:-}" = 1 ] || [ "${1:-}" = --reload ]; then watch=(--reload --reload-dir app); fi
+exec uvicorn app.main:app "${watch[@]}" --host "${FORMDEPTH_HOST:-127.0.0.1}" --port "${FORMDEPTH_PORT:-8294}"

@@ -1,0 +1,73 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formdepth",
+  "mcp": {
+    "tools": [
+      "formdepth_execute",
+      "formdepth_get_doc",
+      "formdepth_list_commands",
+      "formdepth_redo",
+      "formdepth_status",
+      "formdepth_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "read_only": [
+      "formdepth_get_doc",
+      "formdepth_list_commands",
+      "formdepth_status"
+    ],
+    "approval_gated": [
+      "formdepth_execute",
+      "formdepth_redo",
+      "formdepth_undo",
+      "cmd_note_add",
+      "cmd_note_clear",
+      "cmd_note_remove"
+    ],
+    "transports": [
+      "stdio",
+      "http"
+    ]
+  },
+  "skills": [
+    {
+      "name": "formdepth-driving",
+      "sub_skills": [
+        "agent-dock",
+        "connect-and-status",
+        "notes-and-commands"
+      ]
+    },
+    {
+      "name": "formdepth-harness",
+      "sub_skills": [
+        "add-command",
+        "add-pane",
+        "add-router",
+        "install-and-boot",
+        "laws-and-logs",
+        "verify"
+      ]
+    }
+  ],
+  "dock": {
+    "present": true,
+    "positions": [
+      "bottom",
+      "right"
+    ],
+    "tabs": [
+      "terminal",
+      "chat",
+      "claude-code",
+      "codex",
+      "cursor",
+      "antigravity",
+      "outside-agents"
+    ]
+  },
+  "extensions": null
+}

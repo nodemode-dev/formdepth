@@ -1,0 +1,13 @@
+@echo off
+setlocal
+cd /d "%~dp0.."
+if not defined FORMDEPTH_PORT set "FORMDEPTH_PORT=8294"
+if "%FORMDEPTH_PORT%"=="5294" goto :clash
+if "%FORMDEPTH_PORT%"=="5295" goto :clash
+start "FormDepth engine" cmd /k "cd /d %cd% && setup\boot_backend.bat"
+start "FormDepth frontend" cmd /k "cd /d %cd% && setup\boot_frontend.bat"
+echo [formdepth] frontend http://localhost:5294 and engine http://127.0.0.1:%FORMDEPTH_PORT%
+exit /b 0
+:clash
+echo [formdepth] error: FORMDEPTH_PORT is %FORMDEPTH_PORT%, a port the window takes: 5294 for the window, 5295 for its preview. Unset FORMDEPTH_PORT to use 8294, or set it to another free port.
+exit /b 1

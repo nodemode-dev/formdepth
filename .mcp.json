@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "formdepth": {
+      "type": "stdio",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/formdepth",
+      "args": ["mcp"]
+    }
+  }
+}

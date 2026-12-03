@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "formdepth": {
+      "command": "${workspaceFolder}/formdepth",
+      "args": ["mcp"]
+    }
+  }
+}

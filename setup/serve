@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+app_port_free "$FORMDEPTH_PORT"
+[ -f "$FORMDEPTH_ROOT/frontend/dist/index.html" ] || "$FORMDEPTH_ROOT/setup/build_frontend"
+app_venv
+cd "$FORMDEPTH_ROOT/backend"
+export FORMDEPTH_DIST="$FORMDEPTH_ROOT/frontend/dist"
+app_say "serving http://127.0.0.1:$FORMDEPTH_PORT"
+exec python -m uvicorn app.main:app --host 127.0.0.1 --port "$FORMDEPTH_PORT"
