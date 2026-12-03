@@ -4,6 +4,7 @@ import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored 
 import { icon } from './icons';
 import { noticeError } from './notice';
 import { projectStore } from './project-store';
+import { Viewer } from './viewer';
 
 const SELECTED_KEY = 'formdepth.selectedItem';
 
@@ -30,8 +31,21 @@ const thumbs = new Map<string, string>();
 let selected = stored(SELECTED_KEY) ?? '';
 const selectListeners = new Set<(id: string) => void>();
 
+let chosenResult = '';
+let viewerRef: Viewer | null = null;
+const resultListeners = new Set<() => void>();
+
 export const selectedItem = (): string => selected;
 export const onSelect = (fn: (id: string) => void): void => { selectListeners.add(fn); };
+export const viewer = (): Viewer | null => viewerRef;
+export const shownResult = (): string => {
+  const made = projectStore.results(selected);
+  return (made.find((r) => r.id === chosenResult) ?? made[made.length - 1])?.id ?? '';
+};
+export function chooseResult(id: string): void {
+  chosenResult = id;
+  for (const fn of resultListeners) fn();
+}
 
 function loadThumb(node: HTMLElement, item: ProjectItem): void {
   const img = q<HTMLImageElement>(node, 'img');
@@ -78,6 +92,21 @@ onShellMounted(({ hosts }) => {
   const empty = q(main, '.ui-ws-strip-empty');
   const count = q(main, '.ui-ws-strip-count');
   const stageEmpty = q(main, '.ui-ws-empty');
+  const stage = q(main, '.ui-ws-stage');
+  viewerRef = new Viewer(stage);
+  const viewer = viewerRef;
+  let shownKey = '';
+
+  const refresh = (): void => {
+    const made = projectStore.results(selected);
+    const chosen = made.find((r) => r.id === chosenResult) ?? made[made.length - 1];
+    const key = `${selected}|${chosen?.id ?? ''}|${chosen?.at ?? ''}`;
+    if (key === shownKey) return;
+    shownKey = key;
+    void viewer.show(selected, chosen?.id ?? '');
+  };
+  onSelect(refresh);
+  resultListeners.add(refresh);
 
   const paint = (p: ProjectSnapshot): void => {
     if (!p.items.some((i) => i.id === selected)) select(p.items[0]?.id ?? '');
@@ -86,6 +115,7 @@ onShellMounted(({ hosts }) => {
     setText(count, String(p.items.length));
     setHidden(empty, p.items.length > 0);
     setHidden(stageEmpty, p.items.length > 0);
+    refresh();
   };
 
   list.addEventListener('click', (e) => {
