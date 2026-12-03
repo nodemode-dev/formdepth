@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Start says what FormDepth makes, and in which version · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+Four cards (Depth maps, Masks, 3D, Your apps and agents), each with the version that brings it, the same versions `DEV_PLAN.md` and the README give, and the running version beside the heading. A person opening 0.2.0 sees what is coming and when, instead of buttons that do nothing; each card's line is removed when its version lands and the card becomes a way in.
+
 ## Recent projects has its place before there are projects · 0.2.0 (src/ui/home.ts, src/styles/home.css)
 
 Start has a Recent projects section with See all, and the Recent page its own heading, both showing one quiet empty line until the engine has projects. The section and the page exist now so that 0.3.0 fills a list into a place that already has its size, rather than adding a section that pushes the page down. `.ui-btn-ghost` and `.ui-btn-sm` join the button styles for See all and the like.

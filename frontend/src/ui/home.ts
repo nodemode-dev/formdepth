@@ -1,4 +1,5 @@
 import { onShellMounted } from '../app';
+import { VERSION } from '../version';
 import { el, q, setAttr, setClass, setHidden, stored } from './dom';
 import { icon } from './icons';
 import { notice } from './notice';
@@ -8,6 +9,13 @@ type Page = 'start' | 'recent' | 'models';
 export const START_HOME_KEY = 'formdepth.startOnHome';
 const FORMATS = ['JPG', 'PNG', 'TIFF', 'EXR', 'HEIC', 'WEBP', 'MP4', 'MOV', 'WEBM'];
 const LATER = 'Opening pictures and video comes with depth in FormDepth 0.3.0. For now the workspace holds the template\'s notes.';
+
+const MAKES: ReadonlyArray<readonly [string, string, string, string]> = [
+  ['depth', 'Depth maps', '8-bit, 16-bit and full float depth from Depth Anything 3 and V2, in any of 147 colour maps.', '0.3.0'],
+  ['image', 'Masks', 'Click or drag on a picture and SAM 2.1 cuts out what you meant, then follows it through a video.', '0.4.0'],
+  ['cube', '3D', 'Metric depth, normals, point clouds and relief meshes with the camera that took the picture.', '0.5.0'],
+  ['agent', 'Your apps and agents', 'Send results to Blender, FormSculpt and FormVis, or let an agent do the work over MCP.', '0.5.0 and 0.6.0'],
+];
 
 const nav = (page: Page, ic: string, label: string, count = false): string =>
   `<button class="ui-home-nav-item" type="button" data-page="${page}">${icon(ic)}<span class="ui-home-nav-label">${label}</span>${count ? '<span class="ui-home-count">0</span>' : ''}</button>`;
@@ -37,6 +45,8 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 </div>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent projects</h2><button class="ui-btn ui-btn-ghost ui-btn-sm" type="button" data-page="recent">See all</button></div>
 <div class="ui-home-empty">${icon('folder')}<span>No projects yet. A project starts when you drop pictures or video above.</span></div></section>
+<section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">What FormDepth makes</h2><span class="ui-home-meta">Version ${VERSION}</span></div>
+<div class="ui-home-grid">${MAKES.map(([ic, title, text, when]) => `<article class="ui-home-card"><span class="ui-home-card-icon">${icon(ic)}</span><h3 class="ui-home-card-title">${title}</h3><p class="ui-home-card-text">${text}</p><span class="ui-home-card-when">Arrives in ${when}</span></article>`).join('')}</div></section>
 </div>
 <div class="ui-home-page" data-view="recent" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Recent projects</h1><p class="ui-home-sub">Every project on this computer, newest first.</p></div></div>
