@@ -2,8 +2,8 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --accent-color: #9a7bd8;
-  --accent-color-dim: #9a7bd833;
+  --accent-color: #f97316;
+  --accent-color-dim: #f9731633;
   --accent-line: color-mix(in srgb, var(--accent-color) 48%, var(--border-light));
   --accent-soft: color-mix(in srgb, var(--accent-color) 20%, var(--bg-secondary));
   --accent-ink: color-mix(in srgb, var(--accent-color) 80%, var(--text-primary));
@@ -11,7 +11,7 @@
   --bg-primary: #111111;
   --bg-secondary: #17151b;
   --bg-tertiary: #222127;
-  --bg-input: #1c1b20;
+  --bg-input: color-mix(in srgb, var(--bg-secondary) 70%, var(--bg-tertiary));
   --bg-hover: rgba(255, 255, 255, 0.06);
   --bg-scrim: rgba(0, 0, 0, 0.6);
   --border-color: #2a2a2a;
@@ -38,13 +38,12 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --mask-ink: #000000;
+  --wire-shade: #000000;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-
-  --accent-color: #7a5cc0;
-  --accent-color-dim: #7a5cc029;
 
   --bg-primary: #ecebe6;
   --bg-secondary: #f7f6f1;
@@ -70,6 +69,14 @@
   --shadow-sm: 0 2px 8px rgba(96, 90, 70, 0.12);
   --shadow-md: 0 4px 14px rgba(96, 90, 70, 0.16);
   --shadow-window: 0 18px 48px rgba(96, 90, 70, 0.22);
+}
+
+:root[data-oled] {
+  --surface-1: #000000;
+  --surface-raised: #121212;
+  --line-0: #1a1a1a;
+  --bg-input: #0a0a0a;
+  --bg-scrim: rgba(0, 0, 0, 0.72);
 }
 
 :root {
@@ -122,15 +129,39 @@
   --dialog-w: 440px;
   --palette-w: 560px;
   --menu-w: 280px;
+  --home-nav-w: 232px;
+  --home-max-w: 1180px;
+  --prefs-w: 720px;
+  --prefs-h: 680px;
+  --prefs-rail-w: 216px;
+  --prefs-rail-gap: 40px;
+  --swatch: 28px;
 
   --transition-fast: 0.15s ease;
 
   --z-under: -1;
   --z-base: 0;
   --z-raised: 8;
+  --z-selected: 12;
   --z-chrome: 100;
   --z-menu: 200;
   --z-modal: 1000;
   --z-toast: 3000;
   --z-overlay: 50000;
+}
+
+:root.ui-density-compact {
+  --ctl-md: 24px;
+  --ctl: 28px;
+  --ctl-lg: 32px;
+  --row-h: 30px;
+  --topbar-h: 36px;
+}
+
+:root.ui-density-comfortable {
+  --ctl-md: 32px;
+  --ctl: 36px;
+  --ctl-lg: 40px;
+  --row-h: 42px;
+  --topbar-h: 44px;
 }

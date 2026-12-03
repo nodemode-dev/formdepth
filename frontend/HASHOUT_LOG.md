@@ -2,6 +2,152 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The menu's mask and the wire's shade read their colour from tokens · 0.2.0 (src/styles/tokens.css, src/styles/menu.css, src/styles/prefs.css)
+
+The kit's checker held clause 4.16 (no raw colour in CSS outside a custom property) against two lines: the menu's mask wrote `#000` and `rgb(0 0 0 / calc(1 - var(--menu-more)))`, and the wire's shade `#000000`. Both are black on purpose, a mask's ink and a shadow, and not theme colours, so two tokens hold them, `--mask-ink` and `--wire-shade`, in every theme. The fading stop is now `color-mix(in srgb, var(--mask-ink) calc((1 - var(--menu-more)) * 100%), transparent)`, which resolves to the same colours (Chrome computes `rgb(0, 0, 0)` and, with the hint showing, a fully transparent black at the bottom) and still animates through the registered `--menu-more`. Checked again in headless Chrome at the five sizes: the same tops, heights and hint as before, and the checker reports no SHOULD clause not held.
+
+## Leaving Home skips a disabled control when it places the focus · 0.2.0 (src/ui/home.ts)
+
+The focus fix above chose the workspace's first `input` or `button`, and in the notes view that is Clear, which is disabled while the list is empty; a disabled button refuses the focus, so in headless Chrome, leaving Home by pressing Enter on Workspace still left the focus on the body. The selector now skips disabled controls, so the focus lands in the note field. Checked the same way after the change.
+
+## The splash's bar is the family orange · 0.2.0 (public/splash.html)
+
+The window's default accent is now `#f97316`, and the splash still filled its bar in the template's lavender, so a first start went from one accent to another. The splash is served by the shell from its own origin and cannot read the window's storage, so it cannot know a person's chosen accent; it takes the default, which is what a first start shows anyway.
+
+## The splash shows FormDepth's mark instead of a placeholder letter · 0.2.0 (public/splash.html)
+
+The template's splash drew a grey rounded square with an F until the app had its own art. It now shows `formdepth-mark.svg`, the same file as the tab's icon, by a relative path the shell's splash window resolves next to it, under the shell's policy, which allows the app's own images. The mark is drawn at 88 pixels with 8 pixels pulled back above and below, because the icon's tile is inset in its square: the visible tile is the old square's 72 pixels, so the text and the bar under it stay where they were.
+
+## The rail's tabs answer the arrow keys · 0.2.0 (src/ui/preferences.ts)
+
+The rail says it is a `tablist`, so a keyboard user expects arrows inside it. Up and Left go to the previous tab, Down and Right to the next, both wrapping, and Home and End to the first and last; the tab that receives the focus is also chosen, so the column scrolls and the wire follows as with a click. Keys pressed elsewhere in the dialog are not touched.
+
+## The focus follows the person between Home and the workspace · 0.2.0 (src/ui/home.ts)
+
+Hiding Home with the focus inside it, or making the workspace inert with the focus there, dropped the focus on the page's body, and the next Tab started from the top of the window. When the focus was in the part being left, it now moves to the part being shown: into the workspace's first field or button, or onto Home's current page in its side panel. Focus that was elsewhere (the top bar, the dock) is left where it is, since the person did not lose their place. The move uses `preventScroll` so nothing scrolls under it.
+
+## On AMOLED, Preferences is black where FormDeck's is · 0.2.0 (src/styles/prefs.css)
+
+The groups are tinted by mixing `--bg-tertiary` into the card, which under AMOLED gives a dark grey that lights the pixels the theme exists to keep dark. As in FormDeck, under `data-oled` the column, the rail's list, the groups and the fold button take `--bg-primary`, pure black; the sections keep their edges and shadows, so they still read as cards.
+
+## Under 760 pixels Preferences drops its rail and wire · 0.2.0 (src/styles/prefs.css)
+
+A rail, a gap and a usable panel do not fit side by side in a narrow window, so below 760 pixels the rail, the wire and the port are not shown and the panel takes the window's width less the usual margin. Every section stays reachable by scrolling the column and folding what is in the way; the rail's state is unchanged and comes back when the window widens.
+
+## The buttons that open Preferences say when it is open · 0.2.0 (src/ui/preferences.ts)
+
+Every element marked `data-prefs-open` (the top bar's gear and Home's entry) has `aria-expanded` set true when the dialog opens and false when it closes, by any way: Done, the close button, Escape or a click on the scrim, all of which end in `Dialog.close`, which the dialog overrides once. A screen reader then hears the gear as an open popup, as FormDeck's `expandGears` does.
+
+## The rail folds down to its icons, and stays that way · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+A button under the tabs collapses the rail to 60 pixels of icons, each tab a square, and turns its double chevron to point back; the panel takes the room it frees, keeping the pair centred, and the wire is redrawn from the narrower tab. The state is kept in `formdepth.prefsRailCollapsed` and applied when the dialog is made, before it is ever shown. The button's title, label and `aria-expanded` say which way it will go.
+
+## A section folds by its head · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+Each section's head is a button that hides its body (`hidden`, `aria-expanded`) and turns its chevron a quarter; the card keeps its head, so the column gets shorter and the sections below move up, which the person asked for with the click. Going to a folded section from the rail opens it first. A fold redraws the wire and asks the spy again, since the current section may have changed under the column's top.
+
+## The rail and the wire follow the column as it scrolls · 0.2.0 (src/ui/preferences.ts)
+
+FormDeck's scroll spy: on the column's scroll, once per animation frame, the current section is the last one whose top has passed a line 24 pixels under the column's top, or the last section when the column is scrolled to its end (a short last section could otherwise never be current). Marking it moves the tab's fill and the wire. For 700 milliseconds after a tab's own smooth scroll the spy holds still, so the sections passed on the way do not flicker through the rail.
+
+## A wire joins the chosen section's tab to the panel · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+The family's wire, FormDeck's geometry kept exactly: one SVG at the panel's top left with no size and visible overflow holds two paths, a 6-pixel shade 3 pixels low and a 2-pixel line in the muted text colour; it leaves the active tab's right edge, runs to a trunk 45 percent back across the rail's span, turns down or up through two 10-pixel arcs (a straight elbow when the drop is under 20 pixels) and enters the panel's left edge level with the bottom of its head, where a 14-pixel port with a filled centre sits on the edge. Positions are read from the boxes in one animation frame, at most one queued at a time (on open, on a new section, on the panel's resize and the window's), and the path's `d` and the port's `transform` are written only when they change. If the active tab is scrolled out of the rail, the rail scrolls it in before the wire is drawn. The wire and port draw under the tabs (`--z-base` against `--z-raised`), so the wire seems to come out from behind its tab.
+
+## The section names float in a rail beside the panel · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+FormDeck's floating rail: a card of its own, 40 pixels to the left of the panel and as high as it at most, holding a tab per section with its icon and name. The panel moves right by the rail's width and the gap (`margin-left`) so the pair stays centred, and its width gives up the same room on a small window. The rail is a child of the panel, positioned past its left edge, so it opens, closes and moves with it and needs no layer of its own. A tab marks its section (accent fill, `aria-selected`) and scrolls the column to it, 12 pixels below the column's top.
+
+## Reset All Preferences asks for a second click, not a dialog · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+FormDeck confirms its reset in a second dialog. Over this one a second modal would stack two scrims, so the button itself asks: the first click turns it into Click Again to Reset, a second click within the same focus removes every `formdepth.` key and the family's appearance key from this window's storage and reloads, and leaving the button or reopening the dialog disarms it. Nothing the engine keeps is touched. A browser `confirm()` was ruled out: it blocks the page and cannot be styled or themed.
+
+## General: whether FormDepth opens on Home · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+A General section leads the dialog, as in FormDeck, with one switch: Open on Home when FormDepth starts, on by default. It writes `formdepth.startOnHome`, which Home reads when it mounts; turning it off does not leave Home now, it decides the next start. The box is read from storage each time the dialog opens, so a change made elsewhere is never shown stale.
+
+## Density is a three-way switch · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+Compact, Standard and Comfortable as one segmented control (`.ui-seg`, written for this and kept general), with the chosen part filled in the accent and `aria-pressed` on each part. `setDensity` swaps the root class whose tokens change control and row heights and the top bar; the change shows at once, and the pre-paint script sets the class on the next start before anything is drawn.
+
+## Any accent colour, through the system's own colour picker · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+A dashed circle with the palette icon after the nine swatches holds an `<input type="color">` laid over it at no opacity, so the system's picker opens and the circle is what is seen. Every `input` event calls `setAccent`, which takes only `#rrggbb`, so the window follows the picker live. When the accent is none of the nine, the circle turns solid and takes the accent as its icon colour, the input keeps the value, and none of the nine is marked.
+
+## The accent is chosen from the family's nine colours · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+FormDeck's nine accents, orange first as the family default, as round swatches with an inner ring in the card's colour so a dark accent stays visible on a dark card. A click calls `setAccent`, which writes `--accent-color` and its dim twin on the root; every control, the wire and the rail tab follow from those two. The chosen one has a ring in the text colour rather than the accent, which would vanish against itself.
+
+## Appearance shows the sixteen themes as swatches · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+One 28-pixel swatch per profile, in eight columns: the profile's own `--bg-secondary` filling it, its `--border-light` as the edge and a dot of its text colour in the corner, so a light theme reads as light and High Contrast as stark before it is chosen. The colours go in as custom properties set from script once, when the dialog is made, and the stylesheet draws from them. A click calls `setProfile`; `onAppearance` repaints the chosen swatch (accent border and ring), its `aria-pressed` and the theme's name under the grid, whether the change came from here, the top bar's switch or the palette. On opening, the focus lands on the chosen swatch.
+
+## Three ways into Preferences, all one command · 0.2.0 (src/ui/topbar.ts, src/ui/home.ts)
+
+A gear at the end of the top bar's tools, Preferences at the foot of Home's side panel (where FormDeck keeps it) and a third button under the drop zone's two. All three are `data-cmd="prefs.open"`, which `app.ts` already turns into the command, and the two that stand for the dialog carry `data-prefs-open`, `aria-haspopup="dialog"` and `aria-expanded`, kept true while the dialog is open by a later entry.
+
+## Preferences is a dialog of sections, made once and kept · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css, src/main.ts, index.html)
+
+FormDeck's Preferences (`frontend/src/ui/dialogs-file.ts`, `PreferencesDialog`, and `styles/app-dialogs.css`, Apache-2.0) rebuilt on this template's `Dialog`: a tall centred panel (`ui-scrim-center` drops the scrim's top padding for it alone) whose body is one scrolling column of sections, each a card with an icon, a name and a chevron over its groups; a group is a tinted inset card with an accent label in capitals. The dialog is made on the first `prefs.open` and kept, so opening it again shows the same nodes. The first section is Agents: the dock's Show or Hide (a `data-run` row runs the window command after closing the dialog) and how an outside agent reaches the MCP server. `prefs.open` takes Mod+Comma, the system's own key for preferences on a Mac.
+
+## The top bar's Home button shows whether Home is open · 0.2.0 (src/ui/topbar.ts)
+
+A Home button leads the top bar's tools, set apart from Undo and Redo by the existing gap. It runs `view.home` and carries `is-on` and `aria-pressed` while Home shows, painted from `homeShown()` at mount and from `onHome` after, so it is right on the first frame whichever of the two modules mounts first (`main.ts` imports Home before the top bar, so the command already exists when the button reads its title).
+
+## Home and Workspace are window commands · 0.2.0 (src/ui/home.ts)
+
+`view.home` shows Home or leaves it, `view.workspace` leaves it; both are in the menu's and the palette's Window group. They have no keys: Mod+H belongs to the system on a Mac and is reserved in `commands.ts`, and no other combination is obvious enough to be worth learning yet.
+
+## Below 720 pixels Home trades its side panel for a row of pages · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+The shell already hides its commands column under 720 pixels. Home does the same with its side panel, its edge and its tab, and shows the three pages as a row of buttons at the top of the main area, which `page()` marks like the panel's (they share `data-page`); the drop zone stacks its icon, text and buttons. The row is in the markup from the start and only shown by the media query, so crossing 720 pixels changes styles and never the document.
+
+## Home's side panel is resized by its edge and hidden by its tab · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+As FormDeck's home: a 4-pixel separator at the panel's right edge drags its width between 180 and 420 pixels and hides it below 120, and a tab on the edge hides or shows it. The width is a custom property on Home's own element, `--home-nav-w` (232 pixels from the tokens file until moved), and both are kept in `formdepth.homeNav` and `formdepth.homeNavHidden` and read when Home mounts, before the window is revealed, so a narrowed or hidden panel never shows at its default first. Dragging changes one property per pointer move and nothing is rebuilt.
+
+## The Models page states the owner's model rule before the catalogue exists · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+The rule of `CLAUDE.md` § Models, in the person's words: nothing comes with FormDepth, each model is downloaded from its publisher when wanted, models free to use are one group and non-commercial or research-only ones the person's choice, shown with their licence and fetched only after it is accepted. The names in the free group are the ones verified for the plan on 3 December 2026; the page says the catalogue itself, with sizes and downloads, comes in 0.3.0.
+
+## Start says what FormDepth makes, and in which version · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+Four cards (Depth maps, Masks, 3D, Your apps and agents), each with the version that brings it, the same versions `DEV_PLAN.md` and the README give, and the running version beside the heading. A person opening 0.2.0 sees what is coming and when, instead of buttons that do nothing; each card's line is removed when its version lands and the card becomes a way in.
+
+## Recent projects has its place before there are projects · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+Start has a Recent projects section with See all, and the Recent page its own heading, both showing one quiet empty line until the engine has projects. The section and the page exist now so that 0.3.0 fills a list into a place that already has its size, rather than adding a section that pushes the page down. `.ui-btn-ghost` and `.ui-btn-sm` join the button styles for See all and the like.
+
+## Start's drop zone says honestly when it will open files · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+FormDeck's hero, made for pictures and video: the depth icon, a title, a sentence, the formats FormDepth will read as chips (JPG, PNG, TIFF, EXR, HEIC, WEBP, MP4, MOV, WEBM), and Choose files and Open a folder. Nothing in the engine opens a project before 0.3.0, so a drop, Choose files and Open a folder all put one sentence in the status bar saying so, rather than a picker that leads nowhere. The drag-over state counts `dragenter` and `dragleave` so crossing a child does not drop it, and it changes only a border and a shadow, never a size.
+
+## Home sits in the app's grid, beside the bar, the dock and the status line · 0.2.0 (src/ui/home.ts, src/styles/home.css, src/main.ts, index.html)
+
+FormDeck's home page (`frontend/src/ui/home.ts`, Apache-2.0) is a fixed layer over the whole window. FormDepth's Home takes the commands column and the main area only (`grid-area: 2 / 1 / 3 / 3`, and down to the dock's row when the dock is at the right), so the top bar, the agent dock and the status bar stay in reach while it shows: an agent can be watched from Home. It is mounted once, before the window is revealed, and leaving it only sets `hidden`; the column and the notes underneath are never rebuilt, and they are `inert` while Home shows so the keyboard cannot reach what the eye cannot see. Its layer is `--z-raised`, under the top bar's `--z-chrome`, so the bar's menu still opens over it. The side panel follows FormDeck's: the app's mark and name, the pages (Start, Recent projects with a count, Models), the workspace, the agent programs (a `dock.toggle` button, which the dock's own focus keeper already treats as an invitation) and, at its foot, Local only. Pages switch by `hidden` and an `aria-current` on their button.
+
+## The theme, accent and density are in place before the first paint · 0.2.0 (index.html)
+
+A module script runs after the first paint, so a theme applied only by `themes.ts` would show Studio Dark for a frame and then switch. The page's first, classic script now reads `nodemode_ui_settings` and writes the profile's base tokens, `--surface-2`, the accent, `data-theme="light"` for Light and Sand, `data-oled` for AMOLED and the density class, as FormDeck's page does. It carries its own copy of the sixteen profiles as short arrays, in the order `--bg-primary`, `--bg-secondary`, `--bg-tertiary`, `--border-color`, `--border-light`, `--text-primary`, `--text-secondary`, `--text-muted`, `--canvas-bg`, `--grid-color`, then the surface; a profile changed in `src/ui/theme-profiles.ts` must change here too. The root's own background reads `--bg-primary`, so the space past the body is the theme's and not a fixed dark grey. Checked under 4x CPU and slow-network throttling with AMOLED, a green accent and Compact saved: the first animation frame already read `--bg-primary` `#000000`, the accent, `data-oled` and the density class, and the load had no layout shift.
+
+## The tab shows FormDepth's mark · 0.2.0 (index.html, public/formdepth-mark.svg)
+
+The page named an empty icon until the app had its own. `public/formdepth-mark.svg` is a byte copy of `assets/formdepth_mark.svg`, the stand-in icon's source, and the page names it as an SVG icon; the browser asks for it once and the engine serves it from the built window. When the owner's own icon arrives, both files change together.
+
+## The menu keeps under the bar, takes at most three quarters of the window and shows what is below · 0.2.0 (src/ui/menu.ts, src/styles/menu.css)
+
+The family's menu fix (FormVis 2.8.3 and 2.8.4, FORM-MENU-OVERLAP-FIX 1.2.0) applied to the one menu this window has, the top bar's, which is placed by CSS and has flat rows. It started at the menu button's bottom plus 4 pixels, 2 pixels inside the 40-pixel bar, and its cap, `100vh` less the bar and 32 pixels, let it run to the bottom edge. Removed:
+
+`.ui-menu { position: absolute; top: calc(100% + var(--space-1)); ... max-height: calc(100vh - var(--topbar-h) - var(--space-8)); overflow-y: auto; ... }`
+
+Its top is now the bar's bottom edge plus 4 pixels (the bar's height less the button's, halved, is added to the old offset), and `open()` sets the inline `max-height` to `min(75% of innerHeight, innerHeight - top - 4)` from the bar's real bottom before the menu is shown, so it never paints at the old size. The rows moved into `.ui-menu-list`, which scrolls; the card does not, so the mask fades the rows into the card's own colour and not the card, its border or its shadow. The 56 by 12 pixel pill with a down chevron sits 6 pixels above the bottom while rows remain below, is in place on the first frame (`no-fade` for one style read), fades out in 160 ms at the last row and back in over 490 ms, and does nothing under reduced motion. `scroll-padding-block-end` keeps an arrowed-to row out of the fade; Home and End reach the first and last rows; a window resize closes the menu rather than rebuilding it. There is no other menu opened at a point in this window outside the dock module, which is never edited. Measured in headless Chrome: at 1871x1080 and 1280x720 the menu fits (top 44 under a bar ending at 40, no hint); at 1000x480, 1000x420 and 800x320 it is 360, 315 and 240 pixels, exactly three quarters, its top 44, the hint at full opacity on opening and gone after End, with the focus on the last row.
+
+## Sixteen Form themes, the family accent and three densities · 0.2.0 (src/ui/theme-profiles.ts, src/ui/themes.ts, src/styles/tokens.css, src/ui/icons.ts)
+
+FormDepth takes FormDeck's theme profiles as they are (FormDeck `frontend/src/ui/themes.ts`, Apache-2.0): Studio Dark by default, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Ember, Violet Haze, Slate, Mono Ink, Sand, Deep Ocean, Rose Noir, Terminal Green, High Contrast and AMOLED Black, with the family's orange accent `#f97316`, nine accent swatches and the same storage key and shape (`nodemode_ui_settings`, `appearance: 3`), so a theme chosen in one Form app reads the same in this one where they share storage. A profile writes only the base tokens (`--bg-*`, `--border-*`, `--text-*`, `--canvas-bg`, `--grid-color`, and `--surface-2` from FormDeck's `--bg-node`, falling back to `--bg-secondary`); everything else is mixed from them in `tokens.css`, which is why `--bg-input` became a `color-mix` instead of a fixed dark colour. A light profile sets `data-theme="light"` so the light block's hover, scrim, status colours and shadows apply; AMOLED sets `data-oled`, whose block turns the mixed surfaces black too, since a mix of black and black-grey is not black. Intensity is left out until something in this window needs it.
+
+`themes.ts` keeps its exports: `currentTheme` and `onTheme` still speak of dark and light for the dock and the top bar, `setTheme('light')` chooses the Light profile and `setTheme('dark')` the dark profile used last (`lastDark`), so the top bar's switch and the palette's Switch Light and Dark still do one thing. `setProfile`, `setAccent` and `setDensity` are new, and `onAppearance` tells Preferences of any change. Writes go through `getPropertyValue` and `classList.contains` first, so choosing the same theme twice touches nothing. Density changes `--ctl*`, `--row-h` and `--topbar-h` through two classes on the root; the shift it causes follows the person's own click. New tokens for the pages that follow (`--home-*`, `--prefs-*`, `--swatch`, `--z-selected`) are in the one tokens file, and the icons (home, settings, depth, image, video, cube, agent, palette, sliders, chevrons, fold and the rest) are drawn in the template's 24-unit stroke style.
+
 ## A command that only reads shows its answer · 0.9.0 (src/ui/answer.ts, src/ui/run.ts, src/styles/dialogs.css)
 
 Run from the palette or the commands column, a read-only command went to the engine and its answer was dropped: nothing changed in the window, so the person saw nothing at all, as a made app's overlap check showed. `runCommand` now hands the reply of a command the catalogue marks `readOnly` to `showAnswer`, which opens one dialog, made once and kept, titled with the command, its sentence, and the result written as plain indented lines (`count: 1`, a list numbered), up to 400 lines in a box that scrolls; it opens on the next task so a parameter form closes first and focus returns where it was. A command that changes something is untouched: the document shows its effect. Checked in an app made by `new` with a stand-in read-only command in its scratch copy, under a 4x slower processor and a slow network: typing its name in the palette and Enter opened "Count Notes" with `count: 1`, `first: hello` and the ids; no layout shift without input (screenshot read).

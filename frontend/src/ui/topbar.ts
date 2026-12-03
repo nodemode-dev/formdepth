@@ -1,7 +1,8 @@
 import { onShellMounted } from '../app';
 import { CommandPalette } from './command-palette';
 import { commands, keyLabel } from './commands';
-import { el, setHtml, setTitle } from './dom';
+import { el, setAttr, setClass, setHtml, setTitle } from './dom';
+import { homeShown, onHome } from './home';
 import { icon } from './icons';
 import { redo, undo } from './run';
 import { currentTheme, onTheme, type Theme } from './themes';
@@ -50,7 +51,18 @@ function button(id: string): HTMLButtonElement {
 onShellMounted(({ hosts }) => {
   const theme = button('theme.toggle');
   theme.dataset.part = 'theme';
-  hosts.tools.append(button('edit.undo'), button('edit.redo'), el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
+  const home = button('view.home');
+  const prefs = button('prefs.open');
+  prefs.dataset.prefsOpen = '';
+  prefs.setAttribute('aria-haspopup', 'dialog');
+  prefs.setAttribute('aria-expanded', 'false');
+  hosts.tools.append(home, el('<span class="ui-topbar-gap"></span>'), button('edit.undo'), button('edit.redo'), el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme, prefs);
+  const paintHome = (on: boolean): void => {
+    setClass(home, 'is-on', on);
+    setAttr(home, 'aria-pressed', String(on));
+  };
+  paintHome(homeShown());
+  onHome(paintHome);
   const paint = (t: Theme): void => {
     setHtml(theme, icon(t === 'dark' ? 'sun' : 'moon'), t);
     setTitle(theme, t === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme');

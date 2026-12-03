@@ -33,7 +33,10 @@ It began as the Form family's app template, so every law below holds from its fi
 - Licence: Apache-2.0 (`LICENSE`), Copyright 2026 NodeAgentc, Inc. Code is taken only from Apache-2.0 or more permissive sources, never from a GPL repository, keeps its own notice and gets its `NOTICE.md` row.
 - `README.md` follows the Form family layout; keep it honest about what the current version does.
 - Versions are `x.yy.z` (one digit, 0 to 99, one digit), bumped together by hand at every version site: `frontend/src/version.ts`, `frontend/package.json`, `backend/app/__init__.py`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`.
-- Icons: `assets/formdepth_mark.svg` is the source of the stand-in icon; `assets/formdepth_icon.png`, `assets/app-icon/formdepth-256.png` and `src-tauri/icons/` are made from it. Replace all of them together when the owner's own icon arrives.
+- Themes: the sixteen profiles live in `frontend/src/ui/theme-profiles.ts` and again, as short arrays in the same order, in the first script of `frontend/index.html`, which sets them before the first paint. Change a profile in both or neither. The storage key `nodemode_ui_settings` and its `appearance: 3` shape are the family's; do not rename them.
+- Home (`frontend/src/ui/home.ts`) sits in the app's grid beside the top bar, the dock and the status bar and is shown or hidden, never rebuilt. Preferences (`frontend/src/ui/preferences.ts`) is made once; a new setting is a group in an existing section, or a new entry in `ORDER`, `ICONS` and `BODY`, and it repaints through `sync()`.
+- Menus keep FORM-MENU-OVERLAP-FIX 1.2.0: under the bar, capped at three quarters of the window before they are measured, the rows in their own scrolling list, the fade and pill while rows remain. A new menu opened at a point gets the same floor, cap and hint.
+- Icons: `assets/formdepth_mark.svg` is the source of the stand-in icon; `assets/formdepth_icon.png`, `assets/app-icon/formdepth-256.png`, `src-tauri/icons/` and the window's `frontend/public/formdepth-mark.svg` (tab icon, Home, splash) are made from it. Replace all of them together when the owner's own icon arrives.
 
 ## Models
 
