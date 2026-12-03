@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A wire joins the chosen section's tab to the panel · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+The family's wire, FormDeck's geometry kept exactly: one SVG at the panel's top left with no size and visible overflow holds two paths, a 6-pixel shade 3 pixels low and a 2-pixel line in the muted text colour; it leaves the active tab's right edge, runs to a trunk 45 percent back across the rail's span, turns down or up through two 10-pixel arcs (a straight elbow when the drop is under 20 pixels) and enters the panel's left edge level with the bottom of its head, where a 14-pixel port with a filled centre sits on the edge. Positions are read from the boxes in one animation frame, at most one queued at a time (on open, on a new section, on the panel's resize and the window's), and the path's `d` and the port's `transform` are written only when they change. If the active tab is scrolled out of the rail, the rail scrolls it in before the wire is drawn. The wire and port draw under the tabs (`--z-base` against `--z-raised`), so the wire seems to come out from behind its tab.
+
 ## The section names float in a rail beside the panel · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 FormDeck's floating rail: a card of its own, 40 pixels to the left of the panel and as high as it at most, holding a tab per section with its icon and name. The panel moves right by the rail's width and the gap (`margin-left`) so the pair stays centred, and its width gives up the same room on a small window. The rail is a child of the panel, positioned past its left edge, so it opens, closes and moves with it and needs no layer of its own. A tab marks its section (accent fill, `aria-selected`) and scrolls the column to it, 12 pixels below the column's top.

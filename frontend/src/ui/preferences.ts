@@ -31,6 +31,9 @@ class PreferencesDialog extends Dialog {
   private readonly pages: HTMLElement;
   private readonly sections = new Map<Section, HTMLElement>();
   private readonly rail: HTMLElement;
+  private readonly port: HTMLElement;
+  private readonly shade: SVGPathElement;
+  private readonly line: SVGPathElement;
   private readonly themes: HTMLElement;
   private readonly themeName: HTMLElement;
   private readonly accents: HTMLElement;
@@ -39,6 +42,9 @@ class PreferencesDialog extends Dialog {
   private readonly startOnHome: HTMLInputElement;
   private readonly reset: HTMLButtonElement;
   private current: Section | '' = '';
+  private wireRaf = 0;
+  private wireD = '';
+  private portY = -1;
   private resetArmed = false;
 
   constructor() {
@@ -60,7 +66,13 @@ class PreferencesDialog extends Dialog {
     q(this.frame, '.ui-dialog-head').prepend(el(`<span class="ui-prefs-headicon">${icon('settings')}</span>`));
     this.rail = el('<div class="ui-prefs-rail"></div>');
     this.rail.append(this.nav);
-    this.frame.append(this.rail);
+    const wire = el('<svg class="ui-prefs-wire" aria-hidden="true"><path class="ui-prefs-wire-shade"></path><path class="ui-prefs-wire-line"></path></svg>');
+    this.port = el('<span class="ui-prefs-port" aria-hidden="true"></span>');
+    this.frame.append(this.rail, wire, this.port);
+    this.shade = q<SVGPathElement>(wire, '.ui-prefs-wire-shade');
+    this.line = q<SVGPathElement>(wire, '.ui-prefs-wire-line');
+    new ResizeObserver(() => this.queueWire()).observe(this.frame);
+    window.addEventListener('resize', () => this.queueWire());
 
     this.themes = q(box, '.ui-prefs-themes');
     this.themeName = q(box, '.ui-prefs-theme-name');
@@ -156,6 +168,7 @@ class PreferencesDialog extends Dialog {
     this.mark(section ?? (this.current || ORDER[0]));
     this.open(this.themes.querySelector<HTMLElement>('.is-active') ?? undefined);
     if (section) this.scrollTo(section, 'auto');
+    this.queueWire();
   }
 
   private go(name: Section, behavior: ScrollBehavior): void {
@@ -172,6 +185,7 @@ class PreferencesDialog extends Dialog {
       setClass(tab, 'is-active', on);
       setAttr(tab, 'aria-selected', String(on));
     }
+    this.queueWire();
   }
 
   private scrollTo(name: Section, behavior: ScrollBehavior): void {
@@ -179,6 +193,47 @@ class PreferencesDialog extends Dialog {
     if (!sec) return;
     const top = sec.getBoundingClientRect().top - this.pages.getBoundingClientRect().top + this.pages.scrollTop - 12;
     this.pages.scrollTo({ top, behavior });
+  }
+
+  private queueWire(): void {
+    if (this.wireRaf) return;
+    this.wireRaf = requestAnimationFrame(() => { this.wireRaf = 0; this.drawWire(); });
+  }
+
+  private drawWire(): void {
+    if (!this.isOpen) return;
+    const F = this.frame.getBoundingClientRect();
+    const tab = this.nav.querySelector<HTMLElement>('.ui-prefs-tab.is-active');
+    const head = this.frame.querySelector<HTMLElement>('.ui-dialog-head');
+    if (!F.width || !tab || !head) return;
+    const N = this.nav.getBoundingClientRect();
+    let T = tab.getBoundingClientRect();
+    if (T.top < N.top || T.bottom > N.bottom) {
+      this.nav.scrollTop += T.top < N.top ? T.top - N.top - 6 : T.bottom - N.bottom + 6;
+      T = tab.getBoundingClientRect();
+    }
+    const R = this.rail.getBoundingClientRect();
+    const H = head.getBoundingClientRect();
+    const portY = Math.round(H.bottom - F.top);
+    const sx = Math.round(T.right - F.left);
+    const ty = Math.round(T.top - F.top + T.height / 2);
+    const rr = R.right - F.left;
+    const trunk = Math.round(rr - rr * 0.45);
+    const dy = portY - ty;
+    const r = 10;
+    const dir = dy > 0 ? 1 : -1;
+    const d = Math.abs(dy) < 2 * r
+      ? `M ${sx} ${ty} H ${trunk} V ${portY} H -7`
+      : `M ${sx} ${ty} H ${trunk - r} a ${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${r} ${dir * r} V ${portY - dir * r} a ${r} ${r} 0 0 ${dir > 0 ? 0 : 1} ${r} ${dir * r} H -7`;
+    if (d !== this.wireD) {
+      this.wireD = d;
+      this.shade.setAttribute('d', d);
+      this.line.setAttribute('d', d);
+    }
+    if (portY !== this.portY) {
+      this.portY = portY;
+      this.port.style.transform = `translateY(${portY}px)`;
+    }
   }
 }
 
