@@ -43,6 +43,8 @@ class PreferencesDialog extends Dialog {
   private readonly reset: HTMLButtonElement;
   private current: Section | '' = '';
   private wireRaf = 0;
+  private spyRaf = 0;
+  private spyMuted = 0;
   private wireD = '';
   private portY = -1;
   private resetArmed = false;
@@ -71,6 +73,7 @@ class PreferencesDialog extends Dialog {
     this.frame.append(this.rail, wire, this.port);
     this.shade = q<SVGPathElement>(wire, '.ui-prefs-wire-shade');
     this.line = q<SVGPathElement>(wire, '.ui-prefs-wire-line');
+    box.addEventListener('scroll', () => this.queueSpy(), { passive: true });
     new ResizeObserver(() => this.queueWire()).observe(this.frame);
     window.addEventListener('resize', () => this.queueWire());
 
@@ -192,7 +195,27 @@ class PreferencesDialog extends Dialog {
     const sec = this.sections.get(name);
     if (!sec) return;
     const top = sec.getBoundingClientRect().top - this.pages.getBoundingClientRect().top + this.pages.scrollTop - 12;
+    this.spyMuted = performance.now() + 700;
     this.pages.scrollTo({ top, behavior });
+  }
+
+  private queueSpy(): void {
+    if (this.spyRaf) return;
+    this.spyRaf = requestAnimationFrame(() => {
+      this.spyRaf = 0;
+      const pages = this.pages;
+      if (!pages.clientHeight || performance.now() < this.spyMuted) return;
+      const edge = pages.getBoundingClientRect().top + 24;
+      let best: Section | '' = '';
+      let bestD = Infinity;
+      if (pages.scrollHeight > pages.clientHeight + 4 && pages.scrollTop + pages.clientHeight >= pages.scrollHeight - 2) best = ORDER[ORDER.length - 1] ?? '';
+      else for (const [n, sec] of this.sections) {
+        const top = sec.getBoundingClientRect().top;
+        const d = top <= edge ? edge - top : top - edge + 100000;
+        if (d < bestD) { bestD = d; best = n; }
+      }
+      if (best) this.mark(best);
+    });
   }
 
   private queueWire(): void {
