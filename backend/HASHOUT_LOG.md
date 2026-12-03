@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## V2 Small runs on ONNX Runtime the way its own processor prepares a picture · 0.3.0 (app/depth/onnx_runner.py, app/depth/result.py)
+
+The export's `preprocessor_config.json` asks for bicubic resizing that keeps the aspect, sides a multiple of 14, ImageNet mean and deviation, and 518 as the size; the publisher's own code reads 518 as the shorter side (`lower_bound`). The runner does the same with OpenCV, at the input size the person picks, runs the session, and resizes the answer back to the picture's size with bilinear filtering. CUDA, Core ML or DirectML is used when ONNX Runtime offers it, else the CPU. The answer is relative disparity (larger is nearer), recorded as `disparity` in the result so the writers can turn every model the same way round. `result.py` holds the result record and the shared size rule. Checked on a 960 by 686 photo: the network ran at 728 by 518 and gave back 960 by 686, finite (0.45 to 6.92), in two seconds on this CPU.
+
 ## Pictures are read upright, by Pillow, from any path · 0.3.0 (app/depth/images.py)
 
 OpenCV's `imread` cannot open a path outside the system code page on Windows, which was one of the open issues FormDepth's predecessor had; Pillow opens any path Python can. The EXIF orientation is applied first, so a phone picture taken sideways is measured the way it is seen and the depth map lines up with what the window shows. 16-bit greyscale pictures are scaled to 8 bits by their own peak; anything else is converted to RGB. The 35 mm equivalent focal length, when the EXIF has one, becomes a focal length in pixels against the longer side (36 mm), which the metric models use instead of a guess. Pictures over 16384 on a side are refused with their size. Errors are one sentence naming the file. Checked with a JPEG under a path in Japanese and Cyrillic whose EXIF says rotate 90 degrees and focal 26 mm: it read as portrait with the focal in pixels.
