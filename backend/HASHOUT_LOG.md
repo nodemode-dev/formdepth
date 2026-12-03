@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## model.download, model.cancel and model.remove answer at once and work in the background · 0.3.0 (app/cmd/commands/models.py)
+
+A command runs inside the document's lock, so a download that blocked there would hold every other command for minutes. `model.download` starts the model's thread and answers with `downloading` (or `installed` when there is nothing to fetch); the `model` events carry the rest. The licence refusal is turned into a command error so the HTTP route answers 422 with the `licence_not_accepted` sentence rather than a server error, and the command line and MCP print the same sentence. These three change the computer, so over MCP each asks the person first, as every non-read-only command does.
+
 ## Only the window can accept or withdraw a licence · 0.3.0 (app/cmd/commands/models.py)
 
 `model.accept_licence` and `model.withdraw_licence` are `window_only`, so the MCP server refuses them at once without asking the person, and the command line refuses them before reaching the engine: an agent cannot accept a licence even with the person's click on a consent question, because the click would be consent to a tool call, not a reading of the licence. The window sends the licence's name back as a check, so a stale page or a slip of the id cannot accept a different licence than the one shown. Accepting a free model records nothing and says `needed: false`. Withdrawing keeps the files: removing them is a separate choice.

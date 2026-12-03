@@ -41,6 +41,43 @@ def get(doc, id: str) -> dict:
 
 
 @command(
+    "model.download",
+    "Download Model",
+    "Download a model's files from its publisher's Hugging Face repository at the pinned revision, checking each file's SHA-256. Runs in the background; model events report progress. A your-choice model is refused with licence_not_accepted until the person accepts its licence.",
+    params=(ID,),
+)
+def download_model(doc, id: str) -> dict:
+    model = _model(id)
+    try:
+        return download.start(model)
+    except licences.NotAccepted as exc:
+        raise CommandError(str(exc))
+
+
+@command(
+    "model.cancel",
+    "Cancel Model Download",
+    "Stop a model's download. What arrived is kept, and the next download continues from there.",
+    params=(ID,),
+)
+def cancel(doc, id: str) -> dict:
+    return download.cancel(_model(id))
+
+
+@command(
+    "model.remove",
+    "Remove Model",
+    "Delete a model's downloaded files from this computer. Its licence acceptance, if any, is kept.",
+    params=(ID,),
+)
+def remove(doc, id: str) -> dict:
+    try:
+        return download.remove(_model(id))
+    except ValueError as exc:
+        raise CommandError(str(exc))
+
+
+@command(
     "model.accept_licence",
     "Accept Model Licence",
     "Record that the person read and accepts a your-choice model's licence, so it may be downloaded and run. Only the person can do this, from the Models page.",
