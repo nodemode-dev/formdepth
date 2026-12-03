@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The buttons that open Preferences say when it is open · 0.2.0 (src/ui/preferences.ts)
+
+Every element marked `data-prefs-open` (the top bar's gear and Home's entry) has `aria-expanded` set true when the dialog opens and false when it closes, by any way: Done, the close button, Escape or a click on the scrim, all of which end in `Dialog.close`, which the dialog overrides once. A screen reader then hears the gear as an open popup, as FormDeck's `expandGears` does.
+
 ## The rail folds down to its icons, and stays that way · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 A button under the tabs collapses the rail to 60 pixels of icons, each tab a square, and turns its double chevron to point back; the panel takes the room it frees, keeping the pair centred, and the wire is redrawn from the narrower tab. The state is kept in `formdepth.prefsRailCollapsed` and applied when the dialog is made, before it is ever shown. The button's title, label and `aria-expanded` say which way it will go.

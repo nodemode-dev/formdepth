@@ -183,8 +183,18 @@ class PreferencesDialog extends Dialog {
     if (this.startOnHome.checked !== (stored(START_HOME_KEY) !== '0')) this.startOnHome.checked = stored(START_HOME_KEY) !== '0';
     this.mark(section ?? (this.current || ORDER[0]));
     this.open(this.themes.querySelector<HTMLElement>('.is-active') ?? undefined);
+    this.gears(true);
     if (section) this.scrollTo(section, 'auto');
     this.queueWire();
+  }
+
+  override close(): void {
+    super.close();
+    this.gears(false);
+  }
+
+  private gears(on: boolean): void {
+    for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-prefs-open]'))) setAttr(b, 'aria-expanded', String(on));
   }
 
   private go(name: Section, behavior: ScrollBehavior): void {
