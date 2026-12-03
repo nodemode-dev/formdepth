@@ -22,7 +22,9 @@
 .ui-prefs-field { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: var(--ctl); color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-prefs-field.is-top { align-items: start; }
 .ui-prefs-field.is-top > span:first-child { padding-top: var(--space-1); }
-.ui-prefs-run { grid-template-columns: minmax(0, 1fr) auto; }
+.ui-prefs-check, .ui-prefs-run { grid-template-columns: minmax(0, 1fr) auto; }
+.ui-prefs-check { cursor: pointer; }
+.ui-prefs-check input { accent-color: var(--accent-color); }
 .ui-prefs-note { margin: var(--space-hair) 0 0; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.45; }
 .ui-prefs-note code { font-family: var(--font-mono); color: var(--text-secondary); }
 

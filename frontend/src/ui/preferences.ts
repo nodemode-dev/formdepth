@@ -1,19 +1,21 @@
 import { commands } from './commands';
 import { Dialog } from './dialogs';
-import { el, q, setAttr, setClass, setText } from './dom';
+import { el, q, setAttr, setClass, setText, store, stored } from './dom';
+import { START_HOME_KEY } from './home';
 import { icon } from './icons';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
 import { onAppearance, setAccent, setDensity, setProfile } from './themes';
 
-const ORDER = ['Appearance', 'Agents'] as const;
+const ORDER = ['General', 'Appearance', 'Agents'] as const;
 type Section = typeof ORDER[number];
-const ICONS: Record<Section, string> = { Appearance: 'palette', Agents: 'agent' };
+const ICONS: Record<Section, string> = { General: 'sliders', Appearance: 'palette', Agents: 'agent' };
 const DENSITIES: ReadonlyArray<readonly [Density, string]> = [['compact', 'Compact'], ['standard', 'Standard'], ['comfortable', 'Comfortable']];
 
 const group = (label: string, rows: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${rows}</section>`;
 const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
+  General: group('Start', `<label class="ui-prefs-field ui-prefs-check"><span>Open on Home when FormDepth starts</span><input type="checkbox" data-f="startOnHome"></label>`),
   Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
     + group('Accent', `<div class="ui-prefs-field"><span>Accent</span><div class="ui-prefs-accents" role="group" aria-label="Accent colours"></div></div>`
     + note('The theme and accent use the same setting as the other Form apps.'))
@@ -30,6 +32,7 @@ class PreferencesDialog extends Dialog {
   private readonly accents: HTMLElement;
   private readonly custom: HTMLInputElement;
   private readonly density: HTMLElement;
+  private readonly startOnHome: HTMLInputElement;
   private current: Section | '' = '';
 
   constructor() {
@@ -70,6 +73,7 @@ class PreferencesDialog extends Dialog {
     this.accents.appendChild(customLabel);
     this.custom = q<HTMLInputElement>(customLabel, 'input');
     this.density = q(box, '[data-seg="density"]');
+    this.startOnHome = q<HTMLInputElement>(box, '[data-f="startOnHome"]');
     this.themes.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-theme]')?.dataset.theme;
       if (id) setProfile(id);
@@ -83,6 +87,7 @@ class PreferencesDialog extends Dialog {
       const v = (e.target as HTMLElement).closest<HTMLElement>('[data-v]')?.dataset.v;
       if (v === 'compact' || v === 'standard' || v === 'comfortable') setDensity(v);
     });
+    this.startOnHome.addEventListener('change', () => store(START_HOME_KEY, this.startOnHome.checked ? '1' : '0'));
 
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
@@ -120,6 +125,7 @@ class PreferencesDialog extends Dialog {
 
   show(section?: Section): void {
     this.sync();
+    if (this.startOnHome.checked !== (stored(START_HOME_KEY) !== '0')) this.startOnHome.checked = stored(START_HOME_KEY) !== '0';
     this.mark(section ?? (this.current || ORDER[0]));
     this.open(this.themes.querySelector<HTMLElement>('.is-active') ?? undefined);
   }

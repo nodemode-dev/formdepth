@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## General: whether FormDepth opens on Home · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+A General section leads the dialog, as in FormDeck, with one switch: Open on Home when FormDepth starts, on by default. It writes `formdepth.startOnHome`, which Home reads when it mounts; turning it off does not leave Home now, it decides the next start. The box is read from storage each time the dialog opens, so a change made elsewhere is never shown stale.
+
 ## Density is a three-way switch · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 Compact, Standard and Comfortable as one segmented control (`.ui-seg`, written for this and kept general), with the chosen part filled in the accent and `aria-pressed` on each part. `setDensity` swaps the root class whose tokens change control and row heights and the top bar; the change shows at once, and the pre-paint script sets the class on the next start before anything is drawn.
