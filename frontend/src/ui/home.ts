@@ -33,6 +33,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <button class="ui-home-nav-item" type="button" data-cmd="dock.toggle">${icon('agent')}<span class="ui-home-nav-label">Claude Code, Codex, Cursor, Antigravity</span></button>
 <div class="ui-home-nav-foot">
 <div class="ui-home-nav-item is-static" title="Your pictures, video and results stay on this computer">${icon('cloudOff')}<span class="ui-home-nav-label">Local only</span></div>
+<button class="ui-home-nav-item" type="button" data-cmd="prefs.open" data-prefs-open aria-haspopup="dialog" aria-expanded="false">${icon('settings')}<span class="ui-home-nav-label">Preferences</span></button>
 </div>
 </nav>
 <div class="ui-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
@@ -48,7 +49,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from your pictures or video</div>
 <div class="ui-home-hero-sub">Drop pictures, a folder or a clip here. FormDepth makes a project of them, and each one gets its depth map, its masks and its 3D on this computer. Your agent can take it from there.</div>
 <div class="ui-home-formats">${FORMATS.map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div>
-<div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-later>${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-later>${icon('folder')}<span>Open a folder</span></button></div>
+<div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-later>${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-later>${icon('folder')}<span>Open a folder</span></button><button class="ui-btn" type="button" data-cmd="prefs.open">${icon('settings')}<span>Preferences</span></button></div>
 </div>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent projects</h2><button class="ui-btn ui-btn-ghost ui-btn-sm" type="button" data-page="recent">See all</button></div>
 <div class="ui-home-empty">${icon('folder')}<span>No projects yet. A project starts when you drop pictures or video above.</span></div></section>

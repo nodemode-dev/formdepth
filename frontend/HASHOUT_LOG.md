@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Three ways into Preferences, all one command · 0.2.0 (src/ui/topbar.ts, src/ui/home.ts)
+
+A gear at the end of the top bar's tools, Preferences at the foot of Home's side panel (where FormDeck keeps it) and a third button under the drop zone's two. All three are `data-cmd="prefs.open"`, which `app.ts` already turns into the command, and the two that stand for the dialog carry `data-prefs-open`, `aria-haspopup="dialog"` and `aria-expanded`, kept true while the dialog is open by a later entry.
+
 ## Preferences is a dialog of sections, made once and kept · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css, src/main.ts, index.html)
 
 FormDeck's Preferences (`frontend/src/ui/dialogs-file.ts`, `PreferencesDialog`, and `styles/app-dialogs.css`, Apache-2.0) rebuilt on this template's `Dialog`: a tall centred panel (`ui-scrim-center` drops the scrim's top padding for it alone) whose body is one scrolling column of sections, each a card with an icon, a name and a chevron over its groups; a group is a tinted inset card with an accent label in capitals. The dialog is made on the first `prefs.open` and kept, so opening it again shows the same nodes. The first section is Agents: the dock's Show or Hide (a `data-run` row runs the window command after closing the dialog) and how an outside agent reaches the MCP server. `prefs.open` takes Mod+Comma, the system's own key for preferences on a Mac.

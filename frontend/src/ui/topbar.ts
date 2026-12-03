@@ -52,7 +52,11 @@ onShellMounted(({ hosts }) => {
   const theme = button('theme.toggle');
   theme.dataset.part = 'theme';
   const home = button('view.home');
-  hosts.tools.append(home, el('<span class="ui-topbar-gap"></span>'), button('edit.undo'), button('edit.redo'), el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme);
+  const prefs = button('prefs.open');
+  prefs.dataset.prefsOpen = '';
+  prefs.setAttribute('aria-haspopup', 'dialog');
+  prefs.setAttribute('aria-expanded', 'false');
+  hosts.tools.append(home, el('<span class="ui-topbar-gap"></span>'), button('edit.undo'), button('edit.redo'), el('<span class="ui-topbar-gap"></span>'), button('palette.open'), theme, prefs);
   const paintHome = (on: boolean): void => {
     setClass(home, 'is-on', on);
     setAttr(home, 'aria-pressed', String(on));
