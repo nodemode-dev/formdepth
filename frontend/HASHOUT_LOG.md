@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The project store follows the engine's project by revision · 0.3.0 (src/ui/project-store.ts)
+
+The window holds one copy of the project snapshot. It reloads when a `project` event names a revision it does not have and when the live channel reopens, and tells its listeners only when the revision moved, so a burst of events during a batch (each finished picture is one) makes one paint per change, and an agent's `project.add` over MCP shows in the window the same way a drop does. Overlapping loads fold into one more load. Nothing paints from it yet; the workspace reads it next.
+
 ## A your-choice licence is accepted by ticking a box on its own card · 0.3.0 (src/ui/models-page.ts, src/styles/models.css)
 
 Each your-choice card carries one box with one sentence naming the licence: "I have read the CC BY-NC 4.0 licence and accept it for this model." The licence's name is a link a line above, so the reading comes before the tick. Ticking runs `model.accept_licence` with the name shown, which the engine checks against the catalogue, so a stale card cannot accept a different licence; unticking runs `model.withdraw_licence`. Both are window-only, which is the point: this box is the only place acceptance can come from. Download stays disabled, with a title that says why, until the box is ticked. The box sits on every your-choice card whether ticked or not, and never on a free card, so ticking changes text and a border, not the card's height. A failed call puts the box back and shows the engine's sentence. Checked in Chrome: ticking Depth Anything V2 Base enabled its Download and wrote `dav2-base@a4e71a6...` to `licences.json`; the other three stayed locked.
