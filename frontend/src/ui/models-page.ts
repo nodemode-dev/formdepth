@@ -19,6 +19,7 @@ const CARD = `<article class="ui-model">
 <p class="ui-model-summary"></p>
 <div class="ui-model-meta"><a class="ui-model-licence" target="_blank" rel="noopener noreferrer"></a><span class="ui-model-size"></span><a class="ui-model-repo" target="_blank" rel="noopener noreferrer"></a></div>
 <p class="ui-model-note"></p>
+<label class="ui-model-accept"><input type="checkbox"><span></span></label>
 <div class="ui-model-progress" aria-hidden="true"><span class="ui-model-bar"></span></div>
 <div class="ui-model-foot"><span class="ui-model-state"></span><div class="ui-model-actions">
 <button class="ui-btn ui-btn-sm ui-btn-primary" type="button" data-act="download">${icon('upload')}<span>Download</span></button>
@@ -71,6 +72,11 @@ function fill(card: HTMLElement, m: ModelEntry): void {
   const note = q(card, '.ui-model-note');
   setText(note, m.note);
   setHidden(note, !m.note);
+  const accept = q<HTMLLabelElement>(card, '.ui-model-accept');
+  setHidden(accept, m.group !== 'choice');
+  const box = q<HTMLInputElement>(accept, 'input');
+  if (box.checked !== m.accepted) box.checked = m.accepted;
+  setText(q(accept, 'span'), m.accepted ? `You accepted the ${m.licence} licence for this model. Untick to withdraw it.` : `I have read the ${m.licence} licence and accept it for this model.`);
   const busy = m.downloading || progress.get(m.id)?.status === 'downloading';
   const locked = m.group === 'choice' && !m.accepted;
   const download = q<HTMLButtonElement>(card, '[data-act="download"]');
@@ -106,6 +112,16 @@ onShellMounted(() => {
     if (!work) return;
     setDisabled(button, true);
     void work.catch(noticeError).finally(() => { setDisabled(button, false); void modelStore.load(); });
+  });
+
+  host.addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    const id = box.closest<HTMLElement>('.ui-model')?.dataset.key;
+    const m = id ? modelStore.find(id) : undefined;
+    if (!box.matches('.ui-model-accept input') || !m) return;
+    setDisabled(box, true);
+    const work = box.checked ? depthApi.accept(m.id, m.licence) : depthApi.withdraw(m.id);
+    void work.catch((err: unknown) => { box.checked = m.accepted; noticeError(err); }).finally(() => { setDisabled(box, false); void modelStore.load(); });
   });
 
   modelStore.onChange(paint);
