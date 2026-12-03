@@ -120,6 +120,35 @@ def start(model: Model) -> dict:
     return {"id": model.id, "status": "downloading"}
 
 
+def cancel(model: Model) -> dict:
+    with _lock:
+        job = _jobs.get(model.id)
+    if not job:
+        return {"id": model.id, "status": "idle"}
+    job["stop"].set()
+    return {"id": model.id, "status": "cancelling"}
+
+
+def remove(model: Model) -> dict:
+    if running(model.id):
+        raise ValueError("%s is downloading. Cancel the download first, then remove it." % model.title)
+    folder = store.folder(model)
+    freed = 0
+    if folder.is_dir():
+        for item in sorted(folder.rglob("*"), reverse=True):
+            if item.is_file():
+                freed += item.stat().st_size
+                item.unlink()
+            elif item.is_dir():
+                item.rmdir()
+        folder.rmdir()
+        parent = folder.parent
+        if parent.is_dir() and not any(parent.iterdir()):
+            parent.rmdir()
+    _publish(model, "removed", have=0)
+    return {"id": model.id, "status": "removed", "freed": freed}
+
+
 def running(model_id: str) -> bool:
     with _lock:
         return model_id in _jobs

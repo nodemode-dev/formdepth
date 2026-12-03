@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Cancel keeps the part for later, remove deletes only the model's own revision folder · 0.3.0 (app/models/download.py)
+
+Cancel sets the download's stop flag, which the thread reads between 1 MB blocks, so it ends within a block and keeps its `.part` for a later resume; the event says `cancelled` with what is kept. Remove refuses while a download runs, then deletes the files under `models/<id>/<revision>/` one by one and the empty folders, and the model's own folder when nothing else is left in it. It never takes a path from its caller, only the catalogue's, so no command can delete outside the models folder. It answers with the bytes freed.
+
 ## Downloads resume, hash as they go, and keep nothing that fails the check · 0.3.0 (app/models/download.py)
 
 One thread per model fetches its files in order from `/resolve/<revision>/<path>`. A `.part` left by an earlier try is hashed first and continued with a `Range` request; a server that answers 200 instead of 206 starts the file again. The SHA-256 is computed while the bytes arrive, so the check costs no second read; a size or hash mismatch deletes the part and says which file and what came back. Progress goes out as `model` events at most four times a second with `have` and `size`, then one `installed`, `cancelled` or `failed`. The licence is required before the thread starts, so a your-choice model never reaches the network unaccepted. A second start of a running download is answered with its status instead of a second thread. The User-Agent names FormDepth and its version. Checked on DA3-SMALL in a throwaway data folder: a full download verified; with the weights cut back to a 45 MB `.part`, the next start reported `have` 45001202 first, continued with a range request and verified; with four wrong bytes appended to a short part, the download finished, failed the hash, deleted the part and said so.
