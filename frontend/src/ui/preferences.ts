@@ -15,7 +15,8 @@ const group = (label: string, rows: string): string => `<section class="ui-prefs
 const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
-  General: group('Start', `<label class="ui-prefs-field ui-prefs-check"><span>Open on Home when FormDepth starts</span><input type="checkbox" data-f="startOnHome"></label>`),
+  General: group('Start', `<label class="ui-prefs-field ui-prefs-check"><span>Open on Home when FormDepth starts</span><input type="checkbox" data-f="startOnHome"></label>`)
+    + group('Reset', `<div class="ui-prefs-field ui-prefs-run"><span>Every preference kept in this window goes back to how FormDepth comes: theme, accent, density, the Home side panel and these panels. Your projects are kept.</span><button class="ui-btn ui-btn-danger" type="button" data-reset>Reset All Preferences</button></div>`),
   Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
     + group('Accent', `<div class="ui-prefs-field"><span>Accent</span><div class="ui-prefs-accents" role="group" aria-label="Accent colours"></div></div>`
     + note('The theme and accent use the same setting as the other Form apps.'))
@@ -33,7 +34,9 @@ class PreferencesDialog extends Dialog {
   private readonly custom: HTMLInputElement;
   private readonly density: HTMLElement;
   private readonly startOnHome: HTMLInputElement;
+  private readonly reset: HTMLButtonElement;
   private current: Section | '' = '';
+  private resetArmed = false;
 
   constructor() {
     super('Preferences', 'prefs');
@@ -74,6 +77,7 @@ class PreferencesDialog extends Dialog {
     this.custom = q<HTMLInputElement>(customLabel, 'input');
     this.density = q(box, '[data-seg="density"]');
     this.startOnHome = q<HTMLInputElement>(box, '[data-f="startOnHome"]');
+    this.reset = q<HTMLButtonElement>(box, '[data-reset]');
     this.themes.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-theme]')?.dataset.theme;
       if (id) setProfile(id);
@@ -93,10 +97,21 @@ class PreferencesDialog extends Dialog {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
       if (id) { this.close(); commands.run(id); }
     });
+    this.reset.addEventListener('click', () => {
+      if (!this.resetArmed) { this.armReset(true); return; }
+      try { for (const k of Object.keys(localStorage)) if (k.startsWith('formdepth.') || k === 'nodemode_ui_settings') localStorage.removeItem(k); } catch { return; }
+      location.reload();
+    });
+    this.reset.addEventListener('blur', () => this.armReset(false));
     const done = el<HTMLButtonElement>('<button class="ui-btn ui-btn-primary" type="button">Done</button>');
     done.addEventListener('click', () => this.close());
     this.foot.appendChild(done);
     onAppearance(() => this.sync());
+  }
+
+  private armReset(on: boolean): void {
+    this.resetArmed = on;
+    setText(this.reset, on ? 'Click Again to Reset' : 'Reset All Preferences');
   }
 
   private sync(): void {
@@ -125,6 +140,7 @@ class PreferencesDialog extends Dialog {
 
   show(section?: Section): void {
     this.sync();
+    this.armReset(false);
     if (this.startOnHome.checked !== (stored(START_HOME_KEY) !== '0')) this.startOnHome.checked = stored(START_HOME_KEY) !== '0';
     this.mark(section ?? (this.current || ORDER[0]));
     this.open(this.themes.querySelector<HTMLElement>('.is-active') ?? undefined);

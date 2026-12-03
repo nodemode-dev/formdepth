@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Reset All Preferences asks for a second click, not a dialog · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+FormDeck confirms its reset in a second dialog. Over this one a second modal would stack two scrims, so the button itself asks: the first click turns it into Click Again to Reset, a second click within the same focus removes every `formdepth.` key and the family's appearance key from this window's storage and reloads, and leaving the button or reopening the dialog disarms it. Nothing the engine keeps is touched. A browser `confirm()` was ruled out: it blocks the page and cannot be styled or themed.
+
 ## General: whether FormDepth opens on Home · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 A General section leads the dialog, as in FormDeck, with one switch: Open on Home when FormDepth starts, on by default. It writes `formdepth.startOnHome`, which Home reads when it mounts; turning it off does not leave Home now, it decides the next start. The box is read from storage each time the dialog opens, so a change made elsewhere is never shown stale.
