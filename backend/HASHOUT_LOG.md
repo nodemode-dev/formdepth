@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The window drops pictures in and reads previews through four routes · 0.3.0 (app/routers/project.py, app/main.py)
+
+`GET /api/project` is the snapshot. `POST /api/project/items` takes a dropped picture as the raw body with its name in `X-File-Name` (URL-encoded, so any name survives a header), which needs no form parser and no extra dependency; it stops reading past 200 MB, before or while the body arrives, and answers 413. `GET .../items/<id>/source` and `.../results/<result>/preview` serve the copy and the 8-bit preview with `no-store`, since a rerun writes the same name. The preview's path is taken from the project's own record and must lie inside that item's folder, so no request can read a file elsewhere. All four sit under `/api`, so the guard asks for the window's key; the window fetches pictures with that header and decodes them off screen rather than putting a URL in an `<img>`, which also lets it swap a picture only once it is decoded.
+
 ## export.result copies results out under names that say which model made them · 0.3.0 (app/cmd/commands/export.py)
 
 Results live inside the project; export copies one result, or every result of an item, into a folder the person or agent names, made when missing. Inside the project each result has its own folder, but an export puts several in one, so each file is named `<picture>_<model>-<size>_depth...`: two models' 16-bit maps of the same picture cannot overwrite each other, and the name alone says where a file came from. The 8-bit preview is left out unless asked for. Copies go through `shutil.copyfile`, so any path works on any system. A missing source file says to run the model again rather than copying half a result. Checked: one result to a folder named in Japanese gave two files; all results with the preview gave five distinct names; an unknown item and an unmakeable folder each gave a sentence.
