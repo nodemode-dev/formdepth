@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
 
-FORMATS = ("png16", "png8", "tiff32", "exr")
-SUFFIX = {"png16": ".png", "png8": ".png", "tiff32": ".tiff", "exr": ".exr"}
+FORMATS = ("png16", "png8", "tiff32", "exr", "colour")
+SUFFIX = {"png16": ".png", "png8": ".png", "tiff32": ".tiff", "exr": ".exr", "colour": ".png"}
 
 
 def _put(target: Path, data: bytes) -> Path:
@@ -47,9 +47,19 @@ def exr(target: Path, raw) -> Path:
     return _put(target, openexr.encode(raw))
 
 
-def write(fmt: str, target: Path, unit, raw=None) -> Path:
+def colour(target: Path, unit, name: str) -> Path:
+    import cv2
+
+    from app.depth import colour as maps
+
+    return _put(target, _encode(".png", cv2.cvtColor(maps.apply(unit, name), cv2.COLOR_RGB2BGR)))
+
+
+def write(fmt: str, target: Path, unit, raw=None, cmap: str = "") -> Path:
     if fmt not in FORMATS:
         raise ValueError("FormDepth writes %s, not %s." % (", ".join(FORMATS), fmt))
+    if fmt == "colour":
+        return colour(Path(target), unit, cmap or "Spectral_r")
     if fmt == "exr":
         return exr(Path(target), unit if raw is None else raw)
     return globals()[fmt](Path(target), unit)
