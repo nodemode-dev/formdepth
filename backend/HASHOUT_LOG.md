@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## EXR is written by FormDepth's own forty lines, with the model's raw values · 0.3.0 (app/depth/exr.py, app/depth/writers.py)
+
+OpenCV 5's wheels have no EXR encoder (`could not find encoder for the specified extension`), and the OpenEXR bindings would be a native dependency for one file type. An uncompressed scanline EXR with one float channel is a short, fixed layout: the magic number and version, the `channels`, `compression`, `dataWindow`, `displayWindow`, `lineOrder`, `pixelAspectRatio`, `screenWindowCenter` and `screenWindowWidth` attributes the format requires, a table of 64-bit offsets, and one block per line (its y, its byte count, its floats), all little-endian. The channel is `Y`, which compositors read as greyscale. The EXR carries the model's own numbers, not the 0..1 map: metres for the metric models, so the file can feed a scene at real scale, and the model's relative units otherwise (disparity for V2, depth for DA3). Checked by reading the photo's file with the OpenEXR 3.5.5 bindings (installed only for the check, not in FormDepth): data window 0,0 to 959,685, no compression, channel `Y`, float32, identical to the values written.
+
 ## The float TIFF holds the 0..1 map as 32-bit floats, one channel · 0.3.0 (app/depth/writers.py)
 
 The predecessor's float output (its issue #19) was cast to integers on the way out. `tiff32` hands OpenCV a contiguous single-channel float32 array, which its TIFF encoder writes as 32-bit IEEE samples, uncompressed. It holds the same near-white 0..1 map as the PNGs, at full precision, which is what compositing and displacement in Blender and the like expect from a float map. The model's raw values (metres for the metric models) go to EXR instead. Checked: the photo's map read back as float32 with no difference at all from what was written, from 0.0 to 1.0.
