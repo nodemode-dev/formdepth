@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Under 760 pixels Preferences drops its rail and wire · 0.2.0 (src/styles/prefs.css)
+
+A rail, a gap and a usable panel do not fit side by side in a narrow window, so below 760 pixels the rail, the wire and the port are not shown and the panel takes the window's width less the usual margin. Every section stays reachable by scrolling the column and folding what is in the way; the rail's state is unchanged and comes back when the window widens.
+
 ## The buttons that open Preferences say when it is open · 0.2.0 (src/ui/preferences.ts)
 
 Every element marked `data-prefs-open` (the top bar's gear and Home's entry) has `aria-expanded` set true when the dialog opens and false when it closes, by any way: Done, the close button, Escape or a click on the scrim, all of which end in `Dialog.close`, which the dialog overrides once. A screen reader then hears the gear as an open popup, as FormDeck's `expandGears` does.
