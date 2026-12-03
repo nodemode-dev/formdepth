@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window talks to models and the project through one typed module and a model store · 0.3.0 (src/io/depth-api.ts, src/ui/model-store.ts)
+
+Every call the depth workspace and the Models page make goes through `depthApi`: catalogue commands through the same `/api/commands/run` the palette uses, so the window and an agent run the same code, plus the project's own routes for what a command cannot carry (a dropped file's bytes, a picture's bytes). Pictures are fetched with the window's key and returned as blobs, never as `<img src>` URLs, which the guard would refuse and which would paint half-decoded. A dropped file's name rides URL-encoded in `X-File-Name`. `modelStore` holds `model.list` and reloads it on any `model` event that is not a progress tick and whenever the live channel reopens; the ticks go to progress listeners only, so a download moves one bar, not the whole list. Loads that overlap are folded into one more load, as the notes store does.
+
 ## The menu's mask and the wire's shade read their colour from tokens · 0.2.0 (src/styles/tokens.css, src/styles/menu.css, src/styles/prefs.css)
 
 The kit's checker held clause 4.16 (no raw colour in CSS outside a custom property) against two lines: the menu's mask wrote `#000` and `rgb(0 0 0 / calc(1 - var(--menu-more)))`, and the wire's shade `#000000`. Both are black on purpose, a mask's ink and a shadow, and not theme colours, so two tokens hold them, `--mask-ink` and `--wire-shade`, in every theme. The fading stop is now `color-mix(in srgb, var(--mask-ink) calc((1 - var(--menu-more)) * 100%), transparent)`, which resolves to the same colours (Chrome computes `rgb(0, 0, 0)` and, with the hint showing, a fully transparent black at the bottom) and still animates through the registered `--menu-more`. Checked again in headless Chrome at the five sizes: the same tops, heights and hint as before, and the checker reports no SHOULD clause not held.
