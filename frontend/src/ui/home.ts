@@ -1,5 +1,6 @@
 import { onShellMounted } from '../app';
 import { VERSION } from '../version';
+import { commands } from './commands';
 import { el, q, setAttr, setClass, setHidden, store, stored } from './dom';
 import { icon } from './icons';
 import { notice } from './notice';
@@ -142,6 +143,11 @@ onShellMounted(({ hosts }) => {
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   });
+
+  commands.add(
+    { id: 'view.home', title: 'Home', summary: 'Show or leave the Home page: start a project, recent projects and the models.', icon: 'home', group: 'Window', run: () => show(!shown) },
+    { id: 'view.workspace', title: 'Workspace', summary: 'Leave Home for the workspace.', icon: 'command', group: 'Window', run: () => show(false) },
+  );
 
   page('start');
   show(stored(START_HOME_KEY) !== '0');
