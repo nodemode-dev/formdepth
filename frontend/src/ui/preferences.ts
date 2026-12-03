@@ -86,6 +86,18 @@ class PreferencesDialog extends Dialog {
     this.frame.append(this.rail, wire, this.port);
     this.shade = q<SVGPathElement>(wire, '.ui-prefs-wire-shade');
     this.line = q<SVGPathElement>(wire, '.ui-prefs-wire-line');
+    this.nav.addEventListener('keydown', (e) => {
+      const keys: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+      const tabs = Array.from(this.nav.children) as HTMLElement[];
+      const at = tabs.indexOf(document.activeElement as HTMLElement);
+      const step = keys[e.key];
+      const to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step !== undefined && at >= 0 ? (at + step + tabs.length) % tabs.length : -1;
+      const tab = tabs[to];
+      if (!tab) return;
+      e.preventDefault();
+      tab.focus();
+      tab.click();
+    });
     box.addEventListener('scroll', () => this.queueSpy(), { passive: true });
     new ResizeObserver(() => this.queueWire()).observe(this.frame);
     window.addEventListener('resize', () => this.queueWire());

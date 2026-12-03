@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The rail's tabs answer the arrow keys · 0.2.0 (src/ui/preferences.ts)
+
+The rail says it is a `tablist`, so a keyboard user expects arrows inside it. Up and Left go to the previous tab, Down and Right to the next, both wrapping, and Home and End to the first and last; the tab that receives the focus is also chosen, so the column scrolls and the wire follows as with a click. Keys pressed elsewhere in the dialog are not touched.
+
 ## The focus follows the person between Home and the workspace · 0.2.0 (src/ui/home.ts)
 
 Hiding Home with the focus inside it, or making the workspace inert with the focus there, dropped the focus on the page's body, and the next Tab started from the top of the window. When the focus was in the part being left, it now moves to the part being shown: into the workspace's first field or button, or onto Home's current page in its side panel. Focus that was elsewhere (the top bar, the dock) is left where it is, since the person did not lose their place. The move uses `preventScroll` so nothing scrolls under it.
