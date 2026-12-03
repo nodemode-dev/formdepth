@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Pictures are read upright, by Pillow, from any path · 0.3.0 (app/depth/images.py)
+
+OpenCV's `imread` cannot open a path outside the system code page on Windows, which was one of the open issues FormDepth's predecessor had; Pillow opens any path Python can. The EXIF orientation is applied first, so a phone picture taken sideways is measured the way it is seen and the depth map lines up with what the window shows. 16-bit greyscale pictures are scaled to 8 bits by their own peak; anything else is converted to RGB. The 35 mm equivalent focal length, when the EXIF has one, becomes a focal length in pixels against the longer side (36 mm), which the metric models use instead of a guess. Pictures over 16384 on a side are refused with their size. Errors are one sentence naming the file. Checked with a JPEG under a path in Japanese and Cyrillic whose EXIF says rotate 90 degrees and focal 26 mm: it read as portrait with the focal in pixels.
+
 ## The model runtime is two optional requirement files, each line with its licence · 0.3.0 (requirements-ml.txt, requirements-torch.txt)
 
 `requirements.txt` stays what the engine needs to start. `requirements-ml.txt` adds numpy, Pillow, OpenCV (headless, so no GUI libraries), matplotlib for the colour maps and ONNX Runtime, about 150 MB, enough for V2 Small. `requirements-torch.txt` adds PyTorch, torchvision and the four small packages Depth Anything 3's vendored code imports, about 1 GB on CPU and several on CUDA, so it is its own step. torch and torchvision are given as minimums: the right wheel depends on the computer (CPU, CUDA version, Apple silicon), and `install-ml --torch` lets pip pick, or takes an index for CUDA. `evo`, open3d, gsplat and gradio, which the DA3 package would have brought, are not here. OpenCV's wheels carry FFmpeg as separate LGPL-2.1 libraries; FormDepth links nothing to them and they are installed, not edited, which LGPL allows in a distributed build.
