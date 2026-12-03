@@ -1,5 +1,5 @@
 numpy==2.5.3   # arrays for every model and writer; BSD-3-Clause
-pillow==13.0.0.post1   # reading pictures with their orientation, 8-bit PNG; MIT-CMU (HPND)
+pillow==13.0.0   # reading pictures with their orientation, 8-bit PNG; MIT-CMU (HPND)
 opencv-python-headless==5.0.0.93   # resizing, 16-bit PNG, float32 TIFF and EXR; Apache-2.0, its wheels carry FFmpeg as separate LGPL-2.1 libraries
 matplotlib==3.11.2   # the colour maps' lookup tables; Matplotlib License (PSF-based, BSD-compatible)
 onnxruntime==1.29.0   # runs Depth Anything V2 Small from its ONNX export; MIT
