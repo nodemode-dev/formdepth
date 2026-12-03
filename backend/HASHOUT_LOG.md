@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The engine says which model runtime it has, and a missing one is refused by name · 0.3.0 (app/depth/runtime.py, app/cmd/commands/depth.py)
+
+The base install stays small (FastAPI and the terminal), so the model runtime is optional and found at run time: ONNX Runtime with its providers for V2 Small, PyTorch with its device (CUDA, then Apple's MPS, then CPU) for V2 Base and Large and the DA3 family, and numpy, Pillow and OpenCV for every model. Nothing is imported until asked, which keeps the engine's start and its self-check free of torch. The answer is kept after the first ask; `fresh` looks again after an install. A run whose runtime is missing fails with a sentence that starts `runtime_missing` and names the install command for this system. `vendor_path` puts `backend/vendor` (or `vendor` inside a frozen engine) at the front of the import path so the vendored network code imports under its own package names.
+
 ## model.download, model.cancel and model.remove answer at once and work in the background · 0.3.0 (app/cmd/commands/models.py)
 
 A command runs inside the document's lock, so a download that blocked there would hold every other command for minutes. `model.download` starts the model's thread and answers with `downloading` (or `installed` when there is nothing to fetch); the `model` events carry the rest. The licence refusal is turned into a command error so the HTTP route answers 422 with the `licence_not_accepted` sentence rather than a server error, and the command line and MCP print the same sentence. These three change the computer, so over MCP each asks the person first, as every non-read-only command does.
