@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Leaving Home skips a disabled control when it places the focus · 0.2.0 (src/ui/home.ts)
+
+The focus fix above chose the workspace's first `input` or `button`, and in the notes view that is Clear, which is disabled while the list is empty; a disabled button refuses the focus, so in headless Chrome, leaving Home by pressing Enter on Workspace still left the focus on the body. The selector now skips disabled controls, so the focus lands in the note field. Checked the same way after the change.
+
 ## The splash's bar is the family orange · 0.2.0 (public/splash.html)
 
 The window's default accent is now `#f97316`, and the splash still filled its bar in the template's lavender, so a first start went from one accent to another. The splash is served by the shell from its own origin and cannot read the window's storage, so it cannot know a person's chosen accent; it takes the default, which is what a first start shows anyway.

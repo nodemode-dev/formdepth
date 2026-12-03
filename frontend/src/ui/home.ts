@@ -89,7 +89,7 @@ onShellMounted(({ hosts }) => {
     setHidden(root, !on);
     hosts.panel.inert = on;
     hosts.main.inert = on;
-    if (away) (on ? root.querySelector<HTMLElement>('.ui-home-nav-item.is-active') : hosts.main.querySelector<HTMLElement>('input, button'))?.focus({ preventScroll: true });
+    if (away) (on ? root.querySelector<HTMLElement>('.ui-home-nav-item.is-active') : hosts.main.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled)'))?.focus({ preventScroll: true });
     for (const fn of listeners) fn(on);
   };
 
