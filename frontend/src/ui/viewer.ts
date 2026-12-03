@@ -157,7 +157,11 @@ export class Viewer {
     const bw = Math.max(1, Math.round(cw * ratio));
     const bh = Math.max(1, Math.round(ch * ratio));
     if (this.canvas.width !== bw || this.canvas.height !== bh) { this.canvas.width = bw; this.canvas.height = bh; }
-    if (this.fitted) this.fitNow(cw, ch);
+    if (this.fitted) {
+      const before = this.zoom;
+      this.fitNow(cw, ch);
+      if (this.zoom !== before) for (const fn of this.changeListeners) fn();
+    }
     const c = this.ctx;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, bw, bh);

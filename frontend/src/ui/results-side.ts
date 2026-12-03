@@ -1,0 +1,76 @@
+import { onShellMounted } from '../app';
+import type { DepthResultEntry } from '../io/depth-api';
+import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
+import { icon } from './icons';
+import { modelStore } from './model-store';
+import { projectStore } from './project-store';
+import type { ViewMode } from './viewer';
+import { chooseResult, onSelect, selectedItem, shownResult, viewer } from './workspace';
+
+const MODE_KEY = 'formdepth.viewMode';
+const MODES: ReadonlyArray<readonly [ViewMode, string]> = [['depth', 'Depth'], ['picture', 'Picture'], ['wipe', 'Wipe'], ['side', 'Side by side']];
+
+const VIEW = `<section class="ui-side-sec" data-sec="view"><h3 class="ui-side-title">View</h3>
+<div class="ui-seg ui-side-modes" role="group" aria-label="What the stage shows">${MODES.map(([v, l]) => `<button type="button" data-mode="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
+<div class="ui-side-row"><span class="ui-side-zoom">Fit</span><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-fit>${icon('fold')}<span>Fit</span></button></div>
+</section>
+<section class="ui-side-sec" data-sec="results"><h3 class="ui-side-title">Depth maps</h3>
+<div class="ui-side-results" role="listbox" aria-label="Depth maps of this picture"></div>
+<p class="ui-side-note ui-side-results-empty">No depth map yet. Pick a model in the bar above and press Make depth.</p>
+</section>`;
+
+const ROW = `<button class="ui-side-result" type="button" role="option" aria-selected="false"><span class="ui-side-result-name"></span><span class="ui-side-result-meta"></span></button>`;
+
+function fill(node: HTMLElement, r: DepthResultEntry, on: boolean): void {
+  setText(q(node, '.ui-side-result-name'), modelStore.find(r.model)?.title ?? r.model);
+  const unit = r.unit === 'metres' ? `${r.low.toFixed(2)} to ${r.high.toFixed(2)} m` : 'relative';
+  setText(q(node, '.ui-side-result-meta'), `${r.inputSize} px · ${r.seconds.toFixed(1)} s · ${unit} · ${Object.keys(r.files).length} files`);
+  setClass(node, 'is-selected', on);
+  setAttr(node, 'aria-selected', String(on));
+}
+
+onShellMounted(({ hosts }) => {
+  const side = hosts.main.querySelector<HTMLElement>('.ui-ws-side');
+  const view = viewer();
+  if (!side || !view) return;
+  side.innerHTML = VIEW;
+  const modes = q(side, '.ui-side-modes');
+  const zoom = q(side, '.ui-side-zoom');
+  const list = q(side, '.ui-side-results');
+  const empty = q(side, '.ui-side-results-empty');
+
+  const paintModes = (): void => {
+    for (const b of Array.from(modes.querySelectorAll<HTMLButtonElement>('[data-mode]'))) setAttr(b, 'aria-pressed', String(b.dataset.mode === view.viewMode));
+    setText(zoom, `${Math.round(view.zoomLevel * 100)}%`);
+  };
+
+  const paintResults = (): void => {
+    const made = projectStore.results(selectedItem()).slice().reverse();
+    const shown = shownResult();
+    patchList(list, made, { key: (r) => r.id, create: () => el(ROW), update: (node, r) => fill(node, r, r.id === shown) });
+    setHidden(empty, made.length > 0);
+  };
+
+  modes.addEventListener('click', (e) => {
+    const mode = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]')?.dataset.mode as ViewMode | undefined;
+    if (!mode) return;
+    view.setMode(mode);
+    store(MODE_KEY, mode);
+  });
+  q(side, '[data-fit]').addEventListener('click', () => view.fit());
+  list.addEventListener('click', (e) => {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('.ui-side-result')?.dataset.key;
+    if (!id) return;
+    chooseResult(id);
+    paintResults();
+  });
+
+  const kept = stored(MODE_KEY) as ViewMode | null;
+  if (kept && MODES.some(([v]) => v === kept)) view.setMode(kept);
+  view.onChange(paintModes);
+  onSelect(paintResults);
+  projectStore.onChange(paintResults);
+  modelStore.onChange(paintResults);
+  paintModes();
+  paintResults();
+});
