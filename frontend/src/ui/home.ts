@@ -1,10 +1,13 @@
 import { onShellMounted } from '../app';
 import { el, q, setAttr, setClass, setHidden, stored } from './dom';
 import { icon } from './icons';
+import { notice } from './notice';
 
 type Page = 'start' | 'recent' | 'models';
 
 export const START_HOME_KEY = 'formdepth.startOnHome';
+const FORMATS = ['JPG', 'PNG', 'TIFF', 'EXR', 'HEIC', 'WEBP', 'MP4', 'MOV', 'WEBM'];
+const LATER = 'Opening pictures and video comes with depth in FormDepth 0.3.0. For now the workspace holds the template\'s notes.';
 
 const nav = (page: Page, ic: string, label: string, count = false): string =>
   `<button class="ui-home-nav-item" type="button" data-page="${page}">${icon(ic)}<span class="ui-home-nav-label">${label}</span>${count ? '<span class="ui-home-count">0</span>' : ''}</button>`;
@@ -25,6 +28,13 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-page" data-view="start">
 <div class="ui-home-head"><div><h1 class="ui-home-title">Welcome to FormDepth</h1><p class="ui-home-sub">Depth maps, masks and 3D from your pictures and video, made on this computer.</p></div>
 <div class="ui-home-head-actions"><button class="ui-btn" type="button" data-go="workspace">${icon('command')}<span>Open the workspace</span></button></div></div>
+<div class="ui-home-hero">
+<span class="ui-home-hero-icon">${icon('depth')}</span>
+<div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from your pictures or video</div>
+<div class="ui-home-hero-sub">Drop pictures, a folder or a clip here. FormDepth makes a project of them, and each one gets its depth map, its masks and its 3D on this computer. Your agent can take it from there.</div>
+<div class="ui-home-formats">${FORMATS.map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div>
+<div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-later>${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-later>${icon('folder')}<span>Open a folder</span></button></div>
+</div>
 </div>
 <div class="ui-home-page" data-view="recent" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Recent projects</h1><p class="ui-home-sub">Every project on this computer, newest first.</p></div></div>
@@ -44,6 +54,7 @@ onShellMounted(({ hosts }) => {
   const root = el(VIEW);
   hosts.root.insertBefore(root, hosts.status);
   const pages = Array.from(root.querySelectorAll<HTMLElement>('.ui-home-page'));
+  const hero = q(root, '.ui-home-hero');
   const main = q(root, '.ui-home-main');
 
   const show = (on: boolean): void => {
@@ -69,7 +80,14 @@ onShellMounted(({ hosts }) => {
     const p = t.closest<HTMLElement>('[data-page]')?.dataset.page as Page | undefined;
     if (p) { page(p); return; }
     if (t.closest('[data-go="workspace"]')) { show(false); return; }
+    if (t.closest('[data-later]')) notice(LATER);
   });
+
+  let depth = 0;
+  hero.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; setClass(hero, 'is-drag-over', true); });
+  hero.addEventListener('dragover', (e) => { e.preventDefault(); });
+  hero.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) setClass(hero, 'is-drag-over', false); });
+  hero.addEventListener('drop', (e) => { e.preventDefault(); depth = 0; setClass(hero, 'is-drag-over', false); notice(LATER); });
 
   page('start');
   show(stored(START_HOME_KEY) !== '0');

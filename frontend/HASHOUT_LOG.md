@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Start's drop zone says honestly when it will open files · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+FormDeck's hero, made for pictures and video: the depth icon, a title, a sentence, the formats FormDepth will read as chips (JPG, PNG, TIFF, EXR, HEIC, WEBP, MP4, MOV, WEBM), and Choose files and Open a folder. Nothing in the engine opens a project before 0.3.0, so a drop, Choose files and Open a folder all put one sentence in the status bar saying so, rather than a picker that leads nowhere. The drag-over state counts `dragenter` and `dragleave` so crossing a child does not drop it, and it changes only a border and a shadow, never a size.
+
 ## Home sits in the app's grid, beside the bar, the dock and the status line · 0.2.0 (src/ui/home.ts, src/styles/home.css, src/main.ts, index.html)
 
 FormDeck's home page (`frontend/src/ui/home.ts`, Apache-2.0) is a fixed layer over the whole window. FormDepth's Home takes the commands column and the main area only (`grid-area: 2 / 1 / 3 / 3`, and down to the dock's row when the dock is at the right), so the top bar, the agent dock and the status bar stay in reach while it shows: an agent can be watched from Home. It is mounted once, before the window is revealed, and leaving it only sets `hidden`; the column and the notes underneath are never rebuilt, and they are `inert` while Home shows so the keyboard cannot reach what the eye cannot see. Its layer is `--z-raised`, under the top bar's `--z-chrome`, so the bar's menu still opens over it. The side panel follows FormDeck's: the app's mark and name, the pages (Start, Recent projects with a count, Models), the workspace, the agent programs (a `dock.toggle` button, which the dock's own focus keeper already treats as an invitation) and, at its foot, Local only. Pages switch by `hidden` and an `aria-current` on their button.
