@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Downloads resume, hash as they go, and keep nothing that fails the check · 0.3.0 (app/models/download.py)
+
+One thread per model fetches its files in order from `/resolve/<revision>/<path>`. A `.part` left by an earlier try is hashed first and continued with a `Range` request; a server that answers 200 instead of 206 starts the file again. The SHA-256 is computed while the bytes arrive, so the check costs no second read; a size or hash mismatch deletes the part and says which file and what came back. Progress goes out as `model` events at most four times a second with `have` and `size`, then one `installed`, `cancelled` or `failed`. The licence is required before the thread starts, so a your-choice model never reaches the network unaccepted. A second start of a running download is answered with its status instead of a second thread. The User-Agent names FormDepth and its version. Checked on DA3-SMALL in a throwaway data folder: a full download verified; with the weights cut back to a 45 MB `.part`, the next start reported `have` 45001202 first, continued with a range request and verified; with four wrong bytes appended to a short part, the download finished, failed the hash, deleted the part and said so.
+
 ## A your-choice licence is accepted once per model revision, and refused by name until it is · 0.3.0 (app/models/licences.py)
 
 `licences.json` in the data folder records each acceptance under `<id>@<revision>` with the licence, the repository and the local time, so a new revision of a model asks again. Free models need no record. `require` raises `NotAccepted`, whose message starts with the code `licence_not_accepted` so an agent reading a refusal over MCP or the command line can match it, and says plainly that nothing was fetched or run and that only the person can accept. Download and depth both call it before any work. The acceptance is only written by a window-only command, so no agent and no command line can reach it.
