@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The splash shows FormDepth's mark instead of a placeholder letter · 0.2.0 (public/splash.html)
+
+The template's splash drew a grey rounded square with an F until the app had its own art. It now shows `formdepth-mark.svg`, the same file as the tab's icon, by a relative path the shell's splash window resolves next to it, under the shell's policy, which allows the app's own images. The mark is drawn at 88 pixels with 8 pixels pulled back above and below, because the icon's tile is inset in its square: the visible tile is the old square's 72 pixels, so the text and the bar under it stay where they were.
+
 ## The rail's tabs answer the arrow keys · 0.2.0 (src/ui/preferences.ts)
 
 The rail says it is a `tablist`, so a keyboard user expects arrows inside it. Up and Left go to the previous tab, Down and Right to the next, both wrapping, and Home and End to the first and last; the tab that receives the focus is also chosen, so the column scrolls and the wire follows as with a click. Keys pressed elsewhere in the dialog are not touched.
