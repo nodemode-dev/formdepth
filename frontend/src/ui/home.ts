@@ -1,11 +1,13 @@
 import { onShellMounted } from '../app';
 import { VERSION } from '../version';
-import { el, q, setAttr, setClass, setHidden, stored } from './dom';
+import { el, q, setAttr, setClass, setHidden, store, stored } from './dom';
 import { icon } from './icons';
 import { notice } from './notice';
 
 type Page = 'start' | 'recent' | 'models';
 
+const NAV_W_KEY = 'formdepth.homeNav';
+const NAV_HIDDEN_KEY = 'formdepth.homeNavHidden';
 export const START_HOME_KEY = 'formdepth.startOnHome';
 const FORMATS = ['JPG', 'PNG', 'TIFF', 'EXR', 'HEIC', 'WEBP', 'MP4', 'MOV', 'WEBM'];
 const LATER = 'Opening pictures and video comes with depth in FormDepth 0.3.0. For now the workspace holds the template\'s notes.';
@@ -32,6 +34,9 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-nav-item is-static" title="Your pictures, video and results stay on this computer">${icon('cloudOff')}<span class="ui-home-nav-label">Local only</span></div>
 </div>
 </nav>
+<div class="ui-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
+<button class="ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
+<button class="ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
 <div class="ui-home-page" data-view="start">
 <div class="ui-home-head"><div><h1 class="ui-home-title">Welcome to FormDepth</h1><p class="ui-home-sub">Depth maps, masks and 3D from your pictures and video, made on this computer.</p></div>
@@ -106,6 +111,36 @@ onShellMounted(({ hosts }) => {
   hero.addEventListener('dragover', (e) => { e.preventDefault(); });
   hero.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) setClass(hero, 'is-drag-over', false); });
   hero.addEventListener('drop', (e) => { e.preventDefault(); depth = 0; setClass(hero, 'is-drag-over', false); notice(LATER); });
+
+  const bar = q(root, '.ui-home-resizer');
+  const saveNav = (): void => {
+    store(NAV_W_KEY, root.style.getPropertyValue('--home-nav-w'));
+    store(NAV_HIDDEN_KEY, root.classList.contains('is-nav-hidden') ? '1' : '0');
+  };
+  const width = stored(NAV_W_KEY);
+  if (width) root.style.setProperty('--home-nav-w', width.trim());
+  if (stored(NAV_HIDDEN_KEY) === '1') root.classList.add('is-nav-hidden');
+  q(root, '.ui-home-nav-hide').addEventListener('click', () => { setClass(root, 'is-nav-hidden', true); saveNav(); });
+  q(root, '.ui-home-nav-show').addEventListener('click', () => { setClass(root, 'is-nav-hidden', false); saveNav(); });
+  bar.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const x0 = e.clientX;
+    const start = q(root, '.ui-home-nav').getBoundingClientRect().width;
+    setClass(bar, 'is-dragging', true);
+    const move = (ev: PointerEvent): void => {
+      const raw = start + ev.clientX - x0;
+      setClass(root, 'is-nav-hidden', raw < 120);
+      if (raw >= 120) root.style.setProperty('--home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+    };
+    const up = (): void => {
+      setClass(bar, 'is-dragging', false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      saveNav();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
 
   page('start');
   show(stored(START_HOME_KEY) !== '0');

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Home's side panel is resized by its edge and hidden by its tab · 0.2.0 (src/ui/home.ts, src/styles/home.css)
+
+As FormDeck's home: a 4-pixel separator at the panel's right edge drags its width between 180 and 420 pixels and hides it below 120, and a tab on the edge hides or shows it. The width is a custom property on Home's own element, `--home-nav-w` (232 pixels from the tokens file until moved), and both are kept in `formdepth.homeNav` and `formdepth.homeNavHidden` and read when Home mounts, before the window is revealed, so a narrowed or hidden panel never shows at its default first. Dragging changes one property per pointer move and nothing is rebuilt.
+
 ## The Models page states the owner's model rule before the catalogue exists · 0.2.0 (src/ui/home.ts, src/styles/home.css)
 
 The rule of `CLAUDE.md` § Models, in the person's words: nothing comes with FormDepth, each model is downloaded from its publisher when wanted, models free to use are one group and non-commercial or research-only ones the person's choice, shown with their licence and fetched only after it is accepted. The names in the free group are the ones verified for the plan on 3 December 2026; the page says the catalogue itself, with sizes and downloads, comes in 0.3.0.
