@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## model.list and model.get read the catalogue and the disk together · 0.3.0 (app/cmd/commands/models.py)
+
+Both are read-only, so the window, the command line and an agent over MCP can ask without a question to the person. Each entry is the catalogue's (repository, revision, files with sizes and hashes, licence name and link, card link, group) joined with the store's state (`installed`, `have`, `folder`), `accepted` and `downloading`. An unknown id is a one-line error that points at `model.list`.
+
 ## Cancel keeps the part for later, remove deletes only the model's own revision folder · 0.3.0 (app/models/download.py)
 
 Cancel sets the download's stop flag, which the thread reads between 1 MB blocks, so it ends within a block and keeps its `.part` for a later resume; the event says `cancelled` with what is kept. Remove refuses while a download runs, then deletes the files under `models/<id>/<revision>/` one by one and the empty folders, and the model's own folder when nothing else is left in it. It never takes a path from its caller, only the catalogue's, so no command can delete outside the models folder. It answers with the bytes freed.
