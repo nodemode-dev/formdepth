@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Only the window can accept or withdraw a licence · 0.3.0 (app/cmd/commands/models.py)
+
+`model.accept_licence` and `model.withdraw_licence` are `window_only`, so the MCP server refuses them at once without asking the person, and the command line refuses them before reaching the engine: an agent cannot accept a licence even with the person's click on a consent question, because the click would be consent to a tool call, not a reading of the licence. The window sends the licence's name back as a check, so a stale page or a slip of the id cannot accept a different licence than the one shown. Accepting a free model records nothing and says `needed: false`. Withdrawing keeps the files: removing them is a separate choice.
+
 ## model.list and model.get read the catalogue and the disk together · 0.3.0 (app/cmd/commands/models.py)
 
 Both are read-only, so the window, the command line and an agent over MCP can ask without a question to the person. Each entry is the catalogue's (repository, revision, files with sizes and hashes, licence name and link, card link, group) joined with the store's state (`installed`, `have`, `folder`), `accepted` and `downloading`. An unknown id is a one-line error that points at `model.list`.
