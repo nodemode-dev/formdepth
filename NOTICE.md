@@ -19,6 +19,11 @@ FormDepth was made from FormAnything's app template, which is FormCAD's skeleton
 | FormCAD 0.31.0 (nodemode-dev/formCAD): the launcher, the setup scripts and their batch twins, the agents kit (`setup/agents.py`), the check workflow, the engine's entry, core layout and command registry, the root documents | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `formdepth`, `formdepth.bat`, `formdepth_oc_install`, `build_app`, `setup/`, `.github/workflows/ci.yml`, `backend/`, the root `.md` files |
 | FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
+| FormAnything's app template 0.1.0 (the `kit/template` folder of nodemode-dev/formanything at 0.9.0), copied and renamed by its `kit/tools/formapp.py new` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | the whole first commit |
+
+### Model weights
+
+FormDepth distributes no model weights. A model the person chooses is downloaded from its publisher's Hugging Face repository at that moment, under the publisher's own licence, which the window shows before the download. Each model gets a row here, with its source, licence and whether it is free to use or the person's choice, before it enters the catalogue. None is listed yet: the catalogue arrives in 0.3.0.
 
 ### Window (frontend)
 

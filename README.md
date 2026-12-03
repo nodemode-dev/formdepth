@@ -1,9 +1,13 @@
+<p align="center">
+  <img src="assets/app-icon/formdepth-256.png" width="128" height="128" alt="FormDepth icon: three depth planes in perspective, blue at the back to orange at the front">
+</p>
+
 <h1 align="center">FormDepth</h1>
 
 <p align="center">
-  <b>The smallest real Form app.</b><br>
-  An engine, a window and a list of notes, on your own computer with no account.<br>
-  Agents use it over MCP. Copy it, rename it, and it becomes a new app.
+  <b>Depth maps, masks and 3D from your pictures and video, made on your own computer.</b><br>
+  Depth Anything 3 and V2, SAM 2.1 and MoGe-2, with results you send to Blender, FormSculpt and FormVis.<br>
+  From the FormAI family of apps. Agents use it over MCP. No account.
 </p>
 
 <p align="center">
@@ -26,15 +30,27 @@
 
 ## What it is
 
-FormDepth keeps a list of notes. You add a note, remove one or clear the list, from the window, from the command line or through an agent; all three reach the same engine, so they always see the same list. That is all it does, on purpose: it is a whole Form app (launcher, engine, window, desktop shell, MCP server, skill packs, agent dock, check workflow and registry entry) with as little work of its own as an app can have, so a new app can start from something that already boots, builds and passes its checks.
+FormDepth turns pictures and video into depth maps, masks and 3D geometry, on your own computer. You drop in a picture or a clip, choose a depth model, and get a 16-bit or full-precision depth map, a SAM 2.1 mask of what you clicked, a normal map, a point cloud or a relief mesh. Send the result to Blender, to FormSculpt or to FormVis, or let an agent do all of it over MCP while you watch in the window.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>One engine</h3>The engine owns the notes and every command. The window only shows what the engine says and sends it commands.</td>
-    <td width="33%" valign="top"><h3>One catalogue</h3>Each command is declared once; the MCP tools, the command line and the skill packs' reference are made from that list.</td>
-    <td width="33%" valign="top"><h3>Ready to rename</h3>One name, <code>formdepth</code>, in every file and identifier, so a new app is a plain substitution away.</td>
+    <td width="33%" valign="top"><h3>Your models, your choice</h3>No model ships with FormDepth. You download each one from its publisher on Hugging Face when you want it. Models you may use for anything are marked free to use; non-commercial ones are marked as such and wait for you to accept their licence.</td>
+    <td width="33%" valign="top"><h3>Depth to 3D</h3>Depth in 8 and 16 bits or full float, metric depth in metres, normals, point clouds and meshes with the camera that took the picture.</td>
+    <td width="33%" valign="top"><h3>Into your other apps</h3>A Blender add-on pulls results into your scene; FormSculpt picks them up from its hand-off folder; FormVis takes depth and masks as layers.</td>
   </tr>
 </table>
+
+## What works in 0.1.0
+
+0.1.0 is the starting point: the Form app template made into FormDepth, with its name, ports, identifier, licence and icon. It boots, its engine answers, its agent dock and MCP server run, and it keeps the Form App Contract, but the work it does is still the template's list of notes. Depth, models and masks arrive in the versions that follow:
+
+| Version | What it brings |
+| --- | --- |
+| 0.2.0 | the Form look: FormDeck's home page, the floating Preferences panel on its wire, every Form theme including AMOLED Black |
+| 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit and float output, 147 colour maps |
+| 0.4.0 | SAM 2.1 masks and video depth |
+| 0.5.0 | MoGe-2 geometry, the Blender add-on, the FormSculpt and FormVis hand-offs |
+| 0.6.0 | every operation as an MCP tool, and FormDepth's own skill packs |
 
 ## Quick start
 
@@ -55,7 +71,7 @@ On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doct
 | Window preview | http://localhost:5295 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8294 | `FORMDEPTH_PORT` moves it; `./formdepth backend` alone |
 
-The desktop app: `./formdepth install-desktop`, then `./formdepth desktop dev` to run it or `./build_app` to build and install it. The bundle needs the app's icons in `src-tauri/icons`, which this version does not carry yet.
+The desktop app: `./formdepth install-desktop`, then `./formdepth desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are a stand-in made from `assets/formdepth_mark.svg`.
 
 ## Built for agents
 
@@ -70,7 +86,7 @@ A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), 
 
 ## What FormDepth sends over the network
 
-Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it.
+Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it. From 0.3.0 the one exception is a model you choose to download, fetched from its publisher's Hugging Face repository and checked against its pinned hash; FormDepth asks before each download.
 
 ## Under the hood
 
@@ -94,8 +110,10 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.1.0, pre-release. It is made to run from source on macOS, Linux and Windows, and has been run from source on Linux; desktop builds come from formcompiler once the app has its icons. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
+0.1.0, pre-release and in development. It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
 
 ## Licensing
 
 Apache-2.0, see [LICENSE](LICENSE). Copyright 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [NOTICE.md](NOTICE.md).
+
+Model weights are not part of FormDepth and are not covered by its licence. Each model you download comes under its publisher's own licence, which FormDepth shows before the download; some, such as the larger Depth Anything models, are for non-commercial use only.
