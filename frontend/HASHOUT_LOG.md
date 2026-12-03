@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A histogram of the shown map, in the shown colours · 0.3.0 (src/ui/results-side.ts, src/ui/viewer.ts, src/styles/side.css)
+
+Sixty-four bins of the grey preview the viewer holds, far on the left and near on the right, each bar filled with the colour the current map gives its middle, drawn on a canvas whose box is fixed (64 px high, full width), so a new map never moves the list below it. Heights are the square root of the share, which keeps a sky or a floor from flattening the rest. The mean, as a share of the range, sits between the ends. It redraws only when the preview or the ramp changes (the viewer now also tells its listeners after a recolour), not on zoom or pan. Checked in Chrome: the cat's DA3 map showed the far wall at the left, the cat and the snow piled at the right, and a mean of 57%.
+
 ## The colour map is picked from all 170 in the side column, and recolours at once · 0.3.0 (src/ui/results-side.ts, src/styles/side.css)
 
 The maps come from `depth.colour_maps` once, as 16 stops each; each row draws its stops as a CSS gradient, so the list needs no image. A filter narrows it as you type. Picking a map turns its stops into a 256-entry ramp and hands it to the viewer, which recolours the grey preview it already holds; nothing is fetched and the engine runs nothing. The list's box has a fixed height and scrolls, so filtering never moves the sections below. The choice is kept in local storage; grey is the default, which is what the 8-bit and 16-bit files hold. When the model runtime is not installed the filter says so and is disabled. The segmented control for the view had two columns in its own rule, but `prefs.css` loads later and its `.ui-seg` won, so the rule is now `.ui-seg.ui-side-modes`. Checked in Chrome: 170 rows; typing `tur` left `turbo` and `turbo_r`, and picking `turbo` recoloured the cat's map.

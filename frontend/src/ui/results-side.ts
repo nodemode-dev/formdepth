@@ -19,6 +19,10 @@ const VIEW = `<section class="ui-side-sec" data-sec="view"><h3 class="ui-side-ti
 <input class="ui-input ui-side-filter" type="search" placeholder="Filter 170 maps" aria-label="Filter colour maps" autocomplete="off">
 <div class="ui-side-maps" role="listbox" aria-label="Colour maps"></div>
 </section>
+<section class="ui-side-sec" data-sec="histogram"><h3 class="ui-side-title">Histogram</h3>
+<canvas class="ui-side-histogram" width="248" height="64" aria-label="How the depth values spread, near on the right"></canvas>
+<div class="ui-side-row ui-side-hist-ends"><span>far</span><span class="ui-side-hist-mid"></span><span>near</span></div>
+</section>
 <section class="ui-side-sec" data-sec="results"><h3 class="ui-side-title">Depth maps</h3>
 <div class="ui-side-results" role="listbox" aria-label="Depth maps of this picture"></div>
 <p class="ui-side-note ui-side-results-empty">No depth map yet. Pick a model in the bar above and press Make depth.</p>
@@ -107,6 +111,43 @@ onShellMounted(({ hosts }) => {
     applyMap();
     maps.querySelector<HTMLElement>('.is-selected')?.scrollIntoView({ block: 'nearest' });
   }).catch(() => { setAttr(filter, 'placeholder', 'Colour maps need ./formdepth install-ml'); filter.disabled = true; });
+
+  const hist = q<HTMLCanvasElement>(side, '.ui-side-histogram');
+  const histMid = q(side, '.ui-side-hist-mid');
+  let histOf: Uint8ClampedArray | null = null;
+  let histRamp: Uint8ClampedArray | null = null;
+  const paintHistogram = (): void => {
+    const grey = view.greyPixels;
+    if (grey === histOf && view.currentRamp === histRamp) return;
+    histOf = grey;
+    histRamp = view.currentRamp;
+    const ratio = window.devicePixelRatio || 1;
+    const w = hist.clientWidth || 248;
+    const h = hist.clientHeight || 64;
+    if (hist.width !== Math.round(w * ratio)) hist.width = Math.round(w * ratio);
+    if (hist.height !== Math.round(h * ratio)) hist.height = Math.round(h * ratio);
+    const c = hist.getContext('2d');
+    if (!c) return;
+    c.setTransform(ratio, 0, 0, ratio, 0, 0);
+    c.clearRect(0, 0, w, h);
+    if (!grey) { setText(histMid, 'no depth map'); return; }
+    const bins = new Uint32Array(64);
+    for (let i = 0; i < grey.length; i++) bins[grey[i] >> 2]++;
+    let peak = 1;
+    for (const b of bins) peak = Math.max(peak, b);
+    const bw = w / bins.length;
+    const ramp = view.currentRamp;
+    for (let i = 0; i < bins.length; i++) {
+      const v = (i * 4 + 2) * 3;
+      c.fillStyle = `rgb(${ramp[v]} ${ramp[v + 1]} ${ramp[v + 2]})`;
+      const bh = Math.max(1, Math.round((Math.sqrt(bins[i] / peak)) * (h - 2)));
+      c.fillRect(i * bw, h - bh, Math.max(1, bw - 1), bh);
+    }
+    let sum = 0;
+    for (let i = 0; i < grey.length; i++) sum += grey[i];
+    setText(histMid, `mean ${Math.round((sum / grey.length / 255) * 100)}%`);
+  };
+  view.onChange(paintHistogram);
 
   const kept = stored(MODE_KEY) as ViewMode | null;
   if (kept && MODES.some(([v]) => v === kept)) view.setMode(kept);

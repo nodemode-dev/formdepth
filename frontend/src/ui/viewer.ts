@@ -56,6 +56,7 @@ export class Viewer {
   onChange(fn: () => void): void { this.changeListeners.add(fn); }
 
   get greyPixels(): Uint8ClampedArray | null { return this.grey; }
+  get currentRamp(): Uint8ClampedArray { return this.ramp; }
   get viewMode(): ViewMode { return this.mode; }
   get hasDepth(): boolean { return this.depth !== null; }
   get zoomLevel(): number { return this.zoom; }
@@ -75,7 +76,7 @@ export class Viewer {
 
   setRamp(ramp: Uint8ClampedArray): void {
     this.ramp = ramp;
-    void this.paintDepth().then(() => this.queue());
+    void this.paintDepth().then(() => { this.queue(); for (const fn of this.changeListeners) fn(); });
   }
 
   setMode(mode: ViewMode): void {
