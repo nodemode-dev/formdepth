@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The model runtime is two optional requirement files, each line with its licence · 0.3.0 (requirements-ml.txt, requirements-torch.txt)
+
+`requirements.txt` stays what the engine needs to start. `requirements-ml.txt` adds numpy, Pillow, OpenCV (headless, so no GUI libraries), matplotlib for the colour maps and ONNX Runtime, about 150 MB, enough for V2 Small. `requirements-torch.txt` adds PyTorch, torchvision and the four small packages Depth Anything 3's vendored code imports, about 1 GB on CPU and several on CUDA, so it is its own step. torch and torchvision are given as minimums: the right wheel depends on the computer (CPU, CUDA version, Apple silicon), and `install-ml --torch` lets pip pick, or takes an index for CUDA. `evo`, open3d, gsplat and gradio, which the DA3 package would have brought, are not here. OpenCV's wheels carry FFmpeg as separate LGPL-2.1 libraries; FormDepth links nothing to them and they are installed, not edited, which LGPL allows in a distributed build.
+
 ## The engine says which model runtime it has, and a missing one is refused by name · 0.3.0 (app/depth/runtime.py, app/cmd/commands/depth.py)
 
 The base install stays small (FastAPI and the terminal), so the model runtime is optional and found at run time: ONNX Runtime with its providers for V2 Small, PyTorch with its device (CUDA, then Apple's MPS, then CPU) for V2 Base and Large and the DA3 family, and numpy, Pillow and OpenCV for every model. Nothing is imported until asked, which keeps the engine's start and its self-check free of torch. The answer is kept after the first ask; `fresh` looks again after an install. A run whose runtime is missing fails with a sentence that starts `runtime_missing` and names the install command for this system. `vendor_path` puts `backend/vendor` (or `vendor` inside a frozen engine) at the front of the import path so the vendored network code imports under its own package names.
