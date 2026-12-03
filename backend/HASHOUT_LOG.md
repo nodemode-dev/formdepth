@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## export.result copies results out under names that say which model made them · 0.3.0 (app/cmd/commands/export.py)
+
+Results live inside the project; export copies one result, or every result of an item, into a folder the person or agent names, made when missing. Inside the project each result has its own folder, but an export puts several in one, so each file is named `<picture>_<model>-<size>_depth...`: two models' 16-bit maps of the same picture cannot overwrite each other, and the name alone says where a file came from. The 8-bit preview is left out unless asked for. Copies go through `shutil.copyfile`, so any path works on any system. A missing source file says to run the model again rather than copying half a result. Checked: one result to a folder named in Japanese gave two files; all results with the preview gave five distinct names; an unknown item and an unmakeable folder each gave a sentence.
+
 ## depth.run, depth.stop, depth.status and depth.colour_maps · 0.3.0 (app/cmd/commands/depth.py)
 
 `depth.run` takes the model and, all optional, the items (comma-separated ids or `all`), the input size, the formats, the colour map and which end is white; parameters are plain strings and numbers because the catalogue's types are, and the summaries say what each value means, including that EXR carries metres for the metric models. It answers with the job id at once; each refusal (`licence_not_accepted`, `model_not_installed`, `runtime_missing`, a bad format or map, an unknown item) is a command error with its sentence, before anything is queued. A project without pictures says how to add one. Over MCP `depth.run` and `depth.stop` ask the person, as every command that writes does; `depth.status` and `depth.colour_maps` do not. The depth modules are imported inside each command, so the engine's start and its self-check never import numpy.
