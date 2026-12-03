@@ -170,9 +170,19 @@ def cmd_run(pos: list, opts: dict) -> dict:
         return call(url, "POST", "/api/commands/run", {"name": name, "params": params})
 
     try:
-        return runner.run(name, params)
+        answer = runner.run(name, params)
     except (LookupError, registry.CommandError) as exc:
         raise Failed(str(exc))
+    if entry is not None and entry.name == "model.download" and answer["result"].get("status") == "downloading":
+        from app.models import catalogue, download, store
+
+        model = catalogue.find(params.get("id", ""))
+        err("downloading %s (%d MB) from %s; Ctrl+C keeps what arrived for next time" % (model.title, model.size >> 20, model.repo))
+        download.wait(model.id)
+        if not store.installed(model):
+            raise Failed("%s did not finish downloading; run the same command again to continue." % model.title)
+        answer["result"] = {"id": model.id, "status": "installed", "folder": str(store.folder(model))}
+    return answer
 
 
 def cmd_doc(pos: list, opts: dict) -> dict:
