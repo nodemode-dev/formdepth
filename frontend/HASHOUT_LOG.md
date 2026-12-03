@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A section folds by its head · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+Each section's head is a button that hides its body (`hidden`, `aria-expanded`) and turns its chevron a quarter; the card keeps its head, so the column gets shorter and the sections below move up, which the person asked for with the click. Going to a folded section from the rail opens it first. A fold redraws the wire and asks the spy again, since the current section may have changed under the column's top.
+
 ## The rail and the wire follow the column as it scrolls · 0.2.0 (src/ui/preferences.ts)
 
 FormDeck's scroll spy: on the column's scroll, once per animation frame, the current section is the last one whose top has passed a line 24 pixels under the column's top, or the last section when the column is scrolled to its end (a short last section could otherwise never be current). Marking it moves the tab's fill and the wire. For 700 milliseconds after a tab's own smooth scroll the spy holds still, so the sections passed on the way do not flicker through the rail.

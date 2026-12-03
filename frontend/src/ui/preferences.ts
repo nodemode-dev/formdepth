@@ -1,6 +1,6 @@
 import { commands } from './commands';
 import { Dialog } from './dialogs';
-import { el, q, setAttr, setClass, setText, store, stored } from './dom';
+import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { START_HOME_KEY } from './home';
 import { icon } from './icons';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
@@ -59,6 +59,7 @@ class PreferencesDialog extends Dialog {
       tab.addEventListener('click', () => this.go(name, 'smooth'));
       this.nav.appendChild(tab);
       const page = el(`<section class="ui-prefs-sec" role="tabpanel" aria-label="${name}"><button class="ui-prefs-sechead" type="button" aria-expanded="true"><span class="ui-prefs-secicon">${icon(ICONS[name])}</span><span class="ui-prefs-seclabel">${name}</span><span class="ui-prefs-chev">${icon('chevronDown')}</span></button><div class="ui-prefs-secbody">${BODY[name]}</div></section>`);
+      q(page, '.ui-prefs-sechead').addEventListener('click', () => this.fold(name));
       box.appendChild(page);
       this.sections.set(name, page);
     }
@@ -194,9 +195,21 @@ class PreferencesDialog extends Dialog {
   private scrollTo(name: Section, behavior: ScrollBehavior): void {
     const sec = this.sections.get(name);
     if (!sec) return;
+    if (sec.classList.contains('is-folded')) this.fold(name);
     const top = sec.getBoundingClientRect().top - this.pages.getBoundingClientRect().top + this.pages.scrollTop - 12;
     this.spyMuted = performance.now() + 700;
     this.pages.scrollTo({ top, behavior });
+  }
+
+  private fold(name: Section): void {
+    const sec = this.sections.get(name);
+    if (!sec) return;
+    const folded = !sec.classList.contains('is-folded');
+    setClass(sec, 'is-folded', folded);
+    setHidden(q(sec, '.ui-prefs-secbody'), folded);
+    setAttr(q(sec, '.ui-prefs-sechead'), 'aria-expanded', String(!folded));
+    this.queueWire();
+    this.queueSpy();
   }
 
   private queueSpy(): void {
