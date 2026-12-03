@@ -23,6 +23,14 @@ FormDepth was made from FormAnything's app template, which is FormCAD's skeleton
 | FormVis 2.8.3 and 2.8.4 (nodemode-dev/formvis): the menu's cap under the bar and its more-below hint, as written up in FORM-MENU-OVERLAP-FIX 1.2.0 | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/menu.ts`, `frontend/src/styles/menu.css` |
 | FormAnything's app template 0.1.0 (the `kit/template` folder of nodemode-dev/formanything at 0.9.0), copied and renamed by its `kit/tools/formapp.py new` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | the whole first commit |
 
+### Vendored model code
+
+Source files copied unchanged, each folder with its own licence file beside it.
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| Depth Anything 3 0.1.1 (ByteDance-Seed/Depth-Anything-3, the `depth_anything_3` wheel on PyPI): the network definitions, their configs, the input and output processing and the small helpers they import; nothing else of the package (its command line, Gradio app, benchmarks, services and Gaussian rendering are left out, and so are its dependencies `evo` (GPL-3.0), open3d, gsplat and gradio) | Apache-2.0, Copyright (c) 2025 ByteDance Ltd. and/or its affiliates | `backend/vendor/depth_anything_3/` |
+
 ### Model weights
 
 FormDepth distributes no model weights. A model the person chooses is downloaded from its publisher's Hugging Face repository at that moment, under the publisher's own licence, which the window shows before the download. Each model gets a row here, with its source, licence and whether it is free to use or the person's choice, before it enters the catalogue. None is listed yet: the catalogue arrives in 0.3.0.
