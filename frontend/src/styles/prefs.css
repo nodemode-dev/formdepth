@@ -36,3 +36,8 @@
 .ui-prefs-custom { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; border: var(--line-w) dashed var(--line-2); border-radius: var(--radius-pill); color: var(--text-secondary); cursor: pointer; }
 .ui-prefs-custom.is-active { border-style: solid; border-color: var(--text-primary); color: var(--accent-color); }
 .ui-prefs-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.ui-seg { display: inline-flex; padding: var(--space-hair); border: var(--line-w) solid var(--line-2); border-radius: var(--radius); background: var(--bg-input); }
+.ui-seg button { height: var(--ctl-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--fs-12); cursor: pointer; }
+.ui-seg button:hover { color: var(--text-primary); }
+.ui-seg button.is-active { background: var(--accent-color); color: var(--text-on-accent); }

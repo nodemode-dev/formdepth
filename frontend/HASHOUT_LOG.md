@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Density is a three-way switch · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+Compact, Standard and Comfortable as one segmented control (`.ui-seg`, written for this and kept general), with the chosen part filled in the accent and `aria-pressed` on each part. `setDensity` swaps the root class whose tokens change control and row heights and the top bar; the change shows at once, and the pre-paint script sets the class on the next start before anything is drawn.
+
 ## Any accent colour, through the system's own colour picker · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 A dashed circle with the palette icon after the nine swatches holds an `<input type="color">` laid over it at no opacity, so the system's picker opens and the circle is what is seen. Every `input` event calls `setAccent`, which takes only `#rrggbb`, so the window follows the picker live. When the accent is none of the nine, the circle turns solid and takes the accent as its icon colour, the input keeps the value, and none of the nine is marked.

@@ -2,12 +2,13 @@ import { commands } from './commands';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setText } from './dom';
 import { icon } from './icons';
-import { ACCENTS, readAppearance, THEMES } from './theme-profiles';
-import { onAppearance, setAccent, setProfile } from './themes';
+import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
+import { onAppearance, setAccent, setDensity, setProfile } from './themes';
 
 const ORDER = ['Appearance', 'Agents'] as const;
 type Section = typeof ORDER[number];
 const ICONS: Record<Section, string> = { Appearance: 'palette', Agents: 'agent' };
+const DENSITIES: ReadonlyArray<readonly [Density, string]> = [['compact', 'Compact'], ['standard', 'Standard'], ['comfortable', 'Comfortable']];
 
 const group = (label: string, rows: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${rows}</section>`;
 const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
@@ -15,7 +16,9 @@ const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 const BODY: Record<Section, string> = {
   Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
     + group('Accent', `<div class="ui-prefs-field"><span>Accent</span><div class="ui-prefs-accents" role="group" aria-label="Accent colours"></div></div>`
-    + note('The theme and accent use the same setting as the other Form apps.')),
+    + note('The theme and accent use the same setting as the other Form apps.'))
+    + group('Density', `<div class="ui-prefs-field"><span>Density</span><div class="ui-seg" data-seg="density">${DENSITIES.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div>`
+    + note('Compact fits more on a small screen; Comfortable gives every control more room.')),
   Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor and Antigravity in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
 };
@@ -26,6 +29,7 @@ class PreferencesDialog extends Dialog {
   private readonly themeName: HTMLElement;
   private readonly accents: HTMLElement;
   private readonly custom: HTMLInputElement;
+  private readonly density: HTMLElement;
   private current: Section | '' = '';
 
   constructor() {
@@ -65,6 +69,7 @@ class PreferencesDialog extends Dialog {
     const customLabel = el(`<label class="ui-prefs-custom" title="Your own accent colour">${icon('palette')}<input type="color" aria-label="Your own accent colour"></label>`);
     this.accents.appendChild(customLabel);
     this.custom = q<HTMLInputElement>(customLabel, 'input');
+    this.density = q(box, '[data-seg="density"]');
     this.themes.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-theme]')?.dataset.theme;
       if (id) setProfile(id);
@@ -74,6 +79,10 @@ class PreferencesDialog extends Dialog {
       if (a) setAccent(a);
     });
     this.custom.addEventListener('input', () => setAccent(this.custom.value));
+    this.density.addEventListener('click', (e) => {
+      const v = (e.target as HTMLElement).closest<HTMLElement>('[data-v]')?.dataset.v;
+      if (v === 'compact' || v === 'standard' || v === 'comfortable') setDensity(v);
+    });
 
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
@@ -102,6 +111,11 @@ class PreferencesDialog extends Dialog {
     }
     setClass(this.custom.parentElement, 'is-active', !known);
     if (this.custom.value.toLowerCase() !== a.accentColor.toLowerCase()) this.custom.value = a.accentColor;
+    for (const b of Array.from(this.density.children) as HTMLElement[]) {
+      const on = b.dataset.v === a.density;
+      setClass(b, 'is-active', on);
+      setAttr(b, 'aria-pressed', String(on));
+    }
   }
 
   show(section?: Section): void {
