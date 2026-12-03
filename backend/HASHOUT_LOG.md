@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A your-choice licence is accepted once per model revision, and refused by name until it is · 0.3.0 (app/models/licences.py)
+
+`licences.json` in the data folder records each acceptance under `<id>@<revision>` with the licence, the repository and the local time, so a new revision of a model asks again. Free models need no record. `require` raises `NotAccepted`, whose message starts with the code `licence_not_accepted` so an agent reading a refusal over MCP or the command line can match it, and says plainly that nothing was fetched or run and that only the person can accept. Download and depth both call it before any work. The acceptance is only written by a window-only command, so no agent and no command line can reach it.
+
 ## A model is installed only when every file matches its size and a SHA-256 check is on record · 0.3.0 (app/models/store.py)
 
 Weights live in `models/<id>/<revision>/` under the data folder, or under `FORMDEPTH_MODELS_DIR` for someone who keeps large files on another disk; the revision in the path means a catalogue update downloads beside the old copy instead of over it. A file arrives as `<name>.part` and is renamed only after its SHA-256 matched, and the match is written to `verified.json` in the same folder, keyed by the file and holding the hash it matched. Installed means each file is present, has the catalogue's byte count, and `verified.json` holds the catalogue's hash for it, so the state can be read on every listing without hashing gigabytes, while a file swapped on disk with a different size, or a catalogue entry with a new hash, reads as not installed. `have` counts finished files plus what each `.part` already holds, which is what the window's progress bar starts from after a restart.
