@@ -27,7 +27,10 @@ const BODY: Record<Section, string> = {
 };
 
 class PreferencesDialog extends Dialog {
+  private readonly nav = el('<div class="ui-prefs-nav" role="tablist" aria-label="Preference sections"></div>');
+  private readonly pages: HTMLElement;
   private readonly sections = new Map<Section, HTMLElement>();
+  private readonly rail: HTMLElement;
   private readonly themes: HTMLElement;
   private readonly themeName: HTMLElement;
   private readonly accents: HTMLElement;
@@ -43,13 +46,21 @@ class PreferencesDialog extends Dialog {
     this.scrim.classList.add('ui-scrim-center');
     const box = el('<div class="ui-prefs-pages"></div>');
     for (const name of ORDER) {
+      const tab = el<HTMLButtonElement>(`<button class="ui-prefs-tab" type="button" role="tab" aria-selected="false" title="${name}"><span class="ui-prefs-tabicon">${icon(ICONS[name])}</span><span class="ui-prefs-tablabel">${name}</span></button>`);
+      tab.dataset.section = name;
+      tab.addEventListener('click', () => this.go(name, 'smooth'));
+      this.nav.appendChild(tab);
       const page = el(`<section class="ui-prefs-sec" role="tabpanel" aria-label="${name}"><button class="ui-prefs-sechead" type="button" aria-expanded="true"><span class="ui-prefs-secicon">${icon(ICONS[name])}</span><span class="ui-prefs-seclabel">${name}</span><span class="ui-prefs-chev">${icon('chevronDown')}</span></button><div class="ui-prefs-secbody">${BODY[name]}</div></section>`);
       box.appendChild(page);
       this.sections.set(name, page);
     }
+    this.pages = box;
     this.body.classList.add('ui-prefs-body');
     this.body.appendChild(box);
     q(this.frame, '.ui-dialog-head').prepend(el(`<span class="ui-prefs-headicon">${icon('settings')}</span>`));
+    this.rail = el('<div class="ui-prefs-rail"></div>');
+    this.rail.append(this.nav);
+    this.frame.append(this.rail);
 
     this.themes = q(box, '.ui-prefs-themes');
     this.themeName = q(box, '.ui-prefs-theme-name');
@@ -144,12 +155,30 @@ class PreferencesDialog extends Dialog {
     if (this.startOnHome.checked !== (stored(START_HOME_KEY) !== '0')) this.startOnHome.checked = stored(START_HOME_KEY) !== '0';
     this.mark(section ?? (this.current || ORDER[0]));
     this.open(this.themes.querySelector<HTMLElement>('.is-active') ?? undefined);
+    if (section) this.scrollTo(section, 'auto');
+  }
+
+  private go(name: Section, behavior: ScrollBehavior): void {
+    this.mark(name);
+    this.scrollTo(name, behavior);
   }
 
   private mark(name: Section): void {
     if (this.current === name) return;
     this.current = name;
     for (const [n, page] of this.sections) setClass(page, 'is-current', n === name);
+    for (const tab of Array.from(this.nav.children) as HTMLElement[]) {
+      const on = tab.dataset.section === name;
+      setClass(tab, 'is-active', on);
+      setAttr(tab, 'aria-selected', String(on));
+    }
+  }
+
+  private scrollTo(name: Section, behavior: ScrollBehavior): void {
+    const sec = this.sections.get(name);
+    if (!sec) return;
+    const top = sec.getBoundingClientRect().top - this.pages.getBoundingClientRect().top + this.pages.scrollTop - 12;
+    this.pages.scrollTo({ top, behavior });
   }
 }
 

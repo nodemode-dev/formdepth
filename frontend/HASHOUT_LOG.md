@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The section names float in a rail beside the panel · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+FormDeck's floating rail: a card of its own, 40 pixels to the left of the panel and as high as it at most, holding a tab per section with its icon and name. The panel moves right by the rail's width and the gap (`margin-left`) so the pair stays centred, and its width gives up the same room on a small window. The rail is a child of the panel, positioned past its left edge, so it opens, closes and moves with it and needs no layer of its own. A tab marks its section (accent fill, `aria-selected`) and scrolls the column to it, 12 pixels below the column's top.
+
 ## Reset All Preferences asks for a second click, not a dialog · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 FormDeck confirms its reset in a second dialog. Over this one a second modal would stack two scrims, so the button itself asks: the first click turns it into Click Again to Reset, a second click within the same focus removes every `formdepth.` key and the family's appearance key from this window's storage and reloads, and leaving the button or reopening the dialog disarms it. Nothing the engine keeps is touched. A browser `confirm()` was ruled out: it blocks the page and cannot be styled or themed.
