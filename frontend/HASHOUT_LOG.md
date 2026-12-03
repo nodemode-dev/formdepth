@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The focus follows the person between Home and the workspace · 0.2.0 (src/ui/home.ts)
+
+Hiding Home with the focus inside it, or making the workspace inert with the focus there, dropped the focus on the page's body, and the next Tab started from the top of the window. When the focus was in the part being left, it now moves to the part being shown: into the workspace's first field or button, or onto Home's current page in its side panel. Focus that was elsewhere (the top bar, the dock) is left where it is, since the person did not lose their place. The move uses `preventScroll` so nothing scrolls under it.
+
 ## On AMOLED, Preferences is black where FormDeck's is · 0.2.0 (src/styles/prefs.css)
 
 The groups are tinted by mixing `--bg-tertiary` into the card, which under AMOLED gives a dark grey that lights the pixels the theme exists to keep dark. As in FormDeck, under `data-oled` the column, the rail's list, the groups and the fold button take `--bg-primary`, pure black; the sections keep their edges and shadows, so they still read as cards.

@@ -84,10 +84,12 @@ onShellMounted(({ hosts }) => {
   const main = q(root, '.ui-home-main');
 
   const show = (on: boolean): void => {
+    const away = on ? hosts.panel.contains(document.activeElement) || hosts.main.contains(document.activeElement) : root.contains(document.activeElement);
     shown = on;
     setHidden(root, !on);
     hosts.panel.inert = on;
     hosts.main.inert = on;
+    if (away) (on ? root.querySelector<HTMLElement>('.ui-home-nav-item.is-active') : hosts.main.querySelector<HTMLElement>('input, button'))?.focus({ preventScroll: true });
     for (const fn of listeners) fn(on);
   };
 
