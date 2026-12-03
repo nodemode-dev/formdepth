@@ -1,0 +1,89 @@
+import threading
+from pathlib import Path
+
+from app.depth import images, normalise, runtime, writers
+from app.depth.result import METRES, DepthResult
+from app.models import catalogue, licences, store
+
+LABELS = {"png16": "depth16", "png8": "depth8", "tiff32": "depth32", "exr": "depth_raw"}
+MIN_SIZE = 140
+MAX_SIZE = 2016
+_lock = threading.Lock()
+_loaded: dict = {"id": None, "runner": None}
+
+
+class Refused(ValueError):
+    pass
+
+
+def check(model_id: str):
+    model = catalogue.find(model_id)
+    if model is None:
+        raise Refused("There is no model %s. model.list gives every id." % model_id)
+    try:
+        licences.require(model)
+    except licences.NotAccepted as exc:
+        raise Refused(str(exc))
+    if not store.installed(model):
+        raise Refused("model_not_installed: %s is not downloaded yet. Run model.download with id %s, or download it from the Models page." % (model.title, model.id))
+    if not runtime.ready(model.runner):
+        raise Refused(runtime.missing(model.runner))
+    return model
+
+
+def size_for(model, input_size: int | None) -> int:
+    if not input_size:
+        return model.input_size
+    if not MIN_SIZE <= input_size <= MAX_SIZE:
+        raise Refused("The input size is from %d to %d, not %d." % (MIN_SIZE, MAX_SIZE, input_size))
+    return int(round(input_size / 14.0) * 14)
+
+
+def _runner(model):
+    if _loaded["id"] == model.id:
+        return _loaded["runner"]
+    _loaded["id"], _loaded["runner"] = None, None
+    if model.runner == "onnx":
+        from app.depth.onnx_runner import OnnxDepth as make
+    elif model.runner == "v2":
+        from app.depth.v2_runner import V2Depth as make
+    else:
+        from app.depth.da3_runner import Da3Depth as make
+    built = make(model)
+    _loaded["id"], _loaded["runner"] = model.id, built
+    return built
+
+
+def unload() -> bool:
+    with _lock:
+        had = _loaded["id"] is not None
+        _loaded["id"], _loaded["runner"] = None, None
+        return had
+
+
+def estimate(model_id: str, path, input_size: int | None = None) -> DepthResult:
+    model = check(model_id)
+    size = size_for(model, input_size)
+    picture = images.read(path)
+    with _lock:
+        return _runner(model).infer(picture, size)
+
+
+def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True) -> dict:
+    unit, stats = normalise.unit(result, near_white)
+    files = {}
+    for fmt in formats:
+        name = "%s_%s%s" % (stem, LABELS.get(fmt) or "depth_" + (cmap or "Spectral_r"), writers.SUFFIX[fmt])
+        files[fmt] = str(writers.write(fmt, Path(folder) / name, unit, result.values, cmap))
+    return {
+        "files": files,
+        "kind": result.kind,
+        "unit": "metres" if result.kind == METRES else "relative",
+        "low": round(stats["low"], 6),
+        "high": round(stats["high"], 6),
+        "filled": stats["filled"],
+        "seconds": round(result.seconds, 3),
+        "inputSize": result.input_size,
+        "size": list(result.size),
+        "extra": result.extra,
+    }
