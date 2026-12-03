@@ -25,6 +25,7 @@ class PreferencesDialog extends Dialog {
   private readonly themes: HTMLElement;
   private readonly themeName: HTMLElement;
   private readonly accents: HTMLElement;
+  private readonly custom: HTMLInputElement;
   private current: Section | '' = '';
 
   constructor() {
@@ -61,6 +62,9 @@ class PreferencesDialog extends Dialog {
       b.style.setProperty('--sw', a);
       this.accents.appendChild(b);
     }
+    const customLabel = el(`<label class="ui-prefs-custom" title="Your own accent colour">${icon('palette')}<input type="color" aria-label="Your own accent colour"></label>`);
+    this.accents.appendChild(customLabel);
+    this.custom = q<HTMLInputElement>(customLabel, 'input');
     this.themes.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-theme]')?.dataset.theme;
       if (id) setProfile(id);
@@ -69,6 +73,7 @@ class PreferencesDialog extends Dialog {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-accent]')?.dataset.accent;
       if (a) setAccent(a);
     });
+    this.custom.addEventListener('input', () => setAccent(this.custom.value));
 
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
@@ -88,11 +93,15 @@ class PreferencesDialog extends Dialog {
       setAttr(b, 'aria-pressed', String(on));
     }
     setText(this.themeName, THEMES[a.theme]?.label ?? '');
+    let known = false;
     for (const b of Array.from(this.accents.querySelectorAll<HTMLElement>('[data-accent]'))) {
       const on = b.dataset.accent?.toLowerCase() === a.accentColor.toLowerCase();
+      known ||= on;
       setClass(b, 'is-active', on);
       setAttr(b, 'aria-pressed', String(on));
     }
+    setClass(this.custom.parentElement, 'is-active', !known);
+    if (this.custom.value.toLowerCase() !== a.accentColor.toLowerCase()) this.custom.value = a.accentColor;
   }
 
   show(section?: Section): void {

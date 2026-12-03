@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Any accent colour, through the system's own colour picker · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
+
+A dashed circle with the palette icon after the nine swatches holds an `<input type="color">` laid over it at no opacity, so the system's picker opens and the circle is what is seen. Every `input` event calls `setAccent`, which takes only `#rrggbb`, so the window follows the picker live. When the accent is none of the nine, the circle turns solid and takes the accent as its icon colour, the input keeps the value, and none of the nine is marked.
+
 ## The accent is chosen from the family's nine colours · 0.2.0 (src/ui/preferences.ts, src/styles/prefs.css)
 
 FormDeck's nine accents, orange first as the family default, as round swatches with an inner ring in the card's colour so a dark accent stays visible on a dark card. A click calls `setAccent`, which writes `--accent-color` and its dim twin on the root; every control, the wire and the rail tab follow from those two. The chosen one has a ring in the text colour rather than the accent, which would vanish against itself.
