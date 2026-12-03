@@ -3,7 +3,6 @@ import { VERSION } from '../version';
 import { commands } from './commands';
 import { el, q, setAttr, setClass, setHidden, store, stored } from './dom';
 import { icon } from './icons';
-import { notice } from './notice';
 
 type Page = 'start' | 'recent' | 'models';
 
@@ -11,7 +10,6 @@ const NAV_W_KEY = 'formdepth.homeNav';
 const NAV_HIDDEN_KEY = 'formdepth.homeNavHidden';
 export const START_HOME_KEY = 'formdepth.startOnHome';
 const FORMATS = ['JPG', 'PNG', 'TIFF', 'EXR', 'HEIC', 'WEBP', 'MP4', 'MOV', 'WEBM'];
-const LATER = 'Opening pictures and video comes with depth in FormDepth 0.3.0. For now the workspace holds the template\'s notes.';
 
 const MAKES: ReadonlyArray<readonly [string, string, string, string]> = [
   ['depth', 'Depth maps', '8-bit, 16-bit and full float depth from Depth Anything 3 and V2, in any of 147 colour maps.', '0.3.0'],
@@ -49,7 +47,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from your pictures or video</div>
 <div class="ui-home-hero-sub">Drop pictures, a folder or a clip here. FormDepth makes a project of them, and each one gets its depth map, its masks and its 3D on this computer. Your agent can take it from there.</div>
 <div class="ui-home-formats">${FORMATS.map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div>
-<div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-later>${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-later>${icon('folder')}<span>Open a folder</span></button><button class="ui-btn" type="button" data-cmd="prefs.open">${icon('settings')}<span>Preferences</span></button></div>
+<div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-cmd="project.choose">${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-cmd="project.chooseFolder">${icon('folder')}<span>Open a folder</span></button><button class="ui-btn" type="button" data-cmd="prefs.open">${icon('settings')}<span>Preferences</span></button></div>
 </div>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent projects</h2><button class="ui-btn ui-btn-ghost ui-btn-sm" type="button" data-page="recent">See all</button></div>
 <div class="ui-home-empty">${icon('folder')}<span>No projects yet. A project starts when you drop pictures or video above.</span></div></section>
@@ -103,15 +101,14 @@ onShellMounted(({ hosts }) => {
     const t = e.target as HTMLElement;
     const p = t.closest<HTMLElement>('[data-page]')?.dataset.page as Page | undefined;
     if (p) { page(p); return; }
-    if (t.closest('[data-go="workspace"]')) { show(false); return; }
-    if (t.closest('[data-later]')) notice(LATER);
+    if (t.closest('[data-go="workspace"]')) show(false);
   });
 
   let depth = 0;
   hero.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; setClass(hero, 'is-drag-over', true); });
   hero.addEventListener('dragover', (e) => { e.preventDefault(); });
   hero.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) setClass(hero, 'is-drag-over', false); });
-  hero.addEventListener('drop', (e) => { e.preventDefault(); depth = 0; setClass(hero, 'is-drag-over', false); notice(LATER); });
+  hero.addEventListener('drop', () => { depth = 0; setClass(hero, 'is-drag-over', false); });
 
   const bar = q(root, '.ui-home-resizer');
   const saveNav = (): void => {

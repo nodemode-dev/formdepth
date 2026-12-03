@@ -7,6 +7,7 @@ import './ui/topbar';
 import './ui/menu';
 import './ui/side-panel';
 import './ui/workspace';
+import './ui/drop';
 import './ui/status';
 import './dock-adapter';
 
