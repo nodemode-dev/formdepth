@@ -104,6 +104,12 @@ def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str =
         temp = raw.with_name("raw.part.npy")
         np.save(temp, result.values.astype(np.float32))
         temp.replace(raw)
+    normals = None
+    if keep_raw and result.normals is not None:
+        normals = Path(folder) / "normals.npy"
+        temp = normals.with_name("normals.part.npy")
+        np.save(temp, np.asarray(result.normals, dtype=np.float16))
+        temp.replace(normals)
     return {
         "files": files,
         "kind": result.kind,
@@ -115,6 +121,7 @@ def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str =
         "inputSize": result.input_size,
         "size": list(result.size),
         "raw": str(raw),
+        **({"normals": str(normals)} if normals is not None else {}),
         "settings": chosen.entry(),
         "extra": result.extra,
     }

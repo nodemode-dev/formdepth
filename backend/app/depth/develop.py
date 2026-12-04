@@ -25,7 +25,10 @@ def load(found: dict) -> DepthResult:
     import numpy as np
 
     values = np.load(found["raw"]).astype(np.float32)
-    return DepthResult(values, found["kind"], found["model"], int(found.get("inputSize") or 0))
+    loaded = DepthResult(values, found["kind"], found["model"], int(found.get("inputSize") or 0), extra=dict(found.get("extra") or {}))
+    if found.get("normals") and Path(found["normals"]).is_file():
+        loaded.normals = np.load(found["normals"]).astype(np.float32)
+    return loaded
 
 
 def render(item_id: str, result_id: str, settings: adjust.Settings, formats, cmap: str, maps: str = "", mask: str = "", mask_mode: str = "subject", fit: bool = False) -> dict:
