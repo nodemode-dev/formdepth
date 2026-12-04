@@ -118,6 +118,12 @@
   },
   "skills": [
     {
+      "name": "formdepth-blender",
+      "sub_skills": [
+        "install-addon"
+      ]
+    },
+    {
       "name": "formdepth-driving",
       "sub_skills": [
         "agent-dock",
