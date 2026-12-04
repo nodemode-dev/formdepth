@@ -130,6 +130,7 @@
     {
       "name": "formdepth-harness",
       "sub_skills": [
+        "add-bridge",
         "add-command",
         "add-model",
         "add-pane",
