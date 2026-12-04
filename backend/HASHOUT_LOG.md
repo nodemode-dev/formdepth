@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## One camera for every result · 0.6.0 (app/geometry/camera.py)
+
+Meshes, Blender's camera and the files' intrinsics all need the same thing: where the picture's camera was. `of_result` takes it, in order, from the result's own camera (MoGe-2 estimates one), from the picture's EXIF 35 mm focal length, or as a guess of a 26 mm lens on a 36 mm wide film, the phone-camera default relief already used. Every camera has one shape: the normalised OpenCV intrinsics fx, fy, cx and cy (shares of the picture's width and height), the focal length in pixels, both fields of view in degrees, the picture's size and its `source` (moge, exif or guess), so a reader knows how far to trust it. `matrix` gives the 3 by 3 in pixels for files; `lens_mm` the focal length on a 36 mm sensor, which is what Blender's camera takes with its sensor fit set to width.
+
 ## Normals kept beside the raw values · 0.6.0 (app/depth/service.py, app/depth/develop.py)
 
 A result from a model that gives normals keeps them as `normals.npy` beside `raw.npy`, half floats (three per pixel, 4 MB for a 960 by 686 picture rather than 8), written through a `.part` file and moved into place as `raw.npy` is, and the result's record names it as `normals`. It is written only with the raw values (`keep_raw`), so developing a result again never rewrites it. `develop.load` gives the normals back with the depth, and now the result's `extra` too, since the camera lives there and geometry needs it. A record without `normals` (every model but MoGe-2) loads as before, and the path re-rooting of a moved data folder covers it like every other path in the record.
