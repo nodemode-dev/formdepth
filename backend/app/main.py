@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.core import config, guard, runtime
+from app.core import config, discovery, guard, runtime
 from app.routers.live import hub
 from app.services import consent, terminal
 
@@ -36,10 +36,12 @@ async def lifespan(_: FastAPI):
     data = config.data_dir()
     runtime.start_logging(data)
     guard.write_token(data)
+    discovery.publish(data)
     loop = asyncio.get_running_loop()
     hub.bind(loop)
     terminal.bind(loop)
     yield
+    discovery.withdraw(data)
     consent.withdraw_all()
     terminal.close_all()
     runtime.stop_logging()

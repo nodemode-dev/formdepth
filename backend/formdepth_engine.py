@@ -193,6 +193,7 @@ def main() -> int:
     reuse = port == 0
     if reuse:
         port = kept_port(data, host)
+    os.environ["FORMDEPTH_PORT"] = str(port)
     watch_parent()
     bundled = os.path.join(resource_dir(), "frontend_dist")
     if os.path.isdir(bundled):
