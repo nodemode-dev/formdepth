@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Home says masks are here · 0.5.0 (src/ui/home.ts)
+
+Masks move from "Arrives in 0.5.0" to this version and take the second card, beside depth, since a mask is usually the next step after a map; the card says SAM 2.1 cuts out what is clicked, follows it through a video and writes the subject or the background alone. Depth mentions Video Depth Anything for steady video, 3D mentions the masked subject, and the hero sentence adds cutting out with SAM 2.1.
+
 ## The Library counts masks and sorts by them · 0.5.0 (src/ui/library.ts)
 
 A card's meta line adds its mask count after its depth maps, and the sort gains Masks, most first, so a project's masked items are easy to find. The line is patched in place with the rest of the card. Checked in Chrome: the cat reads "960 x 686 · 1 depth map · 1 mask" and the surf clip "12.0 s · 300 frames · 2 depth maps · 1 mask".
