@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Normals from any depth map · 0.6.0 (app/geometry/normals.py)
+
+The fallback for every model that gives no normals. A metric result is unprojected through its camera into OpenCV camera space (pixel centres at (i + 0.5) / size, as MoGe does); a relative one becomes a relief in picture units, the picture's height 1 and its aspect wide, with its unit map (near white) pushed back by the relief scale. The normal is the cross product of the vertical and horizontal central differences (one-sided at the border), turned to face the camera, so it is in the same axes as MoGe-2's own. Where the surface has no extent (a flat patch of equal points) the normal faces the camera. On MoGe-2's own depth of the cat, normals made this way sit a median 8.7 degrees from MoGe-2's, which is the noise of differencing a depth map and the reason the model's are preferred when present. `encode` turns camera-space normals into the colours of a normal map: OpenGL's convention by default (x right, y up, z toward the viewer, the one Blender and glTF use), or DirectX's with green flipped.
+
 ## One camera for every result · 0.6.0 (app/geometry/camera.py)
 
 Meshes, Blender's camera and the files' intrinsics all need the same thing: where the picture's camera was. `of_result` takes it, in order, from the result's own camera (MoGe-2 estimates one), from the picture's EXIF 35 mm focal length, or as a guess of a 26 mm lens on a 36 mm wide film, the phone-camera default relief already used. Every camera has one shape: the normalised OpenCV intrinsics fx, fy, cx and cy (shares of the picture's width and height), the focal length in pixels, both fields of view in degrees, the picture's size and its `source` (moge, exif or guess), so a reader knows how far to trust it. `matrix` gives the 3 by 3 in pixels for files; `lens_mm` the focal length on a 36 mm sensor, which is what Blender's camera takes with its sensor fit set to width.
