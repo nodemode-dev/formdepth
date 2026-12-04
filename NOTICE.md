@@ -68,6 +68,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | numpy 2.5.3, pillow 13.0.0, opencv-python-headless 5.0.0.93, matplotlib 3.11.2, onnxruntime 1.29.0 | BSD-3-Clause, MIT-CMU (HPND), Apache-2.0 (its wheels carry FFmpeg as separate LGPL-2.1 libraries), Matplotlib License (PSF-based), MIT | `backend/requirements-ml.txt`, installed only by `install-ml` |
 | torch, torchvision, einops 0.8.2, addict 2.4.0, omegaconf 2.4.0 (with antlr4-python3-runtime and PyYAML), safetensors 0.8.0, imageio 2.38.2, tqdm 4.70.1 | BSD-3-Clause, BSD-3-Clause, MIT, MIT, BSD-3-Clause (BSD-3-Clause, MIT), Apache-2.0, BSD-2-Clause, MPL-2.0 AND MIT (installed unedited) | `backend/requirements-torch.txt`, installed only by `install-ml --torch` |
+| FFmpeg and FFprobe | LGPL-2.1-or-later or GPL-2.0-or-later, by how the person's copy was built | not bundled and not linked: run as separate programs the person installs, found by `backend/app/video/ffmpeg.py` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
 ### Desktop shell
