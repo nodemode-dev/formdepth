@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The MCP server's instructions name the geometry and the bridges · 0.6.0 (app/automation/mcp.py)
+
+An agent reads the instructions once, before any tool, so they now say what 0.6.0 adds and where it leads: MoGe-2 for metres with a camera and normals, `depth.camera` and `depth.normals` for any result, `geometry.export`'s texture, normals and camera, and the four bridges with what finishes each one (the add-on's Import Latest or Live for Blender, FormSculpt's GoF folder, FormVis asking the person). The tools themselves are generated from the commands, so the new commands were already tools; only this paragraph needed writing. Consent is unchanged: every bridge and export writes, so each waits for the person in the window when an outside agent calls it.
+
 ## A normal map the window can show · 0.6.0 (app/routers/project.py)
 
 `GET /api/project/items/{item}/results/{result}/normals` gives the result's normal map as an 8-bit PNG for the window's Normals view: the 16-bit file is read and divided down once, and kept in a small cache (16 entries, cleared when full, as the smoothed previews are) keyed by when the map was made, so making it again shows the new one. It serves only a file inside the project, and a result without a normal map is a 404 that says to run `depth.normals`.
