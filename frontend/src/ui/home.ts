@@ -10,13 +10,13 @@ type Page = 'start' | 'recent' | 'models';
 const NAV_W_KEY = 'formdepth.homeNav';
 const NAV_HIDDEN_KEY = 'formdepth.homeNavHidden';
 export const START_HOME_KEY = 'formdepth.startOnHome';
-const FORMATS = ['JPG', 'PNG', 'WEBP', 'BMP', 'TIFF'];
+const FORMATS = ['JPG', 'PNG', 'WEBP', 'BMP', 'TIFF', 'MP4', 'MOV', 'WEBM'];
 
 const MAKES: ReadonlyArray<readonly [string, string, string, string]> = [
-  ['depth', 'Depth maps', '8-bit, 16-bit, float TIFF and EXR depth from Depth Anything 3 and V2, metres from the metric models, in any of 170 colour maps.', ''],
-  ['image', 'Masks', 'Click or drag on a picture and SAM 2.1 cuts out what you meant, then follows it through a video.', '0.4.0'],
-  ['cube', '3D', 'Metric depth, normals, point clouds and relief meshes with the camera that took the picture.', '0.5.0'],
-  ['agent', 'Your apps and agents', 'Send results to Blender, FormSculpt and FormVis, or let an agent do the work over MCP.', '0.5.0 and 0.6.0'],
+  ['depth', 'Depth of pictures and video', '8-bit, 16-bit, float TIFF and EXR depth from Depth Anything 3 and V2, steadied across a video\'s frames, toned and coloured through 170 colour maps.', ''],
+  ['cube', '3D', 'Relief meshes and point clouds turned about in the window, written as GLB, PLY or OBJ, in metres from the metric models.', ''],
+  ['image', 'Masks', 'Click or drag on a picture and SAM 2.1 cuts out what you meant, then follows it through a video.', '0.5.0'],
+  ['agent', 'Your apps and agents', 'FormVFX both ways now; Blender, FormSculpt and FormVis next, and agents doing the work over MCP.', '0.6.0 and 0.7.0'],
 ];
 
 const nav = (page: Page, ic: string, label: string, count = false): string =>
@@ -46,7 +46,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-hero">
 <span class="ui-home-hero-icon">${icon('depth')}</span>
 <div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from your pictures or video</div>
-<div class="ui-home-hero-sub">Drop pictures or a folder anywhere on the window. FormDepth keeps them in its project and makes each one's depth map on this computer, with the model you choose. Masks and 3D follow in the next versions; your agent can take it from there.</div>
+<div class="ui-home-hero-sub">Drop pictures, videos or a folder anywhere on the window. FormDepth keeps them in its project and makes their depth on this computer, with the model you choose, then raises it into 3D or sends it to FormVFX. Your agent can take it from there.</div>
 <div class="ui-home-formats">${FORMATS.map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div>
 <div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-cmd="project.choose">${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-cmd="project.chooseFolder">${icon('folder')}<span>Open a folder</span></button><button class="ui-btn" type="button" data-cmd="prefs.open">${icon('settings')}<span>Preferences</span></button></div>
 </div>
@@ -58,7 +58,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 </div>
 <div class="ui-home-page" data-view="recent" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Recent projects</h1><p class="ui-home-sub">Every project on this computer, newest first.</p></div></div>
-<div class="ui-home-empty">${icon('folder')}<span>FormDepth keeps one project on this computer in this version: every picture you drop and its depth maps. Several named projects come with video in 0.4.0.</span></div>
+<div class="ui-home-empty">${icon('folder')}<span>FormDepth keeps one project on this computer in this version: every picture and video you drop and its depth. Several named projects come in a later version.</span></div>
 </div>
 <div class="ui-home-page" data-view="models" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Models</h1><p class="ui-home-sub">No model comes with FormDepth. You download each one from its publisher on Hugging Face when you want it.</p></div></div>
@@ -107,7 +107,9 @@ onShellMounted(({ hosts }) => {
     const maps = Object.values(p.results).reduce((n, r) => n + r.length, 0);
     setHidden(projectEmpty, p.items.length > 0);
     setHidden(projectCard, p.items.length === 0);
-    setText(projectMeta, `${p.items.length} ${p.items.length === 1 ? 'picture' : 'pictures'} · ${maps} depth ${maps === 1 ? 'map' : 'maps'}`);
+    const videos = p.items.filter((i) => i.kind === 'video').length;
+    const pictures = p.items.length - videos;
+    setText(projectMeta, `${pictures} ${pictures === 1 ? 'picture' : 'pictures'}${videos ? ` · ${videos} ${videos === 1 ? 'video' : 'videos'}` : ''} · ${maps} depth ${maps === 1 ? 'map' : 'maps'}`);
     setText(projectCount, p.items.length ? '1' : '0');
   });
 
