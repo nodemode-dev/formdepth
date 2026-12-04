@@ -13,6 +13,21 @@ def formvfx_status(doc) -> dict:
     return formvfx.find()
 
 
+@command(
+    "bridge.formvfx_renders",
+    "FormVFX Renders",
+    "List the movies and stills FormVFX has finished rendering this session, newest first, so one can be added to the project with project.add and given depth. Image sequences are left out: add their movie instead.",
+    read_only=True,
+)
+def formvfx_renders(doc) -> dict:
+    from app.bridges import formvfx
+
+    try:
+        return formvfx.renders()
+    except formvfx.Unreachable as exc:
+        raise CommandError(str(exc))
+
+
 def _picture_file(found: dict, what: str) -> str:
     developed = (found.get("developed") or {}).get("files", {})
     files = found.get("files", {})

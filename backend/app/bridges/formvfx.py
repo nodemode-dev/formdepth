@@ -11,6 +11,8 @@ from app.doc import events
 DEFAULT_PORT = 8250
 PROBE_TIMEOUT = 1.0
 APPROVAL_TIMEOUT = 180.0
+READ_TIMEOUT = 5.0
+RENDERS_LISTED = 20
 SOURCE = "formdepth"
 
 
@@ -63,6 +65,38 @@ def _rpc(url: str, command: str, params: dict) -> dict:
     if "error" in data:
         raise Unreachable("FormVFX said: %s" % (data["error"].get("message") or data["error"]))
     return data.get("result") or {}
+
+
+def renders() -> dict:
+    from app.depth.images import EXTENSIONS as PICTURES
+    from app.video.frames import EXTENSIONS as VIDEOS
+
+    found = find()
+    if not found["running"]:
+        return {"running": False, "renders": []}
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "render.status", "params": {}}).encode("utf-8")
+    request = urllib.request.Request(found["url"] + "/api/rpc", data=body, method="POST", headers={"Content-Type": "application/json", "x-formvfx-source": SOURCE, "User-Agent": "FormDepth/%s" % __version__})
+    try:
+        with urllib.request.urlopen(request, timeout=READ_TIMEOUT) as answer:
+            data = json.loads(answer.read().decode("utf-8") or "{}")
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise Unreachable("FormVFX did not answer: %s." % getattr(exc, "reason", exc))
+    if "error" in data:
+        raise Unreachable("FormVFX said: %s" % (data["error"].get("message") or data["error"]))
+    listed = []
+    seen = set()
+    for done in reversed((data.get("result") or {}).get("finished") or []):
+        if not isinstance(done, dict) or not done.get("ok"):
+            continue
+        for raw in done.get("outputs") or []:
+            path = Path(str(raw)).expanduser()
+            suffix = path.suffix.lower()
+            kind = "video" if suffix in VIDEOS else "picture" if suffix in PICTURES and "[#" not in path.name else ""
+            if not kind or str(path) in seen or not path.is_file():
+                continue
+            seen.add(str(path))
+            listed.append({"path": str(path), "name": path.name, "kind": kind, "size": path.stat().st_size, "modified": path.stat().st_mtime})
+    return {"running": True, "url": found["url"], "renders": listed[:RENDERS_LISTED]}
 
 
 def send(paths: list[str], sequence: bool, label: str, fps: float = 25.0) -> dict:
