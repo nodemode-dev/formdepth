@@ -15,7 +15,7 @@ const VIEW = `<div class="st-lib">
 <div class="st-lib-bar">
 <div class="st-seg st-lib-kind" role="group" aria-label="Show"><button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="picture" aria-pressed="false">Pictures</button><button type="button" data-kind="video" aria-pressed="false">Videos</button></div>
 <label class="st-lib-field">${icon('search')}<input class="ui-input st-lib-filter" type="search" placeholder="Filter by name" aria-label="Filter by name"></label>
-<select class="ui-input st-lib-sort" aria-label="Sort"><option value="added">Added order</option><option value="name">Name</option><option value="size">Size</option><option value="maps">Depth maps</option></select>
+<select class="ui-input st-lib-sort" aria-label="Sort"><option value="added">Added order</option><option value="name">Name</option><option value="size">Size</option><option value="maps">Depth maps</option><option value="masks">Masks</option></select>
 <span class="st-grow"></span>
 <span class="st-note st-lib-count"></span>
 <button class="ui-btn ui-btn-sm" type="button" data-cmd="project.choose">${icon('upload')}<span>Add</span></button>
@@ -65,6 +65,7 @@ onShellMounted(() => {
     if (sort.value === 'name') items = items.slice().sort((a, b) => a.name.localeCompare(b.name));
     if (sort.value === 'size') items = items.slice().sort((a, b) => b.width * b.height - a.width * a.height);
     if (sort.value === 'maps') items = items.slice().sort((a, b) => maps(b) - maps(a));
+    if (sort.value === 'masks') items = items.slice().sort((a, b) => projectStore.masks(b.id).length - projectStore.masks(a.id).length);
     patchList(grid, items, {
       key: (i) => i.id,
       create: () => el(CARD),
@@ -73,7 +74,8 @@ onShellMounted(() => {
         setAttr(node, 'title', i.name);
         const m = maps(i);
         const what = i.kind === 'video' ? `${(i.duration ?? 0).toFixed(1)} s · ${i.frames} frames` : `${i.width} x ${i.height}`;
-        setText(q(node, '.st-card-meta'), `${what} · ${m ? `${m} depth ${m === 1 ? 'map' : 'maps'}` : 'no depth yet'}`);
+        const k = projectStore.masks(i.id).length;
+        setText(q(node, '.st-card-meta'), `${what} · ${m ? `${m} depth ${m === 1 ? 'map' : 'maps'}` : 'no depth yet'}${k ? ` · ${k} ${k === 1 ? 'mask' : 'masks'}` : ''}`);
         setText(q(node, '.st-card-badge'), i.kind === 'video' ? 'Video' : '');
         setHidden(q(node, '.st-card-badge'), i.kind !== 'video');
         const on = i.id === selectedItem();

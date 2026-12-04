@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Library counts masks and sorts by them · 0.5.0 (src/ui/library.ts)
+
+A card's meta line adds its mask count after its depth maps, and the sort gains Masks, most first, so a project's masked items are easy to find. The line is patched in place with the rest of the card. Checked in Chrome: the cat reads "960 x 686 · 1 depth map · 1 mask" and the surf clip "12.0 s · 300 frames · 2 depth maps · 1 mask".
+
 ## Send mask to FormVFX from Depth and Video · 0.5.0 (src/ui/develop-panel.ts, src/ui/video-export.ts, src/io/depth-api.ts)
 
 The FormVFX rows in Depth's Develop and send and in Video's FormVFX section gain Send mask, which sends the selected mask with `what: mask`; it is enabled only while FormVFX runs and the item has a mask, and repaints when the selection changes. In Video a followed mask arrives in FormVFX as a matte sequence. `sendFormvfx` takes the mask id as an optional fourth argument. Checked in Chrome against the FormVFX stand-in: Send mask on the surf clip posted a sequence starting at `surf_Mask-1_mask_000011.png`.
