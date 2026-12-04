@@ -87,8 +87,8 @@ def entry() -> dict:
 
 def note() -> str:
     skill = Path(agents.SOURCE) / SKILL / "SKILL.md"
-    return (f"FormDepth, the app on this computer, is attached as the MCP server {agents.SERVER}: its formdepth_* and cmd_* tools "
-            f"act on the notes open in its window, and the person answers in that window before a change is made. "
+    return (f"FormDepth, the app on this computer, is attached as the MCP server {agents.SERVER}: its formdepth_* tools "
+            f"make depth maps, masks, exports and hand-offs in the project open in its window, and the person answers in that window before a change is made. "
             f"Read {skill} before the first change; it routes to the right sub-skill for each task.")
 
 

@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The agent launcher's note names the formdepth_ tools and what they do · 0.7.0 (agent_launch.py)
+
+The note `./formdepth claude` (and codex, cursor, antigravity) hands the agent at start said the tools were `formdepth_*` and `cmd_*` and acted on the notes, which was the template's wording. The tools are now all `formdepth_*`, and what they act on is the project: depth maps, masks, exports and hand-offs. The person still answers in the window before a change.
+
 ## install-ml names MoGe-2 among what --torch is for · 0.6.0 (install_ml, install_ml.bat, formdepth)
 
 MoGe-2 runs on the torch path, and SciPy, which it needs, is now in `requirements-torch.txt`, so `--torch` installs both. The skipped-PyTorch line of both install scripts and the launcher's help name MoGe-2 with the other torch models, so a person who wants metres, a camera and normals knows which switch gives them.

@@ -1,6 +1,6 @@
 from app.cmd import registry
 
-PREFIX = "cmd_"
+PREFIX = "formdepth_"
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
 
 

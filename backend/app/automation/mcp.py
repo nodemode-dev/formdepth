@@ -19,7 +19,8 @@ SERVER_INFO = {"name": "formdepth", "title": "FormDepth", "version": __version__
 INSTRUCTIONS = (
     "FormDepth keeps a project of pictures and videos with their depth maps and SAM 2.1 masks, a catalogue of models, and a short "
     "list of notes. Start with formdepth_status. formdepth_list_commands lists every command with its parameters; each also has its "
-    "own cmd_* tool, and formdepth_execute runs any of them by name; cmd_project_list reads the project. Long work (downloads, depth "
+    "own tool, formdepth_ and the command's name with dots as underscores (depth.run is formdepth_depth_run), and "
+    "formdepth_execute runs any of them by name; formdepth_project_list reads the project. Long work (downloads, depth "
     "runs, following a mask through a video) answers at once and is followed with the matching status command. Only changes to the "
     "notes are undo steps for formdepth_undo and formdepth_redo; project, model, depth and mask changes are not undone. MoGe-2 "
     "gives depth in metres with a camera and normals; depth.camera and depth.normals work for any result, and geometry.export "
@@ -109,7 +110,7 @@ def t_redo(server, a):
 
 FIXED = [
     ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
-    ("formdepth_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the cmd_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
+    ("formdepth_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the formdepth_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
     ("formdepth_get_doc", "Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
     ("formdepth_execute",
      "Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formdepth_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",

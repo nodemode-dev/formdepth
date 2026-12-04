@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## MCP tools are named formdepth_ and the operation · 0.7.0 (app/automation/forms.py, app/automation/mcp.py, app/services/chat.py)
+
+The plan of record names every tool `formdepth_<operation>`, and the template's `cmd_` prefix says nothing about which app a tool belongs to: an agent with FormDepth, FormVis and FormVFX attached saw three servers' worth of `cmd_` tools. A command's tool is now `formdepth_` and its name with dots and hyphens as underscores (`depth.run` is `formdepth_depth_run`, `bridge.send_blender` is `formdepth_bridge_send_blender`), the same prefix the six fixed tools already had. No command name meets a fixed tool's name (`formdepth_status` is fixed; `depth.status` is `formdepth_depth_status`), and the fixed tools are looked up first anyway. The instructions, the list-commands description and the chat tab's prompt say the rule; `./formdepth agents sync` regenerated the command reference and the manifest from it. The Form App Contract leaves tool names to the app (its manifest records whatever `tools` the server offers).
+
 ## The MCP server's instructions name the geometry and the bridges · 0.6.0 (app/automation/mcp.py)
 
 An agent reads the instructions once, before any tool, so they now say what 0.6.0 adds and where it leads: MoGe-2 for metres with a camera and normals, `depth.camera` and `depth.normals` for any result, `geometry.export`'s texture, normals and camera, and the four bridges with what finishes each one (the add-on's Import Latest or Live for Blender, FormSculpt's GoF folder, FormVis asking the person). The tools themselves are generated from the commands, so the new commands were already tools; only this paragraph needed writing. Consent is unchanged: every bridge and export writes, so each waits for the person in the window when an outside agent calls it.
