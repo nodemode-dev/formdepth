@@ -157,11 +157,11 @@ onVideoMounted(({ timeline }) => {
       g.fillRect(a, dY + TRACK_H - 4, Math.max(0, b - a), 4);
     }
     const shade = css('--bg-scrim', 'rgba(0,0,0,0.5)');
-    g.fillStyle = shade;
     const inX = xOf(video.inPoint);
     const outX = xOf(video.outPoint + 1);
     const mY = dY + TRACK_H + GAP;
     drawMask(mY, accent, muted);
+    g.fillStyle = shade;
     if (inX > 0) g.fillRect(0, tY, inX, TRACK_H * 2 + MASK_H + GAP * 2);
     if (outX < W) g.fillRect(outX, tY, W - outX, TRACK_H * 2 + MASK_H + GAP * 2);
 

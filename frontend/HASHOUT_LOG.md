@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The range shading on the timeline is dark again · 0.5.0 (src/ui/video-timeline.ts)
+
+The Mask track was drawn between setting the shade colour and filling the shade outside In and Out, and it left its own label colour as the fill, so outside the range the tracks were covered in light grey instead of dimmed. The shade colour is now set after the mask track is drawn. Found in Chrome after the Video Depth Anything run: the timeline outside 10 to 41 was grey; it now samples at the stage's dark tone.
+
 ## 3D raises the subject or the background alone · 0.5.0 (src/ui/relief-scene.ts, src/ui/depth3d.ts, src/ui/depth3d-panels.ts)
 
 With Subject or Background chosen in the Masks section, the 3D module reads the selected mask's alpha (a video frame's own alpha from its track) at the relief's size and keeps a grid point where it is at least half: a triangle stays only when all three corners are kept, and Points draws only the kept points, compacted into new buffers; the counts under the stage are the kept ones. The source note names the mask and mode, or says the frame has no mask yet. The load key includes the mask, its time, shape and track, so redrawing or reshaping a mask rebuilds the relief and nothing else does. Export sends the same choice to `geometry.export`, so the file has the same cut. The window's cut is hard at one half while the engine's honours the same threshold, so a feathered mask gives the same outline in both. Checked in Chrome: the cat alone as a mesh of 56,085 points and 110,730 triangles, exported by the engine as 56,085 points and 110,732 triangles (the window builds from the 8-bit preview, so the edge cut differs by two triangles).
