@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Manual from the palette and F1 · 0.7.0 (src/ui/home.ts)
+
+A window command, `manual.open`, opens Home on its Manual page from anywhere, so the palette finds it as Manual and F1 opens it, the key most programs give to help. F1 was free: no other command binds it, and the key matcher reads function keys by their name. Pressing F1 in the workspace showed the Manual page.
+
 ## Home's Manual page · 0.7.0 (src/ui/manual-page.ts, src/ui/home.ts, src/ui/icons.ts, src/io/depth-api.ts, src/styles/docs.css, src/main.ts, index.html)
 
 Home gains a fourth page, Manual, with a hand-drawn book icon, beside Start, Recent projects and Models (in the narrow row too). It shows three documents from `/api/docs`, chosen with a segment kept in the window's storage: the manual, the changelog as What changed, and the release steps as Releasing. All three are fetched once when the window starts, rendered by `markdown.ts` and kept as fragments, so opening the page or switching documents swaps one finished body and one contents list, never a half-built page; until the first arrives the body holds one line of text, and if the engine cannot give it that line says so. The contents column lists the document's second- and third-level headings, stays in place as the page scrolls (sticky), and jumps without changing the address; under 860 pixels it folds away and the picker sits above the text. Every colour, space and size is a token. Under 4x CPU and slow network: no layout shift loading the window, opening Manual, jumping from the contents or switching to What changed; no console error.

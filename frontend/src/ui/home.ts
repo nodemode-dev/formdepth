@@ -164,6 +164,7 @@ onShellMounted(({ hosts }) => {
     { id: 'view.home', title: 'Home', summary: 'Show or leave the Home page: start a project, recent projects and the models.', icon: 'home', group: 'Window', run: () => show(!shown) },
     { id: 'view.workspace', title: 'Workspace', summary: 'Leave Home for the workspace.', icon: 'command', group: 'Window', run: () => show(false) },
     { id: 'models.open', title: 'Models', summary: 'Open the Models page: download models and accept your-choice licences.', icon: 'depth', group: 'Window', run: () => { show(true); page('models'); } },
+    { id: 'manual.open', title: 'Manual', summary: "Open FormDepth's manual on Home, with what changed in each version and how it is released.", icon: 'book', group: 'Window', keys: 'F1', run: () => { show(true); page('manual'); } },
   );
 
   page('start');
