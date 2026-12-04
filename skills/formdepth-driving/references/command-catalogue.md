@@ -4,7 +4,7 @@ Written by `./formdepth agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 50 tools an agent sees, each with whether it only reads.
+- MCP tools: the 51 tools an agent sees, each with whether it only reads.
 - Commands: the 44 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
@@ -17,6 +17,7 @@ Written by `./formdepth agents sync` from the engine's command catalogue; never 
 | `formdepth_redo` | no | Redo changes that formdepth_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
 | `formdepth_status` | yes | Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first. |
 | `formdepth_undo` | no | Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list. |
+| `formdepth_view` | yes | See a project item as an image: the picture (or a video's frame), a depth map in grey or colour, its normal map, a mask's matte, or the mask tinted over the picture, at most 768 pixels on the longer side unless side says otherwise. Use it to check a result before sending it on. |
 | `formdepth_bridge_blender_latest` | yes | What was last sent to Blender, as the FormDepth Link add-on reads it: the item and result, plane, mesh or points, the files, the camera and a stamp that changes with every send. Only reads. |
 | `formdepth_bridge_formsculpt_status` | yes | Where FormSculpt's GoF folder is (the shared hand-off folder its Blender, Unreal and FormSurface receivers watch), how it was found, whether FormSculpt is running, and what FormDepth has sent there. Only reads. |
 | `formdepth_bridge_formvfx_renders` | yes | List the movies and stills FormVFX has finished rendering this session, newest first, so one can be added to the project with project.add and given depth. Image sequences are left out: add their movie instead. Only reads. |

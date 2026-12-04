@@ -108,6 +108,27 @@ def t_redo(server, a):
     return _result(runner.redo(int(a.get("steps", 1))))
 
 
+def t_view(server, a):
+    from app.automation import views
+    from app.project.store import ProjectError
+
+    try:
+        data, mime, about = views.render(a["item"], a.get("kind", "depth"), a.get("result", ""), a.get("mask", ""), a.get("frame"), int(a.get("side", views.LONG_SIDE)))
+    except (views.ViewError, ProjectError, KeyError) as err:
+        return _result({"ok": False, "error": str(err)}, True)
+    return views.content(data, mime, about)
+
+
+VIEW = {
+    "item": {"type": "string", "maxLength": 20, "description": "The item's id from formdepth_project_list."},
+    "kind": {"type": "string", "enum": ["picture", "depth", "colour", "normals", "mask", "overlay"], "description": "picture, depth (the grey map), colour (the map in Spectral), normals (made with formdepth_depth_normals), mask (its matte) or overlay (the mask tinted over the picture). Default depth."},
+    "result": {"type": "string", "maxLength": 80, "description": "The result's id (model@size), for depth, colour and normals."},
+    "mask": {"type": "string", "maxLength": 20, "description": "The mask's id, for mask and overlay."},
+    "frame": {"type": "integer", "minimum": 0, "description": "For a video: the frame to show. Default its first."},
+    "side": {"type": "integer", "minimum": 64, "maximum": 1536, "description": "The longer side in pixels. Default 768."},
+}
+
+
 FIXED = [
     ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formdepth_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the formdepth_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
@@ -117,6 +138,7 @@ FIXED = [
      _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),
     ("formdepth_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
     ("formdepth_redo", "Redo changes that formdepth_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS), forms.annotations(False), t_redo),
+    ("formdepth_view", "See a project item as an image: the picture (or a video's frame), a depth map in grey or colour, its normal map, a mask's matte, or the mask tinted over the picture, at most 768 pixels on the longer side unless side says otherwise. Use it to check a result before sending it on.", _obj(VIEW, ["item"]), forms.annotations(True), t_view),
 ]
 
 _tools_cache: list | None = None

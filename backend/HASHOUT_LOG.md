@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## formdepth_view: an agent can see the pictures, maps and masks · 0.7.0 (app/automation/views.py, app/automation/mcp.py)
+
+Every operation was reachable as a tool except looking: the window shows pictures, depth maps, normal maps and masks, and an agent over MCP could only read their file paths. `formdepth_view` is a read-only fixed tool that returns an MCP image content block (with a text block and structured content giving what was shown and its sizes): the picture or a video's frame, a depth map's grey preview or the same in Spectral colour, the normal map made with `depth.normals`, a mask's matte, or the mask tinted over the picture. It reads only files inside the project (the same check the window's file routes make), shrinks to 768 pixels on the longer side by default (64 to 1536 on request) so an image costs an agent a bounded number of tokens, and sends PNG for maps and mattes (exact greys) and JPEG at 88 for pictures and overlays. A fixed tool rather than a command because commands answer JSON and this answers an image. Its problems come back as an error result with the reason, as commands' do.
+
 ## An every-time question is not answered by a standing choice · 0.7.0 (app/services/consent.py)
 
 A question asked every time carries `everyTime` to the window. Two paths could still have let a standing allow through: answering it with "always" recorded the client (or everyone) as allowed, and turning the standing choice to allowed while it waited answered every waiting question yes. Neither applies to an every-time question now: "always" on one allows that one call and records nothing, and a change to allowed leaves it waiting for the person; a change to blocked still refuses it at once. Checked by asking with the choice already allowed: the question waited, survived a second change to allowed, and went through only when answered.
