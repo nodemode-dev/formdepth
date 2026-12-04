@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Colour maps come in two groups, Default and Full, as Upgraded-Depth-Anything-V2 offered them · 0.4.0 (app/depth/colour.py)
+
+FormDepth's predecessor offered a short list of nineteen maps that suit depth (Spectral, terrain, viridis, plasma, inferno, magma, cividis, twilight, rainbow, gist_rainbow, gist_ncar, gist_earth, turbo, jet, afmhot, copper, seismic, hsv, brg) and a switch to the full list. The names are matplotlib's; the list is a choice, kept here as `FAVOURITES`. Each map in `swatches` now says its group (`default` when it or its reverse is a favourite, else `full`), so the window can show the short list first and the whole 170 on request, and `default_names` gives the favourites in their order for the all-maps render. No table changed.
+
 ## A headless `model.download` waits for its files · 0.3.0 (app/automation/cli.py)
 
 `model.download` starts a background thread and answers at once, which is right inside the engine; on the command line with no engine running, the process then left and took the daemon thread with it, so nothing was downloaded although the answer said `downloading`. When the command line runs it itself, it now says on standard error what it downloads and how large, waits for the thread, and answers `installed` with the folder, or fails with a sentence when the files did not all arrive. Standard output stays one JSON object. Through a running engine nothing changes: the engine keeps downloading and the window shows it. Checked headless on a fresh data folder: DA3-SMALL downloaded, verified and answered `installed`; the same command again answered at once.
