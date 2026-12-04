@@ -83,6 +83,11 @@ class Project:
             try:
                 write(target)
                 picture = images.read(target)
+            except ImportError:
+                from app.depth import runtime
+
+                shutil.rmtree(folder, ignore_errors=True)
+                raise ProjectError(runtime.missing("onnx"))
             except (OSError, ValueError) as exc:
                 shutil.rmtree(folder, ignore_errors=True)
                 raise ProjectError("%s could not be read as a picture, so it was not added (%s)." % (name, type(exc).__name__))
