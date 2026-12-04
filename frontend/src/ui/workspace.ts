@@ -49,20 +49,32 @@ export function chooseResult(id: string): void {
   for (const fn of resultListeners) fn();
 }
 
+const pending = new Map<string, Promise<string>>();
+
+export function thumbnail(item: ProjectItem): Promise<string> {
+  const known = thumbs.get(item.id);
+  if (known) return Promise.resolve(known);
+  let asked = pending.get(item.id);
+  if (!asked) {
+    asked = (item.kind === 'video' ? depthApi.frame(item.id, 0) : depthApi.source(item.id)).then(async (b) => {
+      const url = URL.createObjectURL(b);
+      const probe = new Image();
+      probe.src = url;
+      await probe.decode().catch(() => undefined);
+      thumbs.set(item.id, url);
+      pending.delete(item.id);
+      return url;
+    });
+    pending.set(item.id, asked);
+  }
+  return asked;
+}
+
 function loadThumb(node: HTMLElement, item: ProjectItem): void {
   const img = q<HTMLImageElement>(node, 'img');
   if (img.dataset.item === item.id) return;
   img.dataset.item = item.id;
-  const known = thumbs.get(item.id);
-  if (known) { img.src = known; return; }
-  void (item.kind === 'video' ? depthApi.frame(item.id, 0) : depthApi.source(item.id)).then(async (b) => {
-    const url = URL.createObjectURL(b);
-    const probe = new Image();
-    probe.src = url;
-    await probe.decode().catch(() => undefined);
-    thumbs.set(item.id, url);
-    if (img.dataset.item === item.id) img.src = url;
-  }).catch(() => undefined);
+  void thumbnail(item).then((url) => { if (img.dataset.item === item.id) img.src = url; }).catch(() => undefined);
 }
 
 function fill(node: HTMLElement, item: ProjectItem, results: number): void {
