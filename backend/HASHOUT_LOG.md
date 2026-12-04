@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## MCP resources: the docs and the operating skill packs · 0.7.0 (app/automation/resources.py, app/automation/mcp.py)
+
+The server answered `resources/list` with nothing. An agent connected to FormDepth but started in another folder (or by `agents install` for the user) has no checkout to read the skill packs or the manual from, so the server now offers them: `formdepth://docs/manual`, `formdepth://docs/changelog` and `formdepth://docs/release`, and every `SKILL.md` and `SUB-SKILL.md` of the two operating packs (`formdepth-driving`, `formdepth-blender`), sixteen in all, as markdown with a title and one line each. `resources/read` serves only a URI that `resources/list` gives (a lookup in that table, never a path built from the request), so `formdepth://../..` and the like are an invalid-params error; the capability is declared in `initialize`. In a frozen engine the docs come from `docs_bundle` and the packs from `skills`, both packed. Reading is not gated, like every read.
+
 ## The window can read the manual, the release notes and the changelog · 0.7.0 (app/routers/docs.py, app/main.py)
 
 The plan puts the docs inside the window. `GET /api/docs/{name}` serves three named documents as markdown (`manual` is `docs/MANUAL.md`, `release` is `docs/RELEASE.md`, `changelog` is `CHANGELOG.md`), from the checkout or from `docs_bundle/` inside a frozen engine, which both freeze scripts now pack. Names, not paths, so no request can read any other file; the route sits behind the window key like every `/api` route (401 without it). The window renders the markdown itself, so the engine adds no markdown package.

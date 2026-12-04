@@ -200,7 +200,7 @@ class Server:
         return _result(r, not r["ok"])
 
     def capabilities(self) -> dict:
-        return {"tools": {"listChanged": False}}
+        return {"tools": {"listChanged": False}, "resources": {"listChanged": False}}
 
     def meta_check(self, params: dict, era_hint: str) -> str:
         meta = params.get("_meta") if isinstance(params, dict) else None
@@ -255,12 +255,24 @@ class Server:
     def dispatch(self, method: str, params: dict, era: str) -> dict:
         lists = {"tools/list": "tools", "resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
         if method in lists:
-            out = {lists[method]: tool_list() if method == "tools/list" else []}
+            from app.automation import resources
+
+            out = {lists[method]: tool_list() if method == "tools/list" else resources.listing() if method == "resources/list" else []}
             if era == "modern":
                 out.update({"ttlMs": 60000, "cacheScope": "public"})
             return out
         if method == "tools/call":
             return self.call_tool(params)
+        if method == "resources/read":
+            from app.automation import resources
+
+            uri = params.get("uri") if isinstance(params, dict) else None
+            if not isinstance(uri, str):
+                raise RpcError(INVALID_PARAMS, "resources/read needs a uri.")
+            found = resources.read(uri)
+            if found is None:
+                raise RpcError(INVALID_PARAMS, "There is no resource %s; resources/list gives them." % uri)
+            return {"contents": [found]}
         raise RpcError(METHOD_NOT_FOUND, "Method not found: %s." % method)
 
     def handle(self, msg, era_hint: str = "") -> dict | None:
