@@ -228,6 +228,13 @@ onShellMounted(() => {
       resultSel.replaceChildren(...list.map((r) => { const o = document.createElement('option'); o.value = r.id; o.textContent = `${r.model} · frames ${r.first} to ${r.last}`; return o; }));
     }
     if (!list.some((r) => r.id === video.result)) setVideo({ result: list[list.length - 1]?.id ?? '' });
+    const r = shownVideoResult();
+    const stamp = r ? `${r.id}:${r.first}-${r.last}:${r.at}` : '';
+    if (stamp !== video.stamp) {
+      if (video.item && video.stamp) frames.forget(`d:${video.item.id}:${video.stamp.slice(0, video.stamp.indexOf(':'))}:`);
+      coloured = null;
+      setVideo({ stamp });
+    }
     resultSel.value = video.result;
     setHidden(resultSel, list.length === 0);
   };
@@ -254,7 +261,7 @@ onShellMounted(() => {
     if (changed.has('loop')) store(LOOP_KEY, video.loop ? '1' : '0');
     if (changed.has('item') || changed.has('result')) paintResults();
     paintTransport();
-    if (changed.has('frame') || changed.has('mode') || changed.has('result') || changed.has('item') || changed.has('wipe')) {
+    if (changed.has('frame') || changed.has('mode') || changed.has('result') || changed.has('item') || changed.has('wipe') || changed.has('stamp')) {
       if (!video.playing || drawn !== `${video.item?.id}:${video.frame}`) void paint();
       if (!video.playing) prefetch(video.frame);
     }

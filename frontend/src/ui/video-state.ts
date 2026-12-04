@@ -14,13 +14,14 @@ export interface VideoState {
   loop: boolean;
   mode: ViewMode;
   wipe: number;
+  stamp: string;
 }
 
 type Listener = (s: VideoState, changed: Set<keyof VideoState>) => void;
 
 const listeners = new Set<Listener>();
 
-export const video: VideoState = { item: null, result: '', frame: 0, inPoint: 0, outPoint: 0, playing: false, loop: true, mode: 'side', wipe: 0.5 };
+export const video: VideoState = { item: null, result: '', frame: 0, inPoint: 0, outPoint: 0, playing: false, loop: true, mode: 'side', wipe: 0.5, stamp: '' };
 
 export const frames = new FrameCache();
 

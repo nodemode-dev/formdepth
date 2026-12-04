@@ -58,3 +58,11 @@
 .st-check input { margin: 0; accent-color: var(--accent-color); }
 .st-note { margin: 0; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.5; }
 .st-note[hidden] { display: none; }
+.st-stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.st-field { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--fs-12); }
+.st-field > .ui-input { height: var(--ctl-sm); font-size: var(--fs-12); }
+.st-facts { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--fs-12); }
+.st-facts dt { color: var(--text-muted); }
+.st-facts dd { overflow: hidden; margin: 0; min-height: 1lh; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
+.st-meter { display: block; height: 4px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-2); }
+.st-meter-fill { display: block; width: 0; height: 100%; background: var(--accent-color); transition: width var(--transition-fast); }
