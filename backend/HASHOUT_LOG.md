@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The Chat tab's note is about the project, not the notes · 0.7.0 (app/services/chat.py)
+
+The note the dock's Chat tab hands Claude was the template's: read and change the notes, every change can be undone. It also had lost a space between its two sentences. It now sends the agent to the project (status, project list, view, one tool per command, the sends) and says plainly that downloads and sends are asked every time and only note changes can be undone, which is true of FormDepth.
+
 ## formdepth_status says what will be asked and what the project holds · 0.7.0 (app/automation/mcp.py)
 
 An agent plans from its first call. `formdepth_status` adds `asks_every_time` (the tools that will put a question to the person whatever the standing choice) and `project` (counts of pictures, videos, depth results and masks), so an agent can say up front that a download or a send will need the person, and knows whether there is anything to work on before listing the project. A project that cannot be read gives an empty object rather than failing the status.

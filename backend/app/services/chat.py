@@ -11,8 +11,10 @@ MODES = {"ask": "manual", "auto-edits": "acceptEdits", "plan": "plan"}
 PERMISSION_WAIT = 600
 LOG_KEEP = 3000
 NOTE = ("You are answering in the Chat tab of the agent dock inside FormDepth, the app open on this computer. "
-        "Read and change the notes with the formdepth_tab MCP server's tools: formdepth_get_doc to read them, the formdepth_note_* tools to change them."
-        "The person sees every change in the window and each one can be undone.")
+        "Work with the formdepth_tab MCP server's tools: formdepth_status first, formdepth_project_list for the pictures, videos, "
+        "depth maps and masks, formdepth_view to look at any of them, and one formdepth_ tool per command (formdepth_depth_run, "
+        "formdepth_mask_make, formdepth_geometry_export, formdepth_bridge_send_blender and the rest). The person sees every change in "
+        "the window; downloads and sends to other apps are asked of them there every time. Only note changes can be undone.")
 
 
 class Conversation:
