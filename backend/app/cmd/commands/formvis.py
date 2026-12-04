@@ -28,6 +28,7 @@ def formvis_status(doc) -> dict:
         Param("into", "string", "layer (into FormVis's open document) or document (a new one). Default layer.", False, 10),
         Param("live", "boolean", "Ask the running FormVis to open it. Off only writes the file. Default true.", False),
     ),
+    asks=True,
 )
 def send_formvis(doc, item: str, result: str = "", what: str = "depth", mask: str = "", into: str = "layer", live: bool = True) -> dict:
     from pathlib import Path

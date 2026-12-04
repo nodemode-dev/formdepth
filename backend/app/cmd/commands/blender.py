@@ -17,6 +17,7 @@ from app.cmd.registry import CommandError, Param, command
         Param("mask_mode", "string", "subject or background. Default subject.", False, 12),
         *ADJUST,
     ),
+    asks=True,
 )
 def send_blender(doc, item: str, result: str, what: str = "plane", scale: float = 0.3, metric: bool = True, decimate: int = 400_000, mask: str = "", mask_mode: str = "subject", **settings) -> dict:
     from app.bridges import blender

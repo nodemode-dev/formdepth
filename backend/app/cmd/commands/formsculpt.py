@@ -31,6 +31,7 @@ def formsculpt_status(doc) -> dict:
         *ADJUST,
         *MASK,
     ),
+    asks=True,
 )
 def send_formsculpt(doc, item: str, result: str, target: str = "blender", decimate: int = 200_000, metric: bool = True, step: int = 2, scale: float = 0.3, folder: str = "", mask: str = "", mask_mode: str = "subject", fit: bool = False, **settings) -> dict:
     from app.bridges import formsculpt

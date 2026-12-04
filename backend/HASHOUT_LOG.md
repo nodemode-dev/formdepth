@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Downloads and the four sends ask every time · 0.7.0 (app/cmd/commands/models.py, bridges.py, blender.py, formsculpt.py, formvis.py)
+
+`model.download` and `bridge.send_formvfx`, `send_blender`, `send_formsculpt` and `send_formvis` are declared `asks=True`. `model.accept_licence` needs nothing: it is window-only, so no agent reaches it at all. Removing a model, removing a project item and the exports stay ordinary writes: they act inside FormDepth's own data or a folder the person named, which a standing allow covers. This is only for agents over MCP: the window's own buttons and the Blender add-on (which posts with the window key to `/api/commands/run`) are the person acting, and are not gated.
+
 ## Commands that ask every time · 0.7.0 (app/cmd/registry.py, app/services/consent.py, app/automation/mcp.py, app/automation/forms.py)
 
 The plan asks for consent on writes, downloads and bridges. Writes already wait for the person unless they have chosen to allow an agent (for all agents, or one client) or the agent runs in the window's own dock. Downloads and bridges are different in kind: a download fetches gigabytes and may carry a licence, and a bridge hands the person's pictures to another app, so a standing allow given for making depth maps should not stretch to them. A command can now be declared `asks=True` (never for a read-only one): its tool is asked in the window every time, through the same question, whatever the standing choice and whether the agent is outside or in a dock tab; a block still refuses at once, and a headless engine (no window to ask) refuses with that reason instead of letting a standing allow through. The catalogue entry says `asksEveryTime`, and the tool description tells the agent before it calls. The next step marks the commands.
