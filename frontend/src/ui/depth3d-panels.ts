@@ -7,6 +7,7 @@ import { arrange, Panel } from './panel';
 import { Slider, type SliderSpec } from './slider';
 import { isPlain } from './tone';
 import { currentSource, DEFAULTS, on3dMounted, onShapeOptions, setShapeOptions, shapeOptions, type ShapeOptions } from './depth3d';
+import { maskChoice } from './mask-state';
 import { onModule } from './modules';
 import { onVideo } from './video-state';
 import { onResult, onSelect } from './workspace';
@@ -113,6 +114,8 @@ on3dMounted((side) => {
     if (o.tint === 'depth') params.colour_map = stored('formdepth.colourMap') ?? 'Spectral_r';
     const s = adjustSettings();
     if (!isPlain(s)) Object.assign(params, s);
+    const cut = maskChoice(src.item);
+    if (cut) Object.assign(params, cut);
     busy = true;
     setText(note, 'Writing');
     paint();

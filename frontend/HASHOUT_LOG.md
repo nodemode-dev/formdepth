@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## 3D raises the subject or the background alone · 0.5.0 (src/ui/relief-scene.ts, src/ui/depth3d.ts, src/ui/depth3d-panels.ts)
+
+With Subject or Background chosen in the Masks section, the 3D module reads the selected mask's alpha (a video frame's own alpha from its track) at the relief's size and keeps a grid point where it is at least half: a triangle stays only when all three corners are kept, and Points draws only the kept points, compacted into new buffers; the counts under the stage are the kept ones. The source note names the mask and mode, or says the frame has no mask yet. The load key includes the mask, its time, shape and track, so redrawing or reshaping a mask rebuilds the relief and nothing else does. Export sends the same choice to `geometry.export`, so the file has the same cut. The window's cut is hard at one half while the engine's honours the same threshold, so a feathered mask gives the same outline in both. Checked in Chrome: the cat alone as a mesh of 56,085 points and 110,730 triangles, exported by the engine as 56,085 points and 110,732 triangles (the window builds from the 8-bit preview, so the edge cut differs by two triangles).
+
 ## Video Export writes through the mask · 0.5.0 (src/ui/video-export.ts)
 
 Export in the Video module sends the mask choice (the selected mask with Subject or Background from the Masks section) with `video.export`, and its note says which mask and mode it wrote through. When the mask has not been followed over the whole run, the engine's refusal comes back as the notice, naming the frames the mask covers and the run's, and nothing is written. Checked in Chrome: with Mask 1 followed over 10 to 14 the export of the 10 to 30 run was refused; after following it over 10 to 30, 21 PNG16 frames were written through Mask 1 (subject) in 0.3 s.

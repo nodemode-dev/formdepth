@@ -8,7 +8,7 @@ export type Shape = 'mesh' | 'points' | 'wire';
 export type Tint = 'picture' | 'depth' | 'grey';
 export type View = 'front' | 'angle' | 'top' | 'side';
 
-export interface ReliefInput { grey: Uint8Array; rgb: Uint8ClampedArray | null; width: number; height: number }
+export interface ReliefInput { grey: Uint8Array; rgb: Uint8ClampedArray | null; width: number; height: number; keep?: Uint8Array | null }
 
 export interface ReliefOptions {
   shape: Shape;
@@ -87,6 +87,8 @@ export class ReliefScene {
     const pos = new Float32Array(n * 3);
     const col = new Float32Array(n * 3);
     const unit = new Float32Array(n);
+    const keep = src.keep && src.keep.length === w * h ? src.keep : null;
+    const inside = new Uint8Array(keep ? n : 0);
     const aspect = w / h;
     let k = 0;
     for (let r = 0; r < rows; r++) {
@@ -97,6 +99,7 @@ export class ReliefScene {
         const v = o.tone[grey[i]];
         const u = v / 255;
         unit[k] = u;
+        if (keep) inside[k] = keep[i] >= 128 ? 1 : 0;
         pos[k * 3] = (x / (w - 1) - 0.5) * aspect;
         pos[k * 3 + 1] = 0.5 - y / (h - 1);
         pos[k * 3 + 2] = u * o.scale;
@@ -110,9 +113,26 @@ export class ReliefScene {
       }
     }
     const geo = new BufferGeometry();
-    geo.setAttribute('position', new BufferAttribute(pos, 3));
-    geo.setAttribute('color', new BufferAttribute(col, 3));
+    let shownPos = pos;
+    let shownCol = col;
+    let vertices = n;
+    if (keep) {
+      vertices = inside.reduce((s, b) => s + b, 0);
+      if (o.shape === 'points') {
+        shownPos = new Float32Array(vertices * 3);
+        shownCol = new Float32Array(vertices * 3);
+        for (let j = 0, m = 0; j < n; j++) {
+          if (!inside[j]) continue;
+          shownPos.set(pos.subarray(j * 3, j * 3 + 3), m * 3);
+          shownCol.set(col.subarray(j * 3, j * 3 + 3), m * 3);
+          m++;
+        }
+      }
+    }
+    geo.setAttribute('position', new BufferAttribute(shownPos, 3));
+    geo.setAttribute('color', new BufferAttribute(shownCol, 3));
     let triangles = 0;
+    const kept = (a: number, b: number, c: number): boolean => !keep || (inside[a] === 1 && inside[b] === 1 && inside[c] === 1);
     if (o.shape === 'points') {
       this.material = new PointsMaterial({ size: o.pointSize * 0.0025, vertexColors: true, sizeAttenuation: true });
       this.object = new Points(geo, this.material);
@@ -126,8 +146,8 @@ export class ReliefScene {
           const b = a + 1;
           const d = a + cols;
           const e = d + 1;
-          if (Math.max(unit[a], unit[d], unit[b]) - Math.min(unit[a], unit[d], unit[b]) <= cut) { idx[t++] = a; idx[t++] = d; idx[t++] = b; }
-          if (Math.max(unit[b], unit[d], unit[e]) - Math.min(unit[b], unit[d], unit[e]) <= cut) { idx[t++] = b; idx[t++] = d; idx[t++] = e; }
+          if (kept(a, d, b) && Math.max(unit[a], unit[d], unit[b]) - Math.min(unit[a], unit[d], unit[b]) <= cut) { idx[t++] = a; idx[t++] = d; idx[t++] = b; }
+          if (kept(b, d, e) && Math.max(unit[b], unit[d], unit[e]) - Math.min(unit[b], unit[d], unit[e]) <= cut) { idx[t++] = b; idx[t++] = d; idx[t++] = e; }
         }
       }
       geo.setIndex(new BufferAttribute(idx.subarray(0, t), 1));
@@ -142,7 +162,7 @@ export class ReliefScene {
     this.scene.add(this.object);
     this.grid.position.y = -0.5 - 0.02;
     this.queue();
-    return { vertices: n, triangles };
+    return { vertices, triangles };
   }
 
   view(name: View): void {
