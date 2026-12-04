@@ -24,7 +24,7 @@ if "%TORCH%"=="1" (
   if defined INDEX ( pip install torch torchvision --index-url "%INDEX%" || exit /b 1 )
   pip install -r requirements-torch.txt || exit /b 1
 ) else (
-  echo [formdepth] skipped PyTorch: V2 Base and Large, Depth Anything 3, Video Depth Anything and following masks through video need it; add --torch to install it
+  echo [formdepth] skipped PyTorch: V2 Base and Large, Depth Anything 3, Video Depth Anything, MoGe-2 and following masks through video need it; add --torch to install it
 )
 python -c "import json, sys; sys.path.insert(0, '.'); from app.depth import runtime; print(json.dumps(runtime.report(), indent=2))"
 echo [formdepth] model runtime installed; restart FormDepth if it is running

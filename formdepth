@@ -15,7 +15,7 @@ usage: ./formdepth [command] [options]
   install-ml [--torch] [--index-url URL]
                         install the model runtime into the engine venv (ONNX Runtime and imaging;
                         --torch adds PyTorch for V2 Base and Large, Depth Anything 3,
-                        Video Depth Anything and SAM 2.1 video masks)
+                        Video Depth Anything, MoGe-2 and SAM 2.1 video masks)
   backend               boot the engine only
   frontend              boot the window only
   build                 production build of the frontend into frontend/dist
