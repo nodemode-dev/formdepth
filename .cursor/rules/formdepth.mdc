@@ -8,5 +8,5 @@ alwaysApply: true
 Read `AGENTS.md` and `CLAUDE.md` at the root before the first change; their laws hold for every agent, whichever program it runs in.
 
 - Changing the code: the `formdepth-harness` skill in `.agents/skills/formdepth-harness/SKILL.md` says how the repository is built, booted and checked.
-- Using the running app: the `formdepth` MCP server in `.cursor/mcp.json` starts `./formdepth mcp`, which reaches the open window. The `formdepth-driving` skill in `.agents/skills/formdepth-driving/SKILL.md` says how to use its tools. The person answers in the window before any change is made.
+- Using the running app: the `formdepth` MCP server in `.cursor/mcp.json` starts `./formdepth mcp`, which reaches the open window. The `formdepth-driving` skill in `.agents/skills/formdepth-driving/SKILL.md` says how to use its tools, and `formdepth-blender` in `.agents/skills/formdepth-blender/SKILL.md` covers Blender and FormSculpt. The person answers in the window before any change is made, and every time for downloads and sends to other apps.
 - `./formdepth agents check` must pass after any change to the skills, the MCP configuration files or the command catalogue.
