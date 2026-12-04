@@ -11,6 +11,7 @@ import './ui/drop';
 import './ui/results-side';
 import './ui/adjust-panel';
 import './ui/develop-panel';
+import './ui/left-column';
 import './ui/run-bar';
 import './ui/status';
 import './dock-adapter';

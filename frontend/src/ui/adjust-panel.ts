@@ -21,7 +21,10 @@ const SPECS: SliderSpec[] = [
 const listeners = new Set<(s: DepthSettings) => void>();
 let current: DepthSettings = { ...PLAIN };
 
+let setAll: (next: DepthSettings) => void = (next) => { current = { ...PLAIN, ...next }; };
+
 export const adjustSettings = (): DepthSettings => ({ ...current });
+export const applyAdjust = (next: Partial<DepthSettings>): void => setAll({ ...PLAIN, ...next });
 export const onAdjust = (fn: (s: DepthSettings) => void): void => { listeners.add(fn); };
 
 function load(): DepthSettings {
@@ -62,12 +65,13 @@ onShellMounted(({ hosts }) => {
   box.checked = current.invert;
   box.addEventListener('change', () => { current.invert = box.checked; apply(true); });
   panel.body.appendChild(invert);
-  reset.addEventListener('click', () => {
-    current = { ...PLAIN };
-    for (const [id, slider] of sliders) slider.set((PLAIN as unknown as Record<string, number>)[id]);
-    box.checked = false;
+  setAll = (next: DepthSettings): void => {
+    current = { ...PLAIN, ...next };
+    for (const [id, slider] of sliders) slider.set((current as unknown as Record<string, number>)[id]);
+    box.checked = current.invert;
     apply(true);
-  });
+  };
+  reset.addEventListener('click', () => setAll({ ...PLAIN }));
   column.prepend(panel.root);
   arrange(column);
   apply(false);

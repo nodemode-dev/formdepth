@@ -3,13 +3,20 @@
   --ws-bar-h: 44px;
   --ws-film-h: 112px;
   display: grid;
-  grid-template-areas: "bar bar" "stage side" "tools side" "film film";
-  grid-template-columns: minmax(0, 1fr) var(--ws-side-w);
+  --ws-left-w: 240px;
+  grid-template-areas: "bar bar bar" "left stage side" "left tools side" "film film film";
+  grid-template-columns: var(--ws-left-w) minmax(0, 1fr) var(--ws-side-w);
   grid-template-rows: var(--ws-bar-h) minmax(0, 1fr) 40px var(--ws-film-h);
   height: 100%;
 }
 .ui-ws > .ui-ws-bar { grid-area: bar; }
 .ui-ws > .ui-ws-tools { grid-area: tools; }
+.ui-ws > .ui-ws-left { grid-area: left; border-right: var(--line-w) solid var(--line-1); }
+.st-nav { display: block; width: 100%; height: 150px; border-radius: var(--radius-sm); background: var(--bg-primary); cursor: crosshair; }
+.st-presets { display: flex; flex-direction: column; gap: var(--space-hair); }
+.st-preset { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); height: 26px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font: inherit; font-size: var(--fs-12); text-align: left; cursor: pointer; }
+.st-preset:hover { background: var(--bg-hover); }
+.st-preset-kind { color: var(--text-muted); font-size: var(--fs-11); }
 .ui-ws-tools { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: 0 var(--space-3); border-top: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 .ui-ws-tools .ui-side-zoom { min-width: 5ch; color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; text-align: right; }
 .ui-ws > .ui-ws-stage { grid-area: stage; }
@@ -63,7 +70,11 @@
 
 .ui-ws-side { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; border-left: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 
-@media (max-width: 980px) {
+@media (max-width: 1180px) {
+  .ui-ws { --ws-left-w: 0px; }
+  .ui-ws-left { visibility: hidden; }
+}
+@media (max-width: 860px) {
   .ui-ws { --ws-side-w: 0px; }
   .ui-ws-side { visibility: hidden; }
 }

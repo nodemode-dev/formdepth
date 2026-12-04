@@ -103,6 +103,28 @@ export class Viewer {
 
   fit(): void { this.fitted = true; this.queue(); for (const fn of this.changeListeners) fn(); }
 
+  frameImage(): ImageBitmap | null {
+    return this.mode === 'picture' || !this.depth ? this.picture : this.depth;
+  }
+
+  viewRect(): { x: number; y: number; w: number; h: number } | null {
+    const host = this.canvas.parentElement;
+    const p = this.picture;
+    if (!host || !p) return null;
+    return { x: -this.panX / this.zoom / p.width, y: -this.panY / this.zoom / p.height, w: host.clientWidth / this.zoom / p.width, h: host.clientHeight / this.zoom / p.height };
+  }
+
+  centreOn(fx: number, fy: number): void {
+    const host = this.canvas.parentElement;
+    const p = this.picture;
+    if (!host || !p) return;
+    this.panX = host.clientWidth / 2 - fx * p.width * this.zoom;
+    this.panY = host.clientHeight / 2 - fy * p.height * this.zoom;
+    this.fitted = false;
+    this.queue();
+    for (const fn of this.changeListeners) fn();
+  }
+
   actualSize(): void {
     const host = this.canvas.parentElement;
     const p = this.picture;
