@@ -11,6 +11,7 @@ import { chooseResult, onSelect, selectedItem, shownResult, viewer } from './wor
 
 const MODE_KEY = 'formdepth.viewMode';
 const MAP_KEY = 'formdepth.colourMap';
+const GROUP_KEY = 'formdepth.colourGroup';
 const FOLDER_KEY = 'formdepth.exportFolder';
 const DEFAULT_FOLDER = '~/Pictures/FormDepth';
 const MODES: ReadonlyArray<readonly [ViewMode, string]> = [['depth', 'Depth'], ['picture', 'Picture'], ['wipe', 'Wipe'], ['side', 'Side by side']];
@@ -19,6 +20,7 @@ export const VIEW_TOOLS = `<div class="st-seg ui-side-modes" role="group" aria-l
 <span class="st-grow"></span><span class="ui-side-zoom">Fit</span><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-zoom="1">1:1</button><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-fit>Fit</button>`;
 
 const VIEW = `<section class="ui-side-sec" data-sec="colour"><h3 class="ui-side-title">Colour map</h3>
+<div class="st-row"><div class="st-seg ui-side-groups" role="group" aria-label="Which maps"><button type="button" data-group="default" aria-pressed="true" title="The nineteen maps that suit depth best">Default</button><button type="button" data-group="full" aria-pressed="false" title="Every map, each also reversed">Full</button></div><span class="st-grow"></span><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-map="gray" title="Back to plain grey, what the files hold">Grey</button></div>
 <input class="ui-input ui-side-filter" type="search" placeholder="Filter 170 maps" aria-label="Filter colour maps" autocomplete="off">
 <div class="ui-side-maps" role="listbox" aria-label="Colour maps"></div>
 </section>
@@ -98,9 +100,12 @@ onShellMounted(({ hosts }) => {
   const filter = q<HTMLInputElement>(side, '.ui-side-filter');
   let all: ColourMap[] = [];
   let chosenMap = stored(MAP_KEY) ?? 'gray';
+  const groups = q(side, '.ui-side-groups');
+  let group = stored(GROUP_KEY) === 'full' ? 'full' : 'default';
   const paintMaps = (): void => {
     const word = filter.value.trim().toLowerCase();
-    const shown = all.filter((m) => !word || m.name.toLowerCase().includes(word));
+    const shown = all.filter((m) => (group === 'full' || m.group === 'default' || m.name === chosenMap) && (!word || m.name.toLowerCase().includes(word)));
+    for (const b of Array.from(groups.querySelectorAll<HTMLButtonElement>('[data-group]'))) setAttr(b, 'aria-pressed', String(b.dataset.group === group));
     patchList(maps, shown, {
       key: (m) => m.name,
       create: (m) => el(`<button class="ui-side-map" type="button" role="option" aria-selected="false"><span class="ui-side-map-swatch" style="background: linear-gradient(90deg, ${m.stops.join(', ')})"></span><span class="ui-side-map-name"></span></button>`),
@@ -124,6 +129,19 @@ onShellMounted(({ hosts }) => {
     paintMaps();
   });
   filter.addEventListener('input', paintMaps);
+  groups.addEventListener('click', (e) => {
+    const next = (e.target as HTMLElement).closest<HTMLElement>('[data-group]')?.dataset.group;
+    if (!next || next === group) return;
+    group = next;
+    store(GROUP_KEY, group);
+    paintMaps();
+  });
+  q(side, '[data-map="gray"]').addEventListener('click', () => {
+    chosenMap = 'gray';
+    store(MAP_KEY, chosenMap);
+    applyMap();
+    paintMaps();
+  });
   void depthApi.colourMaps().then((list) => {
     all = list;
     setAttr(filter, 'placeholder', `Filter ${list.length} maps`);

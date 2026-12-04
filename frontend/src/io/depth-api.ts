@@ -16,7 +16,7 @@ export interface DepthResultEntry {
   filled: number; seconds: number; inputSize: number; size: number[]; preview: string; nearWhite: boolean; at: string;
 }
 export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; folder: string }
-export interface ColourMap { name: string; stops: string[] }
+export interface ColourMap { name: string; group: 'default' | 'full'; stops: string[] }
 
 interface RunReply<T> { ok: boolean; result: T }
 
