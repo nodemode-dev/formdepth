@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## MoGe-2's inference code, vendored · 0.6.0 (vendor/moge_repo/)
+
+MoGe-2 gives what a depth map alone cannot: a point map in metres, a normal per pixel and the camera's field of view, all from one picture. Microsoft publishes it as a Python package whose install pulls in Gradio, two Git dependencies and FlexGEMM's CUDA kernels (for MoGe-3), so FormDepth copies only what MoGe-2's `infer` touches: `moge/model/v2.py`, `utils.py`, the conv stack, MLP and DINOv2 encoder modules with the DINOv2 code, and `moge/utils/geometry_torch.py`, `geometry_numpy.py` and `tools.py`, unchanged at 74fbce0 under MIT. `moge/model/__init__.py` only maps a version to a module, so MoGe-1 and MoGe-3 are simply absent. The two names it imports that are not here (`utils3d` and `huggingface_hub`) get FormDepth's own stand-ins in the next step, placed after everything else on the path so a real install still wins.
+
 ## The MCP server says what it really keeps and what undo covers · 0.5.0 (app/automation/mcp.py, app/automation/forms.py, app/cmd/commands/project.py)
 
 The server's instructions still described the template: one document of notes, and every change one undo step. Every tool that changes something said "Changes the notes; one undo step", so an agent told that `depth.run`, `mask.make` or `model.remove` could be taken back with `formdepth_undo` would have been wrong, and could have relied on it. The instructions now describe the project, models, masks and notes, say that long work answers at once and is followed with its status command, and that only note changes are undo steps. Tool descriptions say "Changes the notes; one undo step" for `note.*` and "Changes the project, models or files; not an undo step" for the rest. `project.list`'s summary names videos and masks. Found while checking the mask commands' MCP descriptions.
