@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The freeze packs the docs the window shows · 0.7.0 (freeze_backend, freeze_backend.bat)
+
+`docs/` and `CHANGELOG.md` go into the frozen engine under `docs_bundle/`, keeping their repository layout (`docs_bundle/docs/MANUAL.md`, `docs_bundle/CHANGELOG.md`), so `/api/docs` finds them the same way in a checkout and in a desktop build. Not run here, as before.
+
 ## The Blender pack goes wherever the driving pack goes · 0.7.0 (agents.py, agent_launch.py)
 
 `USE_SKILLS` lists the packs an operating agent needs, which `agents install` copies into the user's skill folders, `agents check` requires in both mirrors, and `agents status` reports per agent. `formdepth-blender` joins `formdepth-driving` there; the harness pack stays out, as it is for working on the repository, where the mirrors already carry it. The note `./formdepth claude` (and the others) hands the agent at start names the Blender pack beside the driving pack for hand-offs. `agents install claude --dry-run` on a throwaway home showed both packs copied.

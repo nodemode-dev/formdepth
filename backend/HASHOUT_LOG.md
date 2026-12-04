@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The window can read the manual, the release notes and the changelog · 0.7.0 (app/routers/docs.py, app/main.py)
+
+The plan puts the docs inside the window. `GET /api/docs/{name}` serves three named documents as markdown (`manual` is `docs/MANUAL.md`, `release` is `docs/RELEASE.md`, `changelog` is `CHANGELOG.md`), from the checkout or from `docs_bundle/` inside a frozen engine, which both freeze scripts now pack. Names, not paths, so no request can read any other file; the route sits behind the window key like every `/api` route (401 without it). The window renders the markdown itself, so the engine adds no markdown package.
+
 ## formdepth_view: an agent can see the pictures, maps and masks · 0.7.0 (app/automation/views.py, app/automation/mcp.py)
 
 Every operation was reachable as a tool except looking: the window shows pictures, depth maps, normal maps and masks, and an agent over MCP could only read their file paths. `formdepth_view` is a read-only fixed tool that returns an MCP image content block (with a text block and structured content giving what was shown and its sizes): the picture or a video's frame, a depth map's grey preview or the same in Spectral colour, the normal map made with `depth.normals`, a mask's matte, or the mask tinted over the picture. It reads only files inside the project (the same check the window's file routes make), shrinks to 768 pixels on the longer side by default (64 to 1536 on request) so an image costs an agent a bounded number of tokens, and sends PNG for maps and mattes (exact greys) and JPEG at 88 for pictures and overlays. A fixed tool rather than a command because commands answer JSON and this answers an image. Its problems come back as an error result with the reason, as commands' do.
