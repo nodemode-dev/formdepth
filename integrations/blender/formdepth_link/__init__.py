@@ -277,6 +277,44 @@ class FORMDEPTH_OT_import_latest(bpy.types.Operator):
         return {"FINISHED"}
 
 
+_live = {"status": "", "busy": False}
+
+
+def _have(record: dict) -> bool:
+    return any(o.get(KEY) == record.get("key") and o.get(STAMP) == record.get("stamp") for o in bpy.data.objects)
+
+
+def _live_tick():
+    prefs = _prefs()
+    if prefs is None or not prefs.live:
+        return None
+    if _live["busy"]:
+        return prefs.interval
+    try:
+        record = run("bridge.blender_latest", timeout=2).get("latest")
+        if record and not _have(record):
+            _live["busy"] = True
+            obj = bring(bpy.context, record)
+            _live["status"] = "Brought in %s" % obj.name
+        elif record:
+            _live["status"] = "Up to date with FormDepth"
+        else:
+            _live["status"] = "Waiting for a send from FormDepth"
+    except (Unreachable, KeyError, OSError, RuntimeError) as error:
+        _live["status"] = str(error)
+    finally:
+        _live["busy"] = False
+    return prefs.interval
+
+
+def _set_live(self, context):
+    if self.live and not bpy.app.timers.is_registered(_live_tick):
+        bpy.app.timers.register(_live_tick, first_interval=0.1, persistent=True)
+    elif not self.live and bpy.app.timers.is_registered(_live_tick):
+        bpy.app.timers.unregister(_live_tick)
+        _live["status"] = ""
+
+
 _listing = {"items": [], "results": {}}
 
 
@@ -337,11 +375,14 @@ class FormDepthPreferences(bpy.types.AddonPreferences):
     data_folder: bpy.props.StringProperty(name="FormDepth data folder", default="", subtype="DIR_PATH", description="Where FormDepth keeps its data; empty uses FormDepth's default folder for this system")
     match_render: bpy.props.BoolProperty(name="Match render size", default=True, description="Set the scene's render size to the picture's, so the camera frames it as it was taken")
     point_radius: bpy.props.FloatProperty(name="Point size", default=0.002, min=0.0, soft_max=0.05, precision=4, description="The radius of each point of a point cloud, in scene units (metres for a metric send)")
+    live: bpy.props.BoolProperty(name="Live", default=False, update=_set_live, description="Bring in each new send from FormDepth as it arrives, while FormDepth runs")
+    interval: bpy.props.FloatProperty(name="Interval", default=1.5, min=0.5, max=30.0, unit="TIME_ABSOLUTE", description="How often Live asks FormDepth for a new send, in seconds")
 
     def draw(self, context):
         self.layout.prop(self, "data_folder")
         self.layout.prop(self, "match_render")
         self.layout.prop(self, "point_radius")
+        self.layout.prop(self, "interval")
 
 
 class FORMDEPTH_PT_panel(bpy.types.Panel):
@@ -354,6 +395,11 @@ class FORMDEPTH_PT_panel(bpy.types.Panel):
         column = self.layout.column(align=True)
         column.operator("formdepth.import_latest", icon="IMPORT")
         column.operator("formdepth.import_item", icon="FILE_IMAGE")
+        prefs = _prefs()
+        if prefs is not None:
+            self.layout.prop(prefs, "live", toggle=True, icon="LINKED")
+            if prefs.live and _live["status"]:
+                self.layout.label(text=_live["status"])
 
 
 CLASSES = (FormDepthPreferences, FORMDEPTH_OT_import_latest, FORMDEPTH_OT_import_item, FORMDEPTH_PT_panel)
@@ -365,5 +411,7 @@ def register():
 
 
 def unregister():
+    if bpy.app.timers.is_registered(_live_tick):
+        bpy.app.timers.unregister(_live_tick)
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)

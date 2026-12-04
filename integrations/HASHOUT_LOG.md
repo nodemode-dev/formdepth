@@ -2,6 +2,10 @@
 
 Living record of decisions for the add-ons and receivers FormDepth ships for other apps, newest first. Read before editing.
 
+## Live: each new send comes in while FormDepth runs · 0.6.0 (blender/formdepth_link/__init__.py)
+
+Live is a persistent Blender timer (every 1.5 s by default, Interval in the preferences) that asks FormDepth for the latest send and brings it in when no object in the scene already carries that send's key and stamp. Comparing against the scene rather than a remembered stamp means turning Live on brings in a send made while it was off, and a send already brought in by hand is not brought in twice. A send of a result already in the scene updates it in place (the plane's images reload and its strength changes; a mesh is swapped into its object), so changing the relief in FormDepth and sending again is the whole round trip. When FormDepth is not running the timer keeps going and the panel says why, so starting FormDepth later just works. The timer is unregistered when Live is turned off and when the add-on is removed. Checked headless: the first tick brought in the latest plane, the second found it up to date, and after a send with strength 0.5 the third updated the same plane to 0.5.
+
 ## Import Project Item · 0.6.0 (blender/formdepth_link/__init__.py)
 
 Import Latest needs a send from FormDepth's window first; Import Project Item works from Blender alone. On invoke it reads FormDepth's project (`project.list`, read only) into a module-level listing, since Blender's dynamic enums keep only references to the strings their callback returns and a listing rebuilt inside the callback would be freed under them. The dialog offers the pictures (videos left out: Blender gets pictures), the chosen picture's depth results with model and unit, the kind (plane, mesh or points) and In metres. Execute asks FormDepth to make the send with `bridge.send_blender` (ten minutes allowed, since a large mesh takes time) and brings in what it answers, so this send also becomes FormDepth's latest and Live follows it.
