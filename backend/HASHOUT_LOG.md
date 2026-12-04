@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Masks go to FormVFX as mattes · 0.5.0 (app/cmd/commands/bridges.py)
+
+A compositor wants the mask as much as the depth, so `bridge.send_formvfx` takes `what: mask` with the mask's id. A picture's mask goes as its shaped alpha PNG, a grey matte with its Grow, Feather and Invert in it. A followed video mask goes as a sequence: its alpha frames are linked (copied where links fail) into the mask's own `handoff/` folder, emptied first, as `<video>_<mask name>_mask_%06d.png`, numbered from the clip's own frame numbers, and the first is sent with `sequence`, because the track folder also holds the raw masks and FormVFX finds a sequence by the digits after a shared name. A video mask that was never followed is sent as its single drawn frame. Checked against the FormVFX stand-in: the cat's mask as one PNG, and Rock as a 21-frame sequence starting at `surf_Rock_mask_000011.png`; sending without a mask id is refused.
+
 ## A moved data folder keeps its depth maps and masks · 0.5.0 (app/project/store.py)
 
 `project.json` records results' and masks' files as absolute paths, so a project whose data folder moved (another `FORMDEPTH_DATA_DIR`, a restored backup, a new user folder) still pointed at the old place, and the routes refused every preview and frame because they check each path is inside the item's folder: the stage showed the picture with no depth. Found when the dev project was copied to a new folder for 0.5.0: 16 refused requests, and no depth on the cat. On load, any recorded path containing `/project/items/` (with either slash) is now re-rooted under this project's own `items` folder, so the paths follow the project wherever it is; paths elsewhere are left alone. Nothing is written until the next change saves the file. Checked: the copied project's cat preview and video sequence pattern now resolve into the new folder, and the original folder's project still reads its own.
