@@ -5,7 +5,7 @@ import threading
 
 from app.core import config
 
-RUNNERS = {"onnx": "onnx", "v2": "torch", "da3": "torch", "sam-onnx": "onnx", "sam-torch": "torch"}
+RUNNERS = {"onnx": "onnx", "v2": "torch", "da3": "torch", "vda": "torch", "sam-onnx": "onnx", "sam-torch": "torch"}
 SAM_TORCH = ("hydra", "iopath")
 INSTALL = "./formdepth install-ml" if not sys.platform.startswith("win") else "formdepth.bat install-ml"
 _lock = threading.Lock()

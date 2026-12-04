@@ -34,6 +34,7 @@ Source files copied unchanged, each folder with its own licence file beside it.
 | --- | --- | --- |
 | Depth Anything 3 0.1.1 (ByteDance-Seed/Depth-Anything-3, the `depth_anything_3` wheel on PyPI): the network definitions, their configs, the input and output processing and the small helpers they import; nothing else of the package (its command line, Gradio app, benchmarks, services and Gaussian rendering are left out, and so are its dependencies `evo` (GPL-3.0), open3d, gsplat and gradio) | Apache-2.0, Copyright (c) 2025 ByteDance Ltd. and/or its affiliates | `backend/vendor/depth_anything_3/` |
 | Depth Anything V2 (DepthAnything/Depth-Anything-V2, `main` at a561b84): the `depth_anything_v2` folder, the DPT head and the DINOv2 backbone it carries. The code is Apache-2.0; the weights of its Base and Large models are not, and are never bundled | Apache-2.0; the DINOv2 files Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/depth_anything_v2/` |
+| Video Depth Anything (DepthAnything/Video-Depth-Anything, `main` at 4f5ae23): the `video_depth_anything` folder without its streaming model, and `utils/util.py`, copied unchanged in the repository's own layout. Its `easydict` import is met by FormDepth's own four-line stand-in (`backend/app/video/shims/easydict.py`), so the LGPL-3.0 easydict package is not installed | Apache-2.0; the DINOv2 files Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/video_depth_anything_repo/` |
 | SAM 2 (facebookresearch/sam2, `main` at 2b90b9f): the `sam2` package's builder, image and video predictors, `modeling/`, `utils/` and the four SAM 2.1 configs, copied unchanged; its CUDA extension, training code, automatic mask generator, benchmark and SAM 2.0 configs are left out | Apache-2.0, Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/sam2/` |
 
 ### Model weights
@@ -52,6 +53,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | Depth Anything 3 Metric Large | depth-anything/DA3METRIC-LARGE at 4010e39 | Apache-2.0 | free to use |
 | Depth Anything 3 Giant 1.1 | depth-anything/DA3-GIANT-1.1 at 72ee9f8 | CC BY-NC 4.0 | your choice |
 | Depth Anything 3 Nested Giant Large 1.1 | depth-anything/DA3NESTED-GIANT-LARGE-1.1 at b2359bd | CC BY-NC 4.0 | your choice |
+| Video Depth Anything Small | depth-anything/Video-Depth-Anything-Small at 2568753 | Apache-2.0 (the Base and Large models are CC BY-NC 4.0 and not in the catalogue) | free to use |
 | SAM 2.1 Tiny (ONNX export) | onnx-community/sam2.1-hiera-tiny-ONNX at 814a066 | Apache-2.0, Meta's licence for SAM 2.1 (the export repository declares none of its own) | free to use |
 | SAM 2.1 Base Plus (ONNX export) | onnx-community/sam2.1-hiera-base-plus-ONNX at bab1859 | Apache-2.0, as above | free to use |
 | SAM 2.1 Tiny (checkpoint, for video) | facebook/sam2.1-hiera-tiny at de431c4 | Apache-2.0 | free to use |

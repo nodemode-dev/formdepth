@@ -72,6 +72,7 @@ class Model:
             "metric": self.metric,
             "note": self.note,
             "task": self.task,
+            "videoOnly": bool(self.extra.get("video")),
         }
 
 
@@ -198,6 +199,18 @@ MODELS: tuple[Model, ...] = (
         "cc-by-nc-4.0",
         "Giant and Metric Large together: any-view depth already in metres.",
         metric=True,
+    ),
+    Model(
+        "vda-small",
+        "Video Depth Anything Small",
+        "Video Depth Anything",
+        "vda",
+        "depth-anything/Video-Depth-Anything-Small",
+        "256875362cff76724b920335dfb4b29dd611f66e",
+        (File("video_depth_anything_vits.pth", 116440756, "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609"),),
+        "apache-2.0",
+        "Depth for videos that stays steady from frame to frame, read 32 frames at a time. Videos only; needs the torch runtime, and more than 5 GB of memory at the full 518 input size on a CPU.",
+        extra={"video": True, "encoder": "vits", "features": 64, "outChannels": [48, 96, 192, 384]},
     ),
     _sam_onnx(
         "sam21-tiny",

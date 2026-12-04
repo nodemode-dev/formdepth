@@ -65,6 +65,8 @@ def unload() -> bool:
 
 def estimate(model_id: str, path, input_size: int | None = None) -> DepthResult:
     model = check(model_id)
+    if model.extra.get("video"):
+        raise Refused("%s reads videos, 32 frames at a time; give it a video, or a picture model for pictures." % model.title)
     size = size_for(model, input_size)
     picture = images.read(path)
     with _lock:
