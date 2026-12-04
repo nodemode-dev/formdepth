@@ -127,6 +127,28 @@ The files, written beside each picture in the project and named after it:
 
 A picture with no depth to measure (one flat colour) is refused with `flat_map` and the rest of a batch goes on. From a terminal, `./formdepth cli depth run PICTURE... --model da3-small` writes the same files beside the pictures, or into `--out DIR`.
 
+## Agents
+
+Claude Code, Codex, Cursor and Antigravity can do everything the window does, through FormDepth's MCP server, and you stay in charge in the window.
+
+| Where the agent runs | How it starts | Connected by |
+| --- | --- | --- |
+| A tab of the agent dock (Ctrl+J) | the dock's program buttons | the window itself, with a key for that tab |
+| A terminal in the checkout | `./formdepth claude`, `codex`, `cursor` or `antigravity` | `./formdepth mcp`, named in `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` |
+| Anywhere on this computer | the program as usual | `./formdepth agents install` registers FormDepth's server and its skill packs for that program |
+
+What an agent may do without you:
+
+| It wants to | You see |
+| --- | --- |
+| read the project, look at a picture, map or mask, read the manual | nothing; reading never asks |
+| make depth, a mask, an export or a mesh, add or remove items | a box in the middle of the window: Deny, Allow once or Always allow (for that agent, or every agent) |
+| download a model, or send to Blender, FormSculpt, FormVis or FormVFX | the same box every time, with Deny and Allow once only, even after Always allow |
+
+A dock tab acts without the box for ordinary changes, since you started it beside the window, but downloads and sends still ask. Outside agents in the menu changes the standing choice (ask, allowed, blocked); blocked refuses every change at once. When the window is closed, an outside agent can read but nothing it asks to change goes through.
+
+The tools are named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), with `formdepth_status` first and `formdepth_view` to see a picture, depth map, normal map, mask or mask overlay. The server also offers this manual, the changelog and the skill packs as resources, and three ready-made jobs as prompts (Picture to Blender, Mask the subject, Check a depth map; in Claude Code, `/mcp__formdepth__picture_to_blender` and the like). `./formdepth cli view` writes the same images from a script.
+
 ## Preferences
 
 Open it with the gear in the top bar, Preferences at the foot of Home's side panel, or Ctrl+Comma (Cmd+Comma on a Mac).
@@ -154,6 +176,7 @@ AMOLED Black keeps every surface it can pure black, for screens that turn black 
 | Ctrl+Z (Cmd+Z) | Undo |
 | Ctrl+Shift+Z (Shift+Cmd+Z) | Redo |
 | Ctrl+J (Cmd+J) | Agent dock |
+| F1 | Manual |
 | Ctrl+O (Cmd+O) | Choose pictures or videos to add |
 | Ctrl+Enter (Cmd+Enter) | Make the chosen picture's depth map |
 | Ctrl+1 to Ctrl+4 (Cmd+1 to Cmd+4) | Depth, Library, Video, 3D |
