@@ -33,6 +33,7 @@ Source files copied unchanged, each folder with its own licence file beside it.
 | --- | --- | --- |
 | Depth Anything 3 0.1.1 (ByteDance-Seed/Depth-Anything-3, the `depth_anything_3` wheel on PyPI): the network definitions, their configs, the input and output processing and the small helpers they import; nothing else of the package (its command line, Gradio app, benchmarks, services and Gaussian rendering are left out, and so are its dependencies `evo` (GPL-3.0), open3d, gsplat and gradio) | Apache-2.0, Copyright (c) 2025 ByteDance Ltd. and/or its affiliates | `backend/vendor/depth_anything_3/` |
 | Depth Anything V2 (DepthAnything/Depth-Anything-V2, `main` at a561b84): the `depth_anything_v2` folder, the DPT head and the DINOv2 backbone it carries. The code is Apache-2.0; the weights of its Base and Large models are not, and are never bundled | Apache-2.0; the DINOv2 files Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/depth_anything_v2/` |
+| SAM 2 (facebookresearch/sam2, `main` at 2b90b9f): the `sam2` package's builder, image and video predictors, `modeling/`, `utils/` and the four SAM 2.1 configs, copied unchanged; its CUDA extension, training code, automatic mask generator, benchmark and SAM 2.0 configs are left out | Apache-2.0, Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/sam2/` |
 
 ### Model weights
 
@@ -74,7 +75,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | numpy 2.5.3, pillow 13.0.0, opencv-python-headless 5.0.0.93, matplotlib 3.11.2, onnxruntime 1.29.0 | BSD-3-Clause, MIT-CMU (HPND), Apache-2.0 (its wheels carry FFmpeg as separate LGPL-2.1 libraries), Matplotlib License (PSF-based), MIT | `backend/requirements-ml.txt`, installed only by `install-ml` |
-| torch, torchvision, einops 0.8.2, addict 2.4.0, omegaconf 2.4.0 (with antlr4-python3-runtime and PyYAML), safetensors 0.8.0, imageio 2.38.2, tqdm 4.70.1 | BSD-3-Clause, BSD-3-Clause, MIT, MIT, BSD-3-Clause (BSD-3-Clause, MIT), Apache-2.0, BSD-2-Clause, MPL-2.0 AND MIT (installed unedited) | `backend/requirements-torch.txt`, installed only by `install-ml --torch` |
+| torch, torchvision, einops 0.8.2, addict 2.4.0, omegaconf 2.3.0 (with PyYAML), antlr4-python3-runtime 4.9.3, hydra-core 1.3.2, iopath 0.1.10 (with portalocker), safetensors 0.8.0, imageio 2.38.2, tqdm 4.70.1 | BSD-3-Clause, BSD-3-Clause, MIT, MIT, BSD-3-Clause (MIT), BSD-3-Clause, MIT, MIT (BSD-3-Clause), Apache-2.0, BSD-2-Clause, MPL-2.0 AND MIT (installed unedited) | `backend/requirements-torch.txt`, installed only by `install-ml --torch` |
 | FFmpeg and FFprobe | LGPL-2.1-or-later or GPL-2.0-or-later, by how the person's copy was built | not bundled and not linked: run as separate programs the person installs, found by `backend/app/video/ffmpeg.py` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
