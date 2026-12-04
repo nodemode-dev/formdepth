@@ -179,10 +179,82 @@ def build_plane(context, record: dict):
     return obj
 
 
+def _points_look(obj, name: str) -> None:
+    group = bpy.data.node_groups.get("FormDepth points") or bpy.data.node_groups.new("FormDepth points", "GeometryNodeTree")
+    if not group.nodes:
+        group.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+        group.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        radius = group.interface.new_socket("Radius", in_out="INPUT", socket_type="NodeSocketFloat")
+        radius.default_value = 0.002
+        radius.min_value = 0.0
+        given = group.nodes.new("NodeGroupInput")
+        points = group.nodes.new("GeometryNodeMeshToPoints")
+        shade = group.nodes.new("GeometryNodeSetMaterial")
+        out = group.nodes.new("NodeGroupOutput")
+        group.links.new(given.outputs["Geometry"], points.inputs["Mesh"])
+        group.links.new(given.outputs["Radius"], points.inputs["Radius"])
+        group.links.new(points.outputs["Points"], shade.inputs["Geometry"])
+        group.links.new(shade.outputs["Geometry"], out.inputs["Geometry"])
+    material = bpy.data.materials.get("FormDepth points") or bpy.data.materials.new("FormDepth points")
+    if hasattr(material, "use_nodes") and not material.use_nodes:
+        material.use_nodes = True
+    nodes = material.node_tree.nodes
+    if not any(n.type == "ATTRIBUTE" for n in nodes):
+        shader = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None) or nodes.new("ShaderNodeBsdfPrincipled")
+        colour = nodes.new("ShaderNodeAttribute")
+        colour.attribute_name = "Color"
+        material.node_tree.links.new(colour.outputs["Color"], shader.inputs["Base Color"])
+        shader.inputs["Roughness"].default_value = 1.0
+    group.nodes[next(i for i, n in enumerate(group.nodes) if n.type == "SET_MATERIAL")].inputs["Material"].default_value = material
+    look = obj.modifiers.get("FormDepth points") or obj.modifiers.new("FormDepth points", "NODES")
+    look.node_group = group
+    prefs = _prefs()
+    socket = next(s for s in group.interface.items_tree if getattr(s, "name", "") == "Radius" and s.in_out == "INPUT")
+    radius = prefs.point_radius if prefs is not None else 0.002
+    inputs = getattr(getattr(look, "properties", None), "inputs", None)
+    if inputs is not None and hasattr(inputs, socket.identifier):
+        getattr(inputs, socket.identifier).value = radius
+    else:
+        look[socket.identifier] = radius
+
+
+def build_file(context, record: dict):
+    what = record["what"]
+    path = record["files"][what]
+    name = "FormDepth %s %s %s" % (record["name"], record["result"], what)
+    before = set(bpy.data.objects)
+    result = bpy.ops.import_scene.gltf(filepath=path)
+    if "FINISHED" not in result:
+        raise Unreachable("Blender's glTF importer could not read %s" % path)
+    made = [o for o in bpy.data.objects if o not in before]
+    mesh_obj = next((o for o in made if o.type == "MESH"), None)
+    for extra in [o for o in made if o.type == "CAMERA"]:
+        bpy.data.objects.remove(extra)
+    if mesh_obj is None:
+        raise Unreachable("%s held no mesh" % path)
+    obj = next((o for o in bpy.data.objects if o.get(KEY) == record["key"] and o.type == "MESH" and o is not mesh_obj), None)
+    if obj is None:
+        obj = mesh_obj
+        obj.name = name
+    else:
+        old = obj.data
+        obj.data = mesh_obj.data
+        bpy.data.objects.remove(mesh_obj)
+        if old.users == 0:
+            bpy.data.meshes.remove(old)
+    if what == "points":
+        _points_look(obj, name)
+    obj[KEY] = record["key"]
+    obj[STAMP] = record["stamp"]
+    distance = 0.0 if record.get("units") == "m" else 0.5 / math.tan(math.radians(float(record["camera"]["fovY"])) / 2.0)
+    _camera(context, record, distance)
+    return obj
+
+
 def bring(context, record: dict):
     if record.get("what") == "plane":
         return build_plane(context, record)
-    raise Unreachable("This FormDepth Link brings planes; %s needs a newer add-on" % record.get("what"))
+    return build_file(context, record)
 
 
 class FORMDEPTH_OT_import_latest(bpy.types.Operator):
@@ -210,10 +282,12 @@ class FormDepthPreferences(bpy.types.AddonPreferences):
 
     data_folder: bpy.props.StringProperty(name="FormDepth data folder", default="", subtype="DIR_PATH", description="Where FormDepth keeps its data; empty uses FormDepth's default folder for this system")
     match_render: bpy.props.BoolProperty(name="Match render size", default=True, description="Set the scene's render size to the picture's, so the camera frames it as it was taken")
+    point_radius: bpy.props.FloatProperty(name="Point size", default=0.002, min=0.0, soft_max=0.05, precision=4, description="The radius of each point of a point cloud, in scene units (metres for a metric send)")
 
     def draw(self, context):
         self.layout.prop(self, "data_folder")
         self.layout.prop(self, "match_render")
+        self.layout.prop(self, "point_radius")
 
 
 class FORMDEPTH_PT_panel(bpy.types.Panel):
