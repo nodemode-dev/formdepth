@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A video's depth goes to FormVFX from a fresh handoff folder · 0.4.0 (app/cmd/commands/bridges.py)
+
+Sending a video run wrote its 16-bit frames into the result's `handoff/` folder and sent the first file in it, sorted. After a second run over a different range the folder still held the first run's frames, so FormVFX was handed frame 1 of a stale run, and its sequence detection would have read both runs as one sequence with a gap. The folder is ours and only ever holds the last handoff, so it is now emptied before the export, and the file sent is the first one the export reports writing. Found in the window: frames 0 to 14, then 10 to 30 of the same video, then Send depth posted `_000001.png`; with the fix it posts `_000011.png` and the folder holds the 21 frames of the run.
+
 ## FormVFX's finished renders can come back into FormDepth · 0.4.0 (app/bridges/formvfx.py, app/cmd/commands/bridges.py)
 
 The link ran one way, FormDepth into FormVFX. `bridge.formvfx_renders` closes the loop: it asks the running FormVFX for `render.status` over the same JSON-RPC route, a method FormVFX lists as read-only, so it needs no approval from the person, and returns the movies and stills its render queue finished this session, newest first, at most 20. Only successful renders are listed, only outputs that are still on disk, and only files FormDepth can add (the picture and video extensions `project.add` takes); an image sequence is left out because its output is a `[#####]` template rather than one file, and FormVFX can render the same comp as a movie. Adding one is plain `project.add` with the listed path, so a render becomes an item with depth like any other, and its depth can be sent back. The read uses a five-second timeout rather than the three minutes an import waits for approval. Checked against a stand-in that answers `render.status` with a failed render, a sequence template, a movie and a still: the movie and the still were listed, the other two were not.

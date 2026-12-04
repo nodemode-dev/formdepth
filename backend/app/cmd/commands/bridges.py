@@ -54,6 +54,7 @@ def _picture_file(found: dict, what: str) -> str:
     ),
 )
 def send_formvfx(doc, item: str, result: str = "", what: str = "depth") -> dict:
+    import shutil
     from pathlib import Path
 
     from app.bridges import formvfx
@@ -77,9 +78,9 @@ def send_formvfx(doc, item: str, result: str = "", what: str = "depth") -> dict:
             from app.video import export as exporting
 
             folder = Path(found["preview"]).parent.parent / "handoff"
+            shutil.rmtree(folder, ignore_errors=True)
             made = exporting.export(item, result, str(folder), "png16", adjust.Settings(), "")
-            first = sorted(Path(made["folder"]).glob("*.png"))[0]
-            return formvfx.send([str(first)], True, "%s depth" % entry["name"], fps)
+            return formvfx.send([made["files"][0]], True, "%s depth" % entry["name"], fps)
         return formvfx.send([_picture_file(found, what)], False, "%s %s" % (entry["name"], what), fps)
     except (ProjectError, ValueError, formvfx.Unreachable) as exc:
         raise CommandError(str(exc))
