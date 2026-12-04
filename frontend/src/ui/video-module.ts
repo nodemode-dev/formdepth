@@ -269,6 +269,7 @@ onShellMounted(() => {
     setDisabled(tc, !item);
   };
 
+  let awaitedResult = '';
   const paintResults = (): void => {
     const list = videoResults();
     const key = list.map((r) => `${r.id}:${r.first}-${r.last}`).join(',');
@@ -276,7 +277,11 @@ onShellMounted(() => {
       resultSel.dataset.key = key;
       resultSel.replaceChildren(...list.map((r) => { const o = document.createElement('option'); o.value = r.id; o.textContent = `${r.model} · frames ${r.first} to ${r.last}`; return o; }));
     }
-    if (!list.some((r) => r.id === video.result)) setVideo({ result: list[list.length - 1]?.id ?? '' });
+    if (awaitedResult && list.some((r) => r.id === awaitedResult)) { setVideo({ result: awaitedResult }); awaitedResult = ''; }
+    if (!list.some((r) => r.id === video.result)) {
+      if (video.result) awaitedResult = video.result;
+      setVideo({ result: list[list.length - 1]?.id ?? '' });
+    }
     const r = shownVideoResult();
     const stamp = r ? `${r.id}:${r.first}-${r.last}:${r.at}` : '';
     if (stamp !== video.stamp) {

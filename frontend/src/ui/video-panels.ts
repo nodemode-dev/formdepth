@@ -69,7 +69,7 @@ onVideoMounted(({ side }) => {
     const key = list.map((m) => m.id).join(',');
     if (model.dataset.key !== key) {
       model.dataset.key = key;
-      model.replaceChildren(...list.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.title}${m.metric ? ' (metres)' : ''}`; return o; }));
+      model.replaceChildren(...list.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.title}${m.metric ? ' (metres)' : ''}${m.videoOnly ? ' (steady)' : ''}`; return o; }));
     }
     const want = stored(MODEL_KEY) ?? stored('formdepth.runModel') ?? '';
     if (list.some((m) => m.id === want)) model.value = want;
@@ -82,6 +82,9 @@ onVideoMounted(({ side }) => {
     setText(rangeNote, video.item ? `Frames ${video.inPoint} to ${video.outPoint}: ${n} ${n === 1 ? 'frame' : 'frames'}, ${(n / fps()).toFixed(1)} s. Set the range with I and O or the ruler's ends.` : 'Choose a video first.');
     setDisabled(go, running || !video.item || !usable().length);
     setDisabled(stop, !running);
+    const whole = !!modelStore.find(model.value)?.videoOnly;
+    slider.setDisabled(whole);
+    setAttr(slider.root, 'title', whole ? 'Video Depth Anything steadies the frames itself, 32 at a time' : 'How much each frame leans on the one before, after their scales are matched. 0 is none; 0.3 steadies flicker without smearing motion');
   };
 
   const paintClip = (): void => {
@@ -121,7 +124,7 @@ onVideoMounted(({ side }) => {
       const total = Math.max(1, Number(msg.frames ?? 1));
       running = true;
       meter.style.width = `${Math.round((done / total) * 100)}%`;
-      setText(status, `Frame ${done} of ${total}`);
+      setText(status, done === 0 && modelStore.find(model.value)?.videoOnly ? `Reading all ${total} frames, 32 at a time; the meter moves at the end` : `Frame ${done} of ${total}`);
       setRunProgress({ first: runFirst, done, last: runLast });
     } else if (s === 'item' && String(msg.item) === runItem) {
       setText(status, `Done in ${Number(msg.seconds ?? 0).toFixed(1)} s`);

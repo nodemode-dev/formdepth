@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Video Depth Anything in the Video module, and a new run always shown · 0.5.0 (src/ui/video-panels.ts, src/ui/video-module.ts)
+
+The Video run menu lists Video Depth Anything Small marked "(steady)". With it chosen, Steadying is greyed with a tooltip saying the model steadies the frames itself, and while it runs the status says it reads every frame 32 at a time and that the meter moves at the end, since the engine cannot report frame by frame for it. A finished run's `item` event can arrive before the project snapshot that holds the new result; the result menu then fell back to the last known run and the stage kept showing the old one. The asked-for result is now remembered and taken as soon as the snapshot has it. Checked in Chrome: VDA Small at input 280 over frames 10 to 41 finished in 25 s and the stage and menu switched to `vda-small · frames 10 to 41`.
+
 ## The range shading on the timeline is dark again · 0.5.0 (src/ui/video-timeline.ts)
 
 The Mask track was drawn between setting the shade colour and filling the shade outside In and Out, and it left its own label colour as the fill, so outside the range the tracks were covered in light grey instead of dimmed. The shade colour is now set after the mask track is drawn. Found in Chrome after the Video Depth Anything run: the timeline outside 10 to 41 was grey; it now samples at the stage's dark tone.
