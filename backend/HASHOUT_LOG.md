@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The command line no longer leaves raw.npy beside your pictures · 0.5.0 (app/automation/cli.py)
+
+0.4.0 made `write_all` keep a result's raw values as `raw.npy` by default, for developing later inside the project. `./formdepth cli depth run` writes beside the person's own pictures, where nothing develops them, so it left a `raw.npy` in their folder, and a second picture in the same folder overwrote the first one's. The command line now asks for no raw file. Found while checking Depth Anything 3 on omegaconf 2.3.0: the cat's folder held `cat_depth16.png` and `raw.npy`; now only the map.
+
 ## SAM 2's code is vendored unchanged, and Hydra joins the torch runtime · 0.5.0 (vendor/sam2/, requirements-torch.txt, NOTICE.md)
 
 Following a mask through a video needs SAM 2.1's memory attention, which only Meta's code has; the ONNX exports in the catalogue are the image encoder and prompt decoder alone. The `sam2` package on PyPI is a source package whose build pulls a full PyTorch and tries to compile a CUDA extension, so, as with Depth Anything 3, the code is copied unchanged from facebookresearch/sam2 at 2b90b9f (the commit FormVis installs): the package's `__init__`, builder, image and video predictors, `modeling/`, `utils/` and the four SAM 2.1 configs, with the LICENSE. Each copied file was compared byte for byte with the source. Left out: the CUDA extension (SAM 2 runs without it, skipping only a hole-filling step), training, the automatic mask generator, the benchmark and the SAM 2.0 configs. `runtime.vendor_path()` already puts `vendor/` on the path and the freeze already packs the folder. SAM 2's package builds its network through Hydra and its backbone imports iopath, so both join `requirements-torch.txt`. Hydra 1.3 accepts omegaconf below 2.4 only, so omegaconf moves from 2.4.0 to 2.3.0 with antlr4 4.9.3, which Hydra requires; Depth Anything 3 Small was run again on the cat with omegaconf 2.3.0 and wrote its map as before.
