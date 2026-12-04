@@ -22,6 +22,14 @@ export function rampFrom(stops: string[]): Uint8ClampedArray {
 
 export const GREY = rampFrom(['#000000', '#ffffff']);
 
+export interface MaskMarks { points: Array<[number, number, boolean]>; box: [number, number, number, number] | null }
+
+export interface StageTool {
+  down(x: number, y: number, e: PointerEvent): void;
+  move(x: number, y: number, e: PointerEvent): void;
+  up(x: number, y: number, e: PointerEvent): void;
+}
+
 export class Viewer {
   readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
@@ -43,6 +51,10 @@ export class Viewer {
   private ticket = 0;
   private raf = 0;
   private readonly changeListeners = new Set<() => void>();
+  private overlay: ImageBitmap | null = null;
+  private marks: MaskMarks = { points: [], box: null };
+  private cut: { alpha: Uint8ClampedArray; w: number; h: number; keep: 'subject' | 'background' } | null = null;
+  private tool: StageTool | null = null;
 
   constructor(host: HTMLElement) {
     this.canvas = document.createElement('canvas');
@@ -102,6 +114,36 @@ export class Viewer {
   }
 
   fit(): void { this.fitted = true; this.queue(); for (const fn of this.changeListeners) fn(); }
+
+  get pictureSize(): { w: number; h: number } | null { return this.picture ? { w: this.picture.width, h: this.picture.height } : null; }
+
+  setOverlay(bitmap: ImageBitmap | null, marks: MaskMarks = { points: [], box: null }): void {
+    if (this.overlay && this.overlay !== bitmap) this.overlay.close();
+    this.overlay = bitmap;
+    this.marks = marks;
+    this.queue();
+  }
+
+  setMarks(marks: MaskMarks): void { this.marks = marks; this.queue(); }
+
+  setCut(cut: { alpha: Uint8ClampedArray; w: number; h: number; keep: 'subject' | 'background' } | null): void {
+    this.cut = cut;
+    void this.paintDepth().then(() => { this.queue(); for (const fn of this.changeListeners) fn(); });
+  }
+
+  setTool(tool: StageTool | null): void {
+    this.tool = tool;
+    this.canvas.style.cursor = tool ? 'crosshair' : '';
+  }
+
+  private toImage(e: PointerEvent | MouseEvent): [number, number] {
+    const r = this.canvas.getBoundingClientRect();
+    let x = (e.clientX - r.left - this.panX) / this.zoom;
+    const y = (e.clientY - r.top - this.panY) / this.zoom;
+    const p = this.picture;
+    if (p && this.mode === 'side' && x > p.width) x -= p.width + Math.round(p.width * 0.02);
+    return [x, y];
+  }
 
   frameImage(): ImageBitmap | null {
     return this.mode === 'picture' || !this.depth ? this.picture : this.depth;
@@ -170,12 +212,14 @@ export class Viewer {
     const px = img.data;
     const ramp = this.ramp;
     const tone = this.tone;
+    const cut = this.cut && this.cut.w === this.greyW && this.cut.h === this.greyH ? this.cut : null;
+    const flip = cut?.keep === 'background';
     for (let j = 0, i = 0; j < grey.length; j++, i += 4) {
       const v = tone[grey[j]] * 3;
       px[i] = ramp[v];
       px[i + 1] = ramp[v + 1];
       px[i + 2] = ramp[v + 2];
-      px[i + 3] = 255;
+      px[i + 3] = cut ? (flip ? 255 - cut.alpha[j] : cut.alpha[j]) : 255;
     }
     const next = await createImageBitmap(img);
     if (grey !== this.grey) { next.close(); return; }
@@ -248,7 +292,44 @@ export class Viewer {
       c.lineTo(x, this.panY + p.height * this.zoom);
       c.stroke();
     }
+    this.drawOverlay(ratio, p);
   }
+
+  private drawOverlay(ratio: number, p: ImageBitmap): void {
+    const c = this.ctx;
+    const offsets = this.mode === 'side' && this.depth ? [0, p.width + Math.round(p.width * 0.02)] : [0];
+    if (this.overlay) {
+      c.setTransform(ratio * this.zoom, 0, 0, ratio * this.zoom, ratio * this.panX, ratio * this.panY);
+      for (const dx of offsets) c.drawImage(this.overlay, dx, 0, p.width, p.height);
+    }
+    const { points, box } = this.marks;
+    if (!points.length && !box) return;
+    const accent = getComputedStyle(this.canvas).getPropertyValue('--accent-color').trim() || '#f97316';
+    const off = getComputedStyle(this.canvas).getPropertyValue('--danger').trim() || '#e5484d';
+    c.setTransform(ratio, 0, 0, ratio, 0, 0);
+    for (const dx of offsets) {
+      const sx = (x: number): number => this.panX + (x + dx) * this.zoom;
+      const sy = (y: number): number => this.panY + y * this.zoom;
+      if (box) {
+        c.strokeStyle = accent;
+        c.lineWidth = 1.5;
+        c.setLineDash([5, 4]);
+        c.strokeRect(sx(box[0]) + 0.5, sy(box[1]) + 0.5, (box[2] - box[0]) * this.zoom, (box[3] - box[1]) * this.zoom);
+        c.setLineDash([]);
+      }
+      for (const [x, y, keep] of points) {
+        c.beginPath();
+        c.arc(sx(x), sy(y), 5, 0, Math.PI * 2);
+        c.fillStyle = keep ? accent : off;
+        c.fill();
+        c.lineWidth = 1.5;
+        c.strokeStyle = '#fff';
+        c.stroke();
+      }
+    }
+  }
+
+  get greySize(): { w: number; h: number } { return { w: this.greyW, h: this.greyH }; }
 
   private bindPointer(): void {
     const cv = this.canvas;
@@ -266,9 +347,26 @@ export class Viewer {
       this.queue();
       for (const fn of this.changeListeners) fn();
     }, { passive: false });
-    cv.addEventListener('dblclick', () => this.fit());
+    cv.addEventListener('dblclick', () => { if (!this.tool) this.fit(); });
     cv.addEventListener('pointerdown', (e) => {
-      if (!this.picture || e.button !== 0) return;
+      if (!this.picture || (e.button !== 0 && e.button !== 1)) return;
+      const tool = e.button === 0 ? this.tool : null;
+      if (tool) {
+        cv.setPointerCapture(e.pointerId);
+        tool.down(...this.toImage(e), e);
+        const tmove = (ev: PointerEvent): void => tool.move(...this.toImage(ev), ev);
+        const tup = (ev: PointerEvent): void => {
+          cv.removeEventListener('pointermove', tmove);
+          cv.removeEventListener('pointerup', tup);
+          cv.removeEventListener('pointercancel', tup);
+          tool.up(...this.toImage(ev), ev);
+        };
+        cv.addEventListener('pointermove', tmove);
+        cv.addEventListener('pointerup', tup);
+        cv.addEventListener('pointercancel', tup);
+        return;
+      }
+      if (e.button === 1) e.preventDefault();
       cv.setPointerCapture(e.pointerId);
       const wiping = this.mode === 'wipe' && this.nearWipe(e);
       let lastX = e.clientX;

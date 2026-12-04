@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The viewer learns overlays, marks, a cut and a tool · 0.5.0 (src/ui/viewer.ts)
+
+Masking needs four things from the Depth stage, each kept out of the viewer's own logic so the mask code owns them. `setOverlay` draws a bitmap (the mask, tinted by its owner) over the picture, and in Side over both halves, in the picture's coordinates, so it zooms and pans with it. `setMarks` draws the clicked points (accent for keep, the danger colour for leave out) and a dashed box in screen pixels, so they stay the same size at any zoom. `setCut` takes an alpha at the depth preview's size and puts it into the coloured map's own alpha channel when it is painted, keeping the subject or the background; the stage behind shows through, and nothing is fetched. `setTool` hands left-button presses to the mask tool in picture coordinates (in Side, a press on the right half maps back onto the picture), with a crosshair cursor; the middle button still pans while a tool is on, and a double-click no longer fits the view while a tool is on, since it is two clicks there.
+
 ## Home says what 0.4.0 does · 0.4.0 (src/ui/home.ts)
 
 Home still promised masks in 0.4.0, 3D in 0.5.0 and named projects with video in 0.4.0, and counted a video as a picture. The plan moved: 0.4.0 is the studio (video, 3D, FormVFX both ways), masks are 0.5.0, the other apps 0.6.0 and agents 0.7.0, so the four cards now read Depth of pictures and video and 3D (in this version), Masks (0.5.0) and Your apps and agents (0.6.0 and 0.7.0, with FormVFX named as working now). The hero text mentions videos and the format chips add MP4, MOV and WebM. The project card counts pictures and videos apart, and the empty-project line no longer gives a version for named projects. Checked in Chrome at 1440 by 860.
