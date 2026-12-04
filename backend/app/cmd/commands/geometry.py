@@ -19,53 +19,30 @@ from app.cmd.registry import CommandError, Param, command
         Param("colour", "string", "picture, depth or map. Default picture.", False, 10),
         Param("colour_map", "string", "The colour map when colour is map.", False, 40),
         Param("metric", "boolean", "Place points in metres when the result is metric. Default false.", False),
+        Param("decimate", "integer", "Bring a mesh down to about this many triangles (at least 100); 0 keeps every triangle. Default 0.", False),
+        Param("normals", "string", "auto, model, depth or none: the model's own normals (MoGe-2), ones worked out from the depth, or none. Default auto.", False, 10),
+        Param("texture", "boolean", "Put the picture on a GLB mesh as a texture (colour picture or map). Default true.", False),
+        Param("camera", "boolean", "Write the picture's camera into the file: a glTF camera, or intrinsics in PLY and OBJ comments. Default true.", False),
         *ADJUST,
         *MASK,
     ),
 )
 def export_geometry(doc, item: str, result: str, folder: str, kind: str = "mesh", format: str = "glb", step: int = 2, scale: float = 0.3, edge: float = 0.08, colour: str = "picture", colour_map: str = "", metric: bool = False,
-                    mask: str = "", mask_mode: str = "subject", fit: bool = False, **settings) -> dict:
+                    decimate: int = 0, normals: str = "auto", texture: bool = True, camera: bool = True, mask: str = "", mask_mode: str = "subject", fit: bool = False, **settings) -> dict:
     from pathlib import Path
 
-    from app.depth import adjust, colour as maps, develop, images, normalise
-    from app.geometry import relief, writers
-    from app.project.store import ProjectError, project
+    from app.geometry import build, writers
+    from app.project.store import ProjectError
 
-    if kind not in ("mesh", "points"):
-        raise CommandError("kind is mesh or points, not %s." % kind)
-    if colour not in ("picture", "depth", "map"):
-        raise CommandError("colour is picture, depth or map, not %s." % colour)
-    if not 1 <= step <= 16 or not 0 <= scale <= 2 or not 0 <= edge <= 1:
-        raise CommandError("step is 1 to 16, scale 0 to 2 and edge 0 to 1.")
+    options = build.Options(kind, step, scale, edge, colour, colour_map, metric, decimate, normals, texture, camera, mask, mask_mode, fit, settings)
     try:
-        store = project()
-        entry = store.item(item)
-        found = next((r for r in store.snapshot()["results"].get(item, []) if r["id"] == result and not r.get("video")), None)
-        if found is None:
-            raise ProjectError("Item %s has no picture result %s." % (item, result))
-        if not found.get("raw"):
-            raise ProjectError("%s was made before raw values were kept; make it again." % result)
-        depth = develop.load(found)
-        unit, _ = normalise.unit(depth, bool(found.get("nearWhite", True)))
-        from app.masks import apply as masking
-
-        cut = masking.cut_for(item, mask.strip(), mask_mode.strip() or "subject", fit, depth.size)
-        if cut is not None and cut.fit:
-            unit = masking.fit_unit(unit, cut)
-        shaped = adjust.apply(unit, adjust.Settings.of(settings))
-        picture = images.read(store.source(item))
-        rgb = picture.rgb if colour == "picture" else maps.apply(shaped, colour_map or "Spectral_r") if colour == "map" else None
-        metres = depth.values if metric and found.get("unit") == "metres" else None
-        if metric and metres is None:
-            raise ProjectError("%s is not metric; use a metric model or leave metric off." % result)
-        shape = relief.build(shaped, rgb, step, scale, edge, kind == "mesh", metres, picture.focal_px, cut.weight if cut is not None else None)
-        tail = "" if cut is None else "_%s-%s" % (mask.strip(), cut.mode)
-        name = "%s_%s_%s%s.%s" % (Path(entry["name"]).stem or item, result.replace("@", "-"), "relief" if kind == "mesh" else "points", tail, format)
-        path = writers.write(format, Path(folder).expanduser() / name, shape)
+        made = build.make(item, result, options)
+        path = writers.write(format, Path(folder).expanduser() / ("%s.%s" % (made.name, format)), made.shape, made.texture if format == "glb" else None, made.cam if camera else None, made.extras)
     except (ValueError, ProjectError, OSError) as exc:
         raise CommandError(str(exc))
     except ImportError:
         from app.depth import runtime
 
         raise CommandError(runtime.missing("onnx"))
-    return {"file": str(path), "vertices": shape.vertices, "triangles": int(len(shape.faces)), "metric": metres is not None}
+    shape = made.shape
+    return {"file": str(path), "vertices": shape.vertices, "triangles": int(len(shape.faces)), "metric": made.extras["units"] == "m", "camera": made.cam, "normals": shape.normals is not None, "textured": made.texture is not None and format == "glb"}
