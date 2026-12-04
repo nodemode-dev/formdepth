@@ -45,6 +45,11 @@ FormDepth makes depth maps from pictures and videos on the person's computer, wi
 | `formdepth_undo`, `formdepth_redo` | Take back or put back note changes, one step per command; optional `steps`. |
 | `formdepth_[group]_[command]` | One tool per command, its parameters as the schema: `formdepth_project_add`, `formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender` and the rest. |
 
+## Resources and prompts
+
+- Resources: `formdepth://docs/manual`, `formdepth://docs/changelog`, `formdepth://docs/release`, and every `SKILL.md` and `SUB-SKILL.md` of this pack and `formdepth-blender` under `formdepth://skills/`. Read them with `resources/read` when the checkout is not at hand.
+- Prompts: `picture_to_blender {path, what}`, `mask_subject {item, subject}`, `check_depth {item, result}`. In Claude Code they are the slash commands `/mcp__formdepth__picture_to_blender` and the like.
+
 ## Traps
 
 - A change from outside the window waits until the person allows it there. Reading never waits. Downloads and sends to other apps are asked every time, even after the person allowed agents.
