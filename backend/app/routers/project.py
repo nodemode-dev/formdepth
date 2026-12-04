@@ -64,6 +64,20 @@ def frame(item: str, index: int) -> FileResponse:
     return _file(frames.frame_path(project().item_dir(item), index))
 
 
+@router.get("/project/items/{item}/results/{result}/frames/{index}")
+def depth_frame(item: str, result: str, index: int) -> FileResponse:
+    made = project().snapshot()["results"].get(item, [])
+    entry = next((r for r in made if r["id"] == result and r.get("video")), None)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Item %s has no video result %s." % (item, result))
+    if not entry["first"] <= index <= entry["last"]:
+        raise HTTPException(status_code=404, detail="%s has depth for frames %d to %d." % (result, entry["first"], entry["last"]))
+    path = Path(entry["preview"] % (index + 1))
+    if project().item_dir(item) not in path.parents:
+        raise HTTPException(status_code=404, detail="That frame is not in the project.")
+    return _file(path)
+
+
 @router.get("/project/items/{item}/results/{result}/preview")
 async def preview(item: str, result: str, smooth: float = 0.0):
     made = project().snapshot()["results"].get(item, [])
