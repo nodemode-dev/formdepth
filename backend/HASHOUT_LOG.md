@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The project keeps masks beside results · 0.5.0 (app/project/store.py)
+
+A mask belongs to a picture or a video the way a depth result does, so the project holds `masks` per item next to `results`, in the same `project.json` and the same snapshot every client reads (`project.list`, the window's store), and its files live in the item's own `masks/<id>/` folder. Ids are `m1`, `m2` and on, from one counter kept in the file as `nextMask`, so an id is never reused even after a mask is removed and a stale reference fails instead of naming another mask. `put_mask` replaces a mask in place, keeping its position in the list, so editing a mask does not move it to the end; `drop_mask` removes its record and its folder; removing an item or clearing the project removes its masks with it. A project from 0.4.0 has no `masks` key and loads with none. Checked with a scratch project: two masks added, one renamed in place, one dropped, the file read back with the counter at 3.
+
 ## The command line no longer leaves raw.npy beside your pictures · 0.5.0 (app/automation/cli.py)
 
 0.4.0 made `write_all` keep a result's raw values as `raw.npy` by default, for developing later inside the project. `./formdepth cli depth run` writes beside the person's own pictures, where nothing develops them, so it left a `raw.npy` in their folder, and a second picture in the same folder overwrote the first one's. The command line now asks for no raw file. Found while checking Depth Anything 3 on omegaconf 2.3.0: the cat's folder held `cat_depth16.png` and `raw.npy`; now only the map.
