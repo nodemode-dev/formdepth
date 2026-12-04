@@ -72,6 +72,7 @@
       "sub_skills": [
         "agent-dock",
         "connect-and-status",
+        "depth-and-models",
         "notes-and-commands"
       ]
     },

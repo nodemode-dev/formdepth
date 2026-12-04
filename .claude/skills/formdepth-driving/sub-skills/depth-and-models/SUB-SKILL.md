@@ -1,0 +1,46 @@
+---
+name: depth-and-models
+description: Lists, downloads and removes FormDepth's depth models, adds pictures to its project, makes depth maps and exports them through MCP or the command line. Use for model.*, project.*, depth.*, export.result, cli depth run, and the refusals licence_not_accepted, model_not_installed, runtime_missing and flat_map.
+---
+
+# Depth and models
+
+Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Every command below is in the live catalogue; take arguments from `formdepth_list_commands`, not from memory.
+
+## Models
+
+`cmd_model_list` (read only) gives each model: `id`, `title`, `group` (`free` or `choice`), `licence`, `size`, `repo` and `revision`, and its state here: `installed`, `have`, `accepted`, `downloading`.
+
+| Group | Models | What you may do |
+| --- | --- | --- |
+| free | `dav2-small`, `da3-small`, `da3-base`, `da3-large`, `da3-mono-large`, `da3-metric-large` | download and run, with the person's approval of each change |
+| choice | `dav2-base`, `dav2-large`, `da3-giant`, `da3-nested` | name them and explain their licence (CC BY-NC 4.0, non-commercial); never accept it. Only the person can, with the box on the model's card in the window. `model.accept_licence` is refused over MCP and the command line before anything is asked. |
+
+- `cmd_model_download {id}` answers at once with `downloading`; the window shows progress. Poll `cmd_model_get {id}` for `installed`, no more than every few seconds. Large models are gigabytes: say the size before you start.
+- `cmd_model_cancel {id}` keeps what arrived; the next download continues. `cmd_model_remove {id}` deletes the files.
+- V2 Small needs ONNX Runtime; every other model needs PyTorch. `cmd_depth_runtime` says what the engine has. A missing runtime is installed by the person from a terminal (`./formdepth install-ml`, with `--torch` for PyTorch); you do not install it.
+
+## Pictures and depth
+
+1. `cmd_project_add {path}` copies a picture into the project (PNG, JPEG, WebP, BMP, TIFF) and answers its item id (`i3`). `cmd_project_list` gives every item and its results.
+2. `cmd_depth_run {model, items, input_size, formats, colour_map, near_white}`: only `model` is required. `items` is `all` or ids separated by commas. `formats` defaults to `png16,tiff32`; also `png8`, `exr` (the model's own values, metres for `da3-metric-large` and `da3-nested`) and `colour`. It answers `{job}` at once.
+3. `cmd_depth_status` until the job's status is `done`, `stopped` or `failed`; `cmd_depth_stop` ends it after the current picture.
+4. `cmd_project_list` again: each result has `id` (`model@size`), `files`, `kind`, `unit`, `low`, `high` and `seconds`.
+5. `cmd_export_result {item, folder, result}` copies the files out, named `<picture>_<model>-<size>_depth...`.
+
+Without the engine, the command line does a whole run in one step and writes beside each picture: `./formdepth cli depth run photo.jpg --model da3-small --formats png16,tiff32,exr --out ~/maps`.
+
+## Refusals
+
+| Starts with | Means | Do |
+| --- | --- | --- |
+| `licence_not_accepted` | a your-choice model whose licence the person has not accepted | tell the person; offer a free model instead |
+| `model_not_installed` | the model is not downloaded | `cmd_model_download`, with the person's approval |
+| `runtime_missing` | ONNX Runtime or PyTorch is not installed in the engine | give the person the install line from the message |
+| `flat_map` | the picture has one value everywhere | skip it; the rest of a batch goes on |
+
+## Traps
+
+- A file in the project is a copy; `project.remove` never touches the original, and `project.clear` removes every picture and map in one step, with no undo.
+- The 16-bit PNG and float TIFF are 0 to 1 near white, scaled per picture: they compare shapes, not distances. For distances use a metric model and its EXR.
+- One depth job runs at a time; a second is queued behind it.
