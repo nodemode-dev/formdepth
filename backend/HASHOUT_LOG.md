@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Depth adjustments are one fixed pipeline, the same in the engine and the window · 0.4.0 (app/depth/adjust.py)
+
+The studio gives a depth map the controls a photo developer gives a picture, and what the window previews must be what the files hold. `Settings` holds eight values with their ranges: `smooth` (radius in pixels, 0 to 24), `near` and `far` (the part of the 0..1 map kept, far at least 0.01 above near), `gamma` (0.2 to 5), `contrast` and `brightness` (-99 to 99, -100 to 100), `levels` (0 for off, else 2 to 256 steps) and `invert`. They are applied in one order on the near-white 0..1 map: smoothing first, then the tone steps (clip to near and far and stretch, gamma as `v^(1/g)`, contrast as a slope `(1+k)/(1-k)` about the middle, brightness as an offset of half its value in hundredths, levels by rounding, invert last). Smoothing is OpenCV's bilateral filter with a range sigma of 0.08, so edges between near and far survive while flat surfaces lose their noise; it runs only in the engine, which is why it comes first: the window asks the engine for a smoothed preview and applies the tone steps itself with the same formulas. Plain settings return the map untouched. Unknown names, wrong types and values out of range are refused with a sentence naming them.
+
 ## Colour maps come in two groups, Default and Full, as Upgraded-Depth-Anything-V2 offered them · 0.4.0 (app/depth/colour.py)
 
 FormDepth's predecessor offered a short list of nineteen maps that suit depth (Spectral, terrain, viridis, plasma, inferno, magma, cividis, twilight, rainbow, gist_rainbow, gist_ncar, gist_earth, turbo, jet, afmhot, copper, seismic, hsv, brg) and a switch to the full list. The names are matplotlib's; the list is a choice, kept here as `FAVOURITES`. Each map in `swatches` now says its group (`default` when it or its reverse is a favourite, else `full`), so the window can show the short list first and the whole 170 on request, and `default_names` gives the favourites in their order for the all-maps render. No table changed.
