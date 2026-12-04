@@ -120,7 +120,8 @@
     {
       "name": "formdepth-blender",
       "sub_skills": [
-        "install-addon"
+        "install-addon",
+        "send-and-import"
       ]
     },
     {
