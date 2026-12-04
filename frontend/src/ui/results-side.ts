@@ -136,11 +136,14 @@ onShellMounted(({ hosts }) => {
   const histMid = q(side, '.ui-side-hist-mid');
   let histOf: Uint8ClampedArray | null = null;
   let histRamp: Uint8ClampedArray | null = null;
+  let histTone: Uint8Array | null = null;
   const paintHistogram = (): void => {
     const grey = view.greyPixels;
-    if (grey === histOf && view.currentRamp === histRamp) return;
+    if (grey === histOf && view.currentRamp === histRamp && view.currentTone === histTone) return;
     histOf = grey;
     histRamp = view.currentRamp;
+    histTone = view.currentTone;
+    const tone = histTone;
     const ratio = window.devicePixelRatio || 1;
     const w = hist.clientWidth || 248;
     const h = hist.clientHeight || 64;
@@ -152,7 +155,7 @@ onShellMounted(({ hosts }) => {
     c.clearRect(0, 0, w, h);
     if (!grey) { setText(histMid, 'no depth map'); return; }
     const bins = new Uint32Array(64);
-    for (let i = 0; i < grey.length; i++) bins[grey[i] >> 2]++;
+    for (let i = 0; i < grey.length; i++) bins[tone[grey[i]] >> 2]++;
     let peak = 1;
     for (const b of bins) peak = Math.max(peak, b);
     const bw = w / bins.length;
@@ -164,7 +167,7 @@ onShellMounted(({ hosts }) => {
       c.fillRect(i * bw, h - bh, Math.max(1, bw - 1), bh);
     }
     let sum = 0;
-    for (let i = 0; i < grey.length; i++) sum += grey[i];
+    for (let i = 0; i < grey.length; i++) sum += tone[grey[i]];
     setText(histMid, `mean ${Math.round((sum / grey.length / 255) * 100)}%`);
   };
   view.onChange(paintHistogram);
