@@ -2,6 +2,10 @@
 
 Living record of decisions for the add-ons and receivers FormDepth ships for other apps, newest first. Read before editing.
 
+## Import Project Item · 0.6.0 (blender/formdepth_link/__init__.py)
+
+Import Latest needs a send from FormDepth's window first; Import Project Item works from Blender alone. On invoke it reads FormDepth's project (`project.list`, read only) into a module-level listing, since Blender's dynamic enums keep only references to the strings their callback returns and a listing rebuilt inside the callback would be freed under them. The dialog offers the pictures (videos left out: Blender gets pictures), the chosen picture's depth results with model and unit, the kind (plane, mesh or points) and In metres. Execute asks FormDepth to make the send with `bridge.send_blender` (ten minutes allowed, since a large mesh takes time) and brings in what it answers, so this send also becomes FormDepth's latest and Live follows it.
+
 ## Meshes and point clouds through Blender's glTF importer · 0.6.0 (blender/formdepth_link/__init__.py)
 
 A mesh or points send is a GLB, so the add-on brings it in with Blender's own glTF importer, which already turns y up into z up and reads the texture, normals and camera. The imported glTF camera is removed and the add-on's own camera made instead, so every kind of send gets the same camera (36 mm sensor, shift, the render size) at the origin for a metric file, whose points are in the camera's space, or framing the picture plane for a relief, the distance FormDepth's GLB camera uses too. Bringing the same send in again keeps the object (name, transform, modifiers) and swaps in the new mesh, removing the old mesh if nothing else uses it. The first try read the mesh after deleting the imported camera from the same list and hit a removed object, so the mesh is now picked before anything is removed.

@@ -277,6 +277,60 @@ class FORMDEPTH_OT_import_latest(bpy.types.Operator):
         return {"FINISHED"}
 
 
+_listing = {"items": [], "results": {}}
+
+
+def _refresh_listing() -> None:
+    snapshot = run("project.list")
+    pictures = [i for i in snapshot.get("items", []) if not i.get("frames")]
+    _listing["items"] = [(i["id"], i["name"], "") for i in pictures]
+    _listing["results"] = {
+        i["id"]: [(r["id"], r["id"], "%s, %s" % (r.get("model", ""), r.get("unit", ""))) for r in snapshot.get("results", {}).get(i["id"], []) if not r.get("video")]
+        for i in pictures
+    }
+
+
+def _items(self, context):
+    return _listing["items"] or [("", "No pictures in FormDepth's project", "")]
+
+
+def _results(self, context):
+    return _listing["results"].get(self.item) or [("", "No depth results for this picture", "")]
+
+
+class FORMDEPTH_OT_import_item(bpy.types.Operator):
+    bl_idname = "formdepth.import_item"
+    bl_label = "Import Project Item"
+    bl_description = "Choose a picture and one of its depth results in FormDepth's project, and bring it in"
+    bl_options = {"REGISTER", "UNDO"}
+
+    item: bpy.props.EnumProperty(name="Picture", items=_items)
+    result: bpy.props.EnumProperty(name="Depth", items=_results)
+    what: bpy.props.EnumProperty(name="As", items=(("plane", "Displaced plane", ""), ("mesh", "Relief mesh", ""), ("points", "Point cloud", "")), default="plane")
+    metric: bpy.props.BoolProperty(name="In metres", default=True, description="For a mesh or points from a metric model, place them in metres in front of the camera")
+
+    def invoke(self, context, event):
+        try:
+            _refresh_listing()
+        except Unreachable as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        return context.window_manager.invoke_props_dialog(self, width=420)
+
+    def execute(self, context):
+        if not self.item or not self.result:
+            self.report({"WARNING"}, "Choose a picture with a depth result; make one in FormDepth first")
+            return {"CANCELLED"}
+        try:
+            record = run("bridge.send_blender", {"item": self.item, "result": self.result, "what": self.what, "metric": self.metric}, timeout=600)
+            obj = bring(context, record)
+        except (Unreachable, KeyError, OSError, RuntimeError) as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        self.report({"INFO"}, "Brought in %s" % obj.name)
+        return {"FINISHED"}
+
+
 class FormDepthPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
@@ -299,9 +353,10 @@ class FORMDEPTH_PT_panel(bpy.types.Panel):
     def draw(self, context):
         column = self.layout.column(align=True)
         column.operator("formdepth.import_latest", icon="IMPORT")
+        column.operator("formdepth.import_item", icon="FILE_IMAGE")
 
 
-CLASSES = (FormDepthPreferences, FORMDEPTH_OT_import_latest, FORMDEPTH_PT_panel)
+CLASSES = (FormDepthPreferences, FORMDEPTH_OT_import_latest, FORMDEPTH_OT_import_item, FORMDEPTH_PT_panel)
 
 
 def register():
