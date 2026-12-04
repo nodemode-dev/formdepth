@@ -22,7 +22,7 @@ Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Ev
 
 ## Pictures and depth
 
-1. `cmd_project_add {path}` copies a picture into the project (PNG, JPEG, WebP, BMP, TIFF) and answers its item id (`i3`). `cmd_project_list` gives every item and its results.
+1. `cmd_project_add {path}` copies a picture into the project (PNG, JPEG, WebP, BMP, TIFF) and answers its item id (`i3`); videos are added the same way (`sub-skills/video-3d-and-formvfx/SUB-SKILL.md`). `cmd_project_list` gives every item and its results.
 2. `cmd_depth_run {model, items, input_size, formats, colour_map, near_white}`: only `model` is required. `items` is `all` or ids separated by commas. `formats` defaults to `png16,tiff32`; also `png8`, `exr` (the model's own values, metres for `da3-metric-large` and `da3-nested`) and `colour`. It answers `{job}` at once.
 3. `cmd_depth_status` until the job's status is `done`, `stopped` or `failed`; `cmd_depth_stop` ends it after the current picture.
 4. `cmd_project_list` again: each result has `id` (`model@size`), `files`, `kind`, `unit`, `low`, `high` and `seconds`.
