@@ -5,7 +5,7 @@ import './ui/models-page';
 import './ui/preferences';
 import './ui/topbar';
 import './ui/menu';
-import './ui/side-panel';
+import './ui/modules';
 import './ui/workspace';
 import './ui/drop';
 import './ui/results-side';

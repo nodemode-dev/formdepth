@@ -2,6 +2,7 @@ import { onShellMounted } from '../app';
 import { depthApi, type ProjectItem, type ProjectSnapshot } from '../io/depth-api';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
+import { registerModule } from './modules';
 import { noticeError } from './notice';
 import { projectStore } from './project-store';
 import { Viewer } from './viewer';
@@ -85,8 +86,8 @@ export function select(id: string): void {
   for (const fn of selectListeners) fn(id);
 }
 
-onShellMounted(({ hosts }) => {
-  const main = hosts.main;
+onShellMounted(() => {
+  const main = registerModule({ id: 'depth', title: 'Depth', icon: 'depth', summary: 'Make, develop and compare depth maps of a picture.' });
   main.innerHTML = VIEW;
   const list = q(main, '.ui-ws-items');
   const empty = q(main, '.ui-ws-strip-empty');
