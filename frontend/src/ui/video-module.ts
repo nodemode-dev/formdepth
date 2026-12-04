@@ -336,7 +336,7 @@ onShellMounted(() => {
   viewer()?.onChange(() => { if (video.mode !== 'picture') void paint(); });
   projectStore.onChange(() => {
     if (video.item && !projectStore.item(video.item.id)) { setVideo({ item: null, playing: false, result: '' }); void paint(); }
-    if (awaited && projectStore.item(awaited)) { const id = awaited; awaited = ''; if (projectStore.item(id)?.kind === 'video') adopt(id); }
+    if (awaited && projectStore.item(awaited)) { const id = awaited; awaited = ''; if (projectStore.item(id)?.kind === 'video') { adopt(id); if (currentModule() === 'depth') showModule('video'); } }
     if (!video.item) adoptAny();
     paintResults();
   });
