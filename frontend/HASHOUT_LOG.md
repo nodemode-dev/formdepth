@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The FormVFX section hears only FormVFX's bridge events · 0.6.0 (src/ui/develop-panel.ts)
+
+The Develop and send panel took every `bridge` event as FormVFX's, which was true while FormVFX was the only link. FormVis's sends now publish bridge events too, so a layer FormVis took would have shown "Sent ... to FormVFX". The listener now leaves events of any other app alone; an event without `app` is still treated as FormVFX's, as before.
+
 ## The window's client knows cameras, normal maps and the three new links · 0.6.0 (src/io/depth-api.ts)
 
 A model entry may say `geometry` (MoGe-2); a result may carry `normals` (the model's own, on disk), `normalMap` (the file `depth.normals` made: style, bits, source, when) and `extra.camera` (the intrinsics, both fields of view and their source). The client gains a call for each new command (`depth.camera`, `depth.normals`, `bridge.send_blender`, `bridge.formsculpt_status`, `bridge.send_formsculpt`, `bridge.formvis_status`, `bridge.send_formvis`), the normal map view route, and the Blender add-on's zip as a blob for the download button. `LinkStatus` is the shape the three link sections share: running, and what each link adds (FormVis's allowed, FormSculpt's folder and its source).

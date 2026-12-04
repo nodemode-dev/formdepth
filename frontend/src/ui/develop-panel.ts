@@ -96,6 +96,7 @@ onShellMounted(({ hosts }) => {
     }).catch(() => undefined);
   };
   live.on('bridge', (msg) => {
+    if (msg.app !== undefined && msg.app !== 'formvfx') return;
     const status = String(msg.status ?? '');
     if (status === 'sent') notice(`Sent ${String(msg.label ?? '')} to FormVFX.`);
     if (status === 'failed') noticeError(new Error(String(msg.error ?? 'FormVFX did not take it.')));
