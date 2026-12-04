@@ -1,10 +1,10 @@
 ---
 name: formdepth-driving
-description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) or its command line to download depth models, add pictures and videos, make depth maps with Depth Anything 3, V2 and Video Depth Anything, cut masks with SAM 2.1, develop and export them, write meshes and point clouds, send them to FormVFX, and run any command by name. Use when asked to make a depth map or depth video, mask or cut out an object, follow a mask through a video, list or download FormDepth's models, add pictures or videos, export 16-bit PNG, float TIFF, EXR or MP4 depth, export GLB, PLY or OBJ, link with FormVFX, run a FormDepth command, register the formdepth MCP server, or work from a dock tab. Covers the first call (formdepth_status), the tools, the person's approval of changes, licence rules for your-choice models, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
+description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) or its command line to download depth models, add pictures and videos, make depth maps with Depth Anything 3, V2 and Video Depth Anything, cut masks with SAM 2.1, develop and export them, write meshes and point clouds with MoGe-2's camera and normals, send them to Blender, FormSculpt, FormVis or FormVFX, and run any command by name. Use when asked to make a depth map or depth video, mask or cut out an object, follow a mask through a video, list or download FormDepth's models, add pictures or videos, export 16-bit PNG, float TIFF, EXR or MP4 depth, export GLB, PLY or OBJ, make a normal map, link with Blender, FormSculpt, FormVis or FormVFX, run a FormDepth command, register the formdepth MCP server, or work from a dock tab. Covers the first call, the tools, approval, licences, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.5.0"
+  pack-version: "0.6.0"
   audience: operating agent
 ---
 
@@ -20,6 +20,7 @@ FormDepth makes depth maps from pictures and videos on the person's computer, wi
 | Models, licences, pictures, depth runs, exports, the depth command line and their refusals | `sub-skills/depth-and-models/SUB-SKILL.md` |
 | Developing with tone and colour maps, video depth and export, meshes and point clouds, FormVFX both ways | `sub-skills/video-3d-and-formvfx/SUB-SKILL.md` |
 | SAM 2.1 masks on pictures and video frames, following a mask through a video, subject or background exports, mattes for FormVFX | `sub-skills/masks/SUB-SKILL.md` |
+| MoGe-2, a result's camera, normal maps, textured meshes with normals and the camera, Blender, FormSculpt's GoF and FormVis layers | `sub-skills/geometry-and-bridges/SUB-SKILL.md` |
 | Adding, removing and clearing notes, running a command by name, undo and redo | `sub-skills/notes-and-commands/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 

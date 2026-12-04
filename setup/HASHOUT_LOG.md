@@ -2,6 +2,14 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## install-ml names MoGe-2 among what --torch is for · 0.6.0 (install_ml, install_ml.bat, formdepth)
+
+MoGe-2 runs on the torch path, and SciPy, which it needs, is now in `requirements-torch.txt`, so `--torch` installs both. The skipped-PyTorch line of both install scripts and the launcher's help name MoGe-2 with the other torch models, so a person who wants metres, a camera and normals knows which switch gives them.
+
+## The freeze packs MoGe-2's stand-ins and the Blender add-on · 0.6.0 (freeze_backend, freeze_backend.bat)
+
+Two more data folders go into the frozen engine. `backend/app/geometry/shims` holds the `utils3d_moge` and `huggingface_hub` stand-ins MoGe-2's code imports; like the video shims they are found by path at run time (`_MEIPASS/app/geometry/shims`), not imported as part of `app`, so `--collect-submodules app` would not carry them. `integrations/` holds the FormDepth Link add-on that `/api/integrations/blender` zips on request, found at `_MEIPASS/integrations`. MoGe-2's own code needs nothing new: it is in `backend/vendor`, which is already packed whole. As in 0.5.0, the freeze itself was not run here.
+
 ## install-ml says what --torch is for now · 0.5.0 (install_ml, install_ml.bat, formdepth)
 
 `install-ml` without `--torch`, and `./formdepth help`, named only V2 Base and Large and Depth Anything 3 as needing PyTorch. Video Depth Anything and following a SAM 2.1 mask through a video need it too (with Hydra and iopath, which `requirements-torch.txt` now holds), so both the skip message and the help line name them; masks on pictures need only ONNX Runtime and are not mentioned.

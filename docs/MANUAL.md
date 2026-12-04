@@ -52,7 +52,7 @@ The module for one picture at a time.
 | Navigator | the whole picture small, the part on the stage outlined; click to move there |
 | Presets | twelve starting points: Plain, Clean relief, Stencil layers, Fog pass, Near subject, Background only, High contrast, and the Spectral, Turbo, Thermal, Terrain and Contours looks. Each sets the Adjust sliders and the colour map, which you can take further |
 | Depth maps | every map made for the chosen picture: its model, input size, time, unit and number of files; click one to show it |
-| Stage | the chosen picture and its depth map; scroll to zoom about the pointer, drag to move, double-click to fit. Under it: Depth, Picture, Wipe (drag the divider) or Side, the zoom, 1:1 and Fit |
+| Stage | the chosen picture and its depth map; scroll to zoom about the pointer, drag to move, double-click to fit. Under it: Depth, Picture, Wipe (drag the divider), Side or Normals (the map's normal map, once made in Geometry and links), the zoom, 1:1 and Fit |
 | Adjust | Smoothing (keeps edges), Near and Far (what becomes black and white), Gamma, Contrast, Brightness, Levels (steps, for stencils) and Invert. The stage, the histogram, the Video module and the 3D module all follow these at once; the reset tool puts them back |
 | Masks | Off, Click or Box. Click what to keep, Shift-click (or Alt-click) what to leave out, or drag a box in Box; the mask shows at once over the picture with its score. Escape or Clear forgets the clicks. Keep as mask saves it, Replace makes the selected mask again. Each mask has a name you can type over, its share of the picture and a bin; Grow, Feather and Invert change the selected one. Show depth: Whole, Subject or Background; with Subject or Background, Develop and 3D write only that part, and Fit stretches the depth range over it |
 | Develop and send | writes the map again from the model's raw values with the Adjust settings, in the formats ticked, and on request through the nineteen Default colour maps or through every map once. The FormVFX row sends the depth, its colour version or the picture to FormVFX |
@@ -91,9 +91,23 @@ Raises the map shown in Depth, or the Video playhead's frame when it has depth, 
 | --- | --- |
 | Shape | Mesh, Wire or Points; Step (every n-th pixel), Depth (how far the nearest point stands out, in picture heights), Edge cut (leaves out triangles that would stretch from a near subject to the background; 0 keeps all) and Point size |
 | Look | colour from the Picture, the Colour map or Grey, and Flat or Lit shading |
-| Export | GLB, PLY or OBJ, a mesh or points as shown, to the folder typed (`~/Documents/FormDepth` at first). Place in metres is for maps from a metric model. Files are made from picture maps; for a video frame, export the frame from Video and add it as a picture |
+| Export | GLB, PLY or OBJ, a mesh or points as shown, to the folder typed (`~/Documents/FormDepth` at first). Place in metres is for maps from a metric model. Picture as a texture puts the picture on a GLB mesh; Camera in the file adds the picture's camera (a glTF camera, or the intrinsics as comments in PLY and OBJ); Normals takes the model's own (MoGe-2), works them out from the depth, or leaves them out; Triangles brings a mesh down to at most that many. Files are made from picture maps; for a video frame, export the frame from Video and add it as a picture |
 
 The stage builds from the 8-bit map for speed; the file is written from the full values. With Subject or Background chosen in a Masks section, both the stage and the file keep only that part.
+
+## Geometry and links
+
+The section under Develop and send in the Depth module.
+
+| Part | What it does |
+| --- | --- |
+| Camera | the shown map's camera: its view across in degrees, its focal length on 36 mm film, and where it came from: estimated by MoGe-2, the picture's own focal length, or a 26 mm guess |
+| Normal map | Make writes a normal map beside the developed files, OpenGL (Blender, glTF) or DirectX colours, from the model's own normals (MoGe-2) or worked out from the depth. The stage's Normals view shows it |
+| Blender | Send as a Plane (the picture's shape, raised by its depth in Blender), a Mesh (textured, with normals) or Points. Add-on saves the FormDepth Link add-on: in Blender, Edit, Preferences, Extensions, Install from Disk. In Blender's sidebar (N), the FormDepth tab has Import Latest, Import Project Item (pick any picture and depth map from Blender) and Live (brings each send in as it arrives). Each comes with a camera matched to the picture, and the render size is set to the picture's |
+| FormSculpt | Send with GoF writes the mesh into FormSculpt's GoF folder for Blender, Unreal, FormSurface or any app (OBJ), and lists it there; FormSculpt's own receivers take it from there. The line says where the folder is, and whether FormSculpt runs |
+| FormVis | Send as a layer gives FormVis the depth map, the colour depth, the normal map, the selected mask's matte or the picture. When FormVis runs and allows outside agents (its Preferences, Plugins), it asks you and adds it to its open document; otherwise the file waits in FormDepth's hand-off folder for you to open |
+
+MoGe-2 (Small, Base, Large) makes depth in metres with its own camera and normals, so its meshes stand in metres in front of a camera that sees them as the picture. It needs the torch runtime (`./formdepth install-ml --torch`).
 
 ## FormVFX
 

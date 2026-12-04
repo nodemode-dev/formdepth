@@ -1,10 +1,10 @@
 ---
 name: formdepth-harness
-description: "Use when asked to install, boot, verify, debug or extend the FormDepth repository (the formdepth launcher, formdepth_engine.py, its model catalogue and depth runners). Works on the checkout itself as a developer agent: the ./formdepth dispatcher and setup scripts including install-ml, ports 5294, 5295 and 8294, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity, vendored code unedited, no GPL dependency), and the places a feature is added: a command, a router, a pane and a model. Not for making depth maps or managing models in a running FormDepth through MCP; that is the formdepth-driving skill."
+description: "Use when asked to install, boot, verify, debug or extend the FormDepth repository (the formdepth launcher, formdepth_engine.py, its model catalogue and depth runners). Works on the checkout itself as a developer agent: the ./formdepth dispatcher and setup scripts including install-ml, ports 5294, 5295 and 8294, the engine selfcheck, the health probe and MCP smoke scripts, the CLAUDE.md laws (hand-made single-region edits, zero DOM flash, tokens only, no emoji, HASHOUT logs, one commit identity, vendored code unedited, no GPL dependency), and the places a feature is added: a command, a router, a pane, a model and a bridge to another app. Not for making depth maps or managing models in a running FormDepth through MCP; that is the formdepth-driving skill."
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.2.0"
+  pack-version: "0.6.0"
   audience: developer agent
 ---
 
@@ -25,6 +25,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Adding an engine route under `/api`, its guard and where it is mounted | `sub-skills/add-router/SUB-SKILL.md` |
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
 | Adding or re-pinning a model, its licence group, vendored network code or a new runner | `sub-skills/add-model/SUB-SKILL.md` |
+| A hand-off to Blender, FormSculpt, FormVis or FormVFX, the shared geometry builder, an add-on under `integrations/` | `sub-skills/add-bridge/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 

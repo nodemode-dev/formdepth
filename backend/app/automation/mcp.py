@@ -21,7 +21,11 @@ INSTRUCTIONS = (
     "list of notes. Start with formdepth_status. formdepth_list_commands lists every command with its parameters; each also has its "
     "own cmd_* tool, and formdepth_execute runs any of them by name; cmd_project_list reads the project. Long work (downloads, depth "
     "runs, following a mask through a video) answers at once and is followed with the matching status command. Only changes to the "
-    "notes are undo steps for formdepth_undo and formdepth_redo; project, model, depth and mask changes are not undone. A change you "
+    "notes are undo steps for formdepth_undo and formdepth_redo; project, model, depth and mask changes are not undone. MoGe-2 "
+    "gives depth in metres with a camera and normals; depth.camera and depth.normals work for any result, and geometry.export "
+    "writes meshes and points with the texture, normals and camera. The bridges hand results to other apps on this computer: "
+    "bridge.send_blender (then Import Latest or Live in the FormDepth Link add-on), bridge.send_formsculpt (FormSculpt's GoF "
+    "folder), bridge.send_formvis (a layer in FormVis, which asks the person) and bridge.send_formvfx. A change you "
     "make from outside the FormDepth window waits until the person allows it there; if they decline, say what you wanted to do "
     "instead of trying again."
 )

@@ -12,6 +12,7 @@ import './ui/drop';
 import './ui/results-side';
 import './ui/adjust-panel';
 import './ui/develop-panel';
+import './ui/links-panel';
 import './ui/masks-panel';
 import './ui/left-column';
 import './ui/run-bar';

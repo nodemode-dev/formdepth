@@ -59,6 +59,14 @@ def colour(target: Path, unit, name: str, alpha=None) -> Path:
     return _put(target, _encode(".png", bgr))
 
 
+def normal_png(target: Path, rgb, bits: int = 16) -> Path:
+    import cv2
+    import numpy as np
+
+    peak, kind = (65535.0, np.uint16) if bits == 16 else (255.0, np.uint8)
+    return _put(target, _encode(".png", cv2.cvtColor(np.round(rgb * peak).astype(kind), cv2.COLOR_RGB2BGR)))
+
+
 def alpha_png(target: Path, weight) -> Path:
     import numpy as np
 

@@ -1,0 +1,20 @@
+schema_version = "1.0.0"
+
+id = "formdepth_link"
+version = "0.6.0"
+name = "FormDepth Link"
+tagline = "Bring FormDepth's depth as a displaced plane, mesh or points"
+maintainer = "nodemode-ai"
+type = "add-on"
+website = "https://github.com/nodemode-dev/formdepth"
+tags = ["Import-Export", "Camera"]
+
+# Tested against Blender 5.3.0 (the bpy module); older releases are not claimed.
+blender_version_min = "5.2.0"
+
+license = ["SPDX:Apache-2.0"]
+copyright = ["2026 NodeAgentc, Inc."]
+
+[permissions]
+network = "Talks to FormDepth's engine on this computer"
+files = "Reads what FormDepth sends from its data folder"

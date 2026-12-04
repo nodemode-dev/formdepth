@@ -1,7 +1,7 @@
 import { depthApi } from '../io/depth-api';
 import { PLAIN, toneTable, type DepthSettings } from './tone';
 
-export type ViewMode = 'depth' | 'picture' | 'wipe' | 'side';
+export type ViewMode = 'depth' | 'picture' | 'wipe' | 'side' | 'normals';
 
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 32;
@@ -55,6 +55,7 @@ export class Viewer {
   private marks: MaskMarks = { points: [], box: null };
   private cut: { alpha: Uint8ClampedArray; w: number; h: number; keep: 'subject' | 'background' } | null = null;
   private tool: StageTool | null = null;
+  private normals: ImageBitmap | null = null;
 
   constructor(host: HTMLElement) {
     this.canvas = document.createElement('canvas');
@@ -126,6 +127,14 @@ export class Viewer {
 
   setMarks(marks: MaskMarks): void { this.marks = marks; this.queue(); }
 
+  setNormals(bitmap: ImageBitmap | null): void {
+    if (this.normals && this.normals !== bitmap) this.normals.close();
+    this.normals = bitmap;
+    this.queue();
+  }
+
+  get hasNormals(): boolean { return this.normals !== null; }
+
   setCut(cut: { alpha: Uint8ClampedArray; w: number; h: number; keep: 'subject' | 'background' } | null): void {
     this.cut = cut;
     void this.paintDepth().then(() => { this.queue(); for (const fn of this.changeListeners) fn(); });
@@ -146,6 +155,7 @@ export class Viewer {
   }
 
   frameImage(): ImageBitmap | null {
+    if (this.mode === 'normals' && this.normals) return this.normals;
     return this.mode === 'picture' || !this.depth ? this.picture : this.depth;
   }
 
@@ -269,8 +279,9 @@ export class Viewer {
     c.imageSmoothingEnabled = this.zoom < 2;
     c.imageSmoothingQuality = 'high';
     const d = this.depth;
-    if (this.mode === 'picture' || !d) c.drawImage(p, 0, 0);
-    else if (this.mode === 'depth') c.drawImage(d, 0, 0, p.width, p.height);
+    if (this.mode === 'normals' && this.normals) c.drawImage(this.normals, 0, 0, p.width, p.height);
+    else if (this.mode === 'picture' || !d) c.drawImage(p, 0, 0);
+    else if (this.mode === 'depth' || this.mode === 'normals') c.drawImage(d, 0, 0, p.width, p.height);
     else if (this.mode === 'side') {
       c.drawImage(p, 0, 0);
       c.drawImage(d, p.width + Math.round(p.width * 0.02), 0, p.width, p.height);

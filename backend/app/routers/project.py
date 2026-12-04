@@ -102,6 +102,38 @@ async def preview(item: str, result: str, smooth: float = 0.0):
 
 
 _smoothed: dict = {}
+_normal_views: dict = {}
+
+
+@router.get("/project/items/{item}/results/{result}/normals")
+async def normals_view(item: str, result: str):
+    made = project().snapshot()["results"].get(item, [])
+    entry = next((r for r in made if r["id"] == result), None)
+    record = (entry or {}).get("normalMap") or {}
+    path = Path(record.get("file") or "")
+    if entry is None or not record or not path.is_file() or project().item_dir(item) not in path.parents:
+        raise HTTPException(status_code=404, detail="%s has no normal map yet; make one with depth.normals." % result)
+    key = (item, result, record.get("at", ""))
+    data = _normal_views.get(key)
+    if data is None:
+        data = await run_in_threadpool(_eight_bit, path)
+        if len(_normal_views) >= 16:
+            _normal_views.clear()
+        _normal_views[key] = data
+    return Response(data, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+def _eight_bit(path: Path) -> bytes:
+    import cv2
+    import numpy as np
+
+    image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if image is None:
+        raise HTTPException(status_code=409, detail="The normal map could not be read.")
+    if image.dtype == np.uint16:
+        image = np.round(image / 257.0).astype(np.uint8)
+    ok, png = cv2.imencode(".png", image)
+    return png.tobytes()
 
 
 def _smooth_preview(entry: dict, smooth: float) -> bytes:

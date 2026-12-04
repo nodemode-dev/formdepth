@@ -13,6 +13,7 @@ class DepthResult:
     input_size: int
     seconds: float = 0.0
     extra: dict = field(default_factory=dict)
+    normals: object = None
 
     @property
     def size(self) -> tuple[int, int]:

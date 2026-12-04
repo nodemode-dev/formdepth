@@ -3,18 +3,18 @@ import { depthApi, type ColourMap, type DepthResultEntry } from '../io/depth-api
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { modelStore } from './model-store';
-import { noticeError } from './notice';
+import { notice, noticeError } from './notice';
 import { arrange, Panel } from './panel';
 import { projectStore } from './project-store';
 import { GREY, rampFrom, type ViewMode } from './viewer';
-import { chooseResult, onSelect, selectedItem, shownResult, viewer } from './workspace';
+import { chooseResult, onResult, onSelect, selectedItem, shownResult, viewer } from './workspace';
 
 const MODE_KEY = 'formdepth.viewMode';
 const MAP_KEY = 'formdepth.colourMap';
 const GROUP_KEY = 'formdepth.colourGroup';
 const FOLDER_KEY = 'formdepth.exportFolder';
 const DEFAULT_FOLDER = '~/Pictures/FormDepth';
-const MODES: ReadonlyArray<readonly [ViewMode, string]> = [['depth', 'Depth'], ['picture', 'Picture'], ['wipe', 'Wipe'], ['side', 'Side by side']];
+const MODES: ReadonlyArray<readonly [ViewMode, string]> = [['depth', 'Depth'], ['picture', 'Picture'], ['wipe', 'Wipe'], ['side', 'Side by side'], ['normals', 'Normals']];
 
 export const VIEW_TOOLS = `<div class="st-seg ui-side-modes" role="group" aria-label="What the stage shows">${MODES.map(([v, l]) => `<button type="button" data-mode="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
 <span class="st-grow"></span><span class="ui-side-zoom">Fit</span><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-zoom="1">1:1</button><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-fit>Fit</button>`;
@@ -81,12 +81,28 @@ onShellMounted(({ hosts }) => {
     setHidden(empty, made.length > 0);
   };
 
+  let normalsFor = '';
+  const loadNormals = (): void => {
+    const found = projectStore.results(selectedItem()).find((r) => r.id === shownResult());
+    const key = view.viewMode === 'normals' && found?.normalMap ? `${selectedItem()}|${found.id}|${found.normalMap.at}` : '';
+    if (key === normalsFor) return;
+    normalsFor = key;
+    if (!key || !found) { view.setNormals(null); if (view.viewMode === 'normals' && found && !found.video) notice('This depth map has no normal map yet: Make one in Geometry and links.'); return; }
+    void depthApi.normalsView(selectedItem(), found.id).then((b) => createImageBitmap(b)).then((bitmap) => {
+      if (normalsFor === key) view.setNormals(bitmap); else bitmap.close();
+    }).catch(noticeError);
+  };
+
   modes.addEventListener('click', (e) => {
     const mode = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]')?.dataset.mode as ViewMode | undefined;
     if (!mode) return;
     view.setMode(mode);
     store(MODE_KEY, mode);
+    loadNormals();
   });
+  onSelect(loadNormals);
+  onResult(loadNormals);
+  projectStore.onChange(loadNormals);
   q(tools, '[data-fit]').addEventListener('click', () => view.fit());
   q(tools, '[data-zoom]').addEventListener('click', () => view.actualSize());
   list.addEventListener('click', (e) => {

@@ -2,6 +2,30 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.6.0
+
+FormDepth makes geometry with a camera and normals, and hands it to Blender, FormSculpt and FormVis.
+
+For the person using it:
+
+- MoGe-2 Small, Base and Large join the Models page, free to use (MIT): depth in metres with the camera's field of view and a normal for every pixel. They need the torch runtime.
+- Geometry and links, a new section in the Depth module: the shown map's camera (from MoGe-2, the picture's focal length, or a 26 mm guess), Make for an OpenGL or DirectX normal map from the model's normals or from any depth map, and sends to Blender, FormSculpt and FormVis, each with its status.
+- The stage has a Normals view.
+- Blender: the FormDepth Link add-on (the Add-on button saves it) brings a send in as a plane of the picture's shape displaced by its depth, a textured mesh or a point cloud, with a camera matched to the picture and the render size set to it. Import Latest, Import Project Item (choose any picture and depth map from Blender), and Live, which brings each send in as it arrives.
+- FormSculpt: Send with GoF writes the mesh into FormSculpt's GoF folder for Blender, Unreal, FormSurface or any app, and FormSculpt's own receivers take it from there.
+- FormVis: Send as a layer gives FormVis the depth map, the colour depth, the normal map, a mask's matte or the picture; FormVis asks you, or the file waits in FormDepth's hand-off folder.
+- 3D export: the picture as a GLB mesh's texture, normals, the camera in the file, and a triangle target to bring a mesh down.
+
+For developers:
+
+- `backend/app/geometry/`: `camera.py`, `normals.py`, `decimate.py` (vertex clustering), and `build.py`, the one builder for exports and bridges; `writers.py` writes GLB with texture, normals and a glTF camera, PLY with normals, texture coordinates and intrinsic comments, OBJ with `vt` and `vn`.
+- `backend/app/depth/moge_runner.py`; `DepthResult.normals`, saved as `normals.npy`; MoGe-2 at 74fbce0 vendored unchanged with FormDepth's own `utils3d_moge` and `huggingface_hub` stand-ins; SciPy 1.18.1 joins the torch runtime.
+- New commands: `depth.camera`, `depth.normals`, `bridge.send_blender`, `bridge.blender_latest`, `bridge.send_formsculpt`, `bridge.formsculpt_status`, `bridge.send_formvis`, `bridge.formvis_status`; `geometry.export` gains `decimate`, `normals`, `texture` and `camera`. 44 commands.
+- Routes: `/api/integrations/blender` (the add-on as an extension zip) and a result's normal map as an 8-bit PNG.
+- `integrations/blender/formdepth_link/`, a Blender 5.2+ extension, and its own HASHOUT log; both freeze scripts pack it and the geometry shims.
+- The window: `links-panel.ts`, a Normals mode in the viewer, the 3D export's new choices; the FormVFX section ignores other apps' bridge events.
+- The MCP instructions name the geometry and bridges; the driving pack gains `geometry-and-bridges` and the harness pack `add-bridge`.
+
 ## 0.5.0
 
 FormDepth cuts out what you click with SAM 2.1, follows it through a video, and writes depth, video and 3D of the subject or the background alone.

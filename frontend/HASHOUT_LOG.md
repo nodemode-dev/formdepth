@@ -2,6 +2,32 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Model cards and Home speak of geometry and the bridges · 0.6.0 (src/ui/models-page.ts, src/ui/home.ts)
+
+A model whose listing says `geometry` (MoGe-2) adds "normals and camera" to its card's family line, after metres, so a person choosing a model for Blender or a mesh sees which ones give a camera of their own. Home's 3D card now describes what an export carries (the picture as texture, normals, the camera, metres from MoGe-2 and the metric models, normal maps from any depth), the apps card lists the four bridges as here with agents over MCP as the next version, and the hero sentence names the four places a result can go. Text only: no node is added or removed.
+
+## The 3D module's Export gains texture, camera, normals and decimation · 0.6.0 (src/ui/depth3d-panels.ts, src/ui/dom.ts)
+
+Four more choices under Place in metres, each kept in the window's storage like the format and folder: Picture as a texture (a GLB mesh carries the picture embedded; off for points and for PLY and OBJ, which take vertex colours), Camera in the file, Normals (the model's when it has them, else from the depth; from the depth always; or none) and Triangles, a short list of targets for the engine's decimation (every triangle, 500,000, 200,000, 50,000, 10,000), off for points. Selects rather than segments because the side column is narrow, and `setDisabled` now takes a select as well. Under 4x CPU, exporting MoGe-2's cat at 50,000 triangles in metres wrote 49,950 triangles to a GLB with no layout shift and no console error.
+
+## A Normals view on the stage · 0.6.0 (src/ui/viewer.ts, src/ui/results-side.ts)
+
+The stage's view modes gain Normals, which shows the shown result's normal map in the depth map's place, at the same size and position, so switching between Depth and Normals never moves the stage. The viewer keeps the normal map as one more bitmap (`setNormals`, closed when replaced) and falls back to the depth map while there is none, so the mode is never blank. The side loads it only in Normals mode, once per item, result and making time, and drops a late answer for a result no longer shown; a result without a normal map says where to make one. Under 4x CPU: no layout shift switching to Normals, nor changing the depth map while in it; no console error.
+
+## Geometry and links: camera, normal map, Blender, FormSculpt and FormVis · 0.6.0 (src/ui/links-panel.ts, src/styles/studio.css, src/main.ts)
+
+A new Depth module section after Develop and send, built once at mount like every panel: the shown result's camera in one line (field of view across, focal length on 36 mm film, and whether MoGe-2 estimated it, the picture's EXIF gave it or it is the 26 mm guess), Make for a normal map (OpenGL or DirectX), Send to Blender as a plane, mesh or points with the add-on's download beside it, Send with GoF for FormSculpt with its target, and Send as a layer for FormVis with what to send. FormSculpt and FormVis each have a status dot and line, refreshed every 15 seconds; FormVis's dot is lit only when it also allows outside agents, since that is what a live send needs. The mask chosen in Masks goes with a mesh, points and GoF sends (a plane is the whole picture). The camera is fetched once per result (keyed by item, result and when it was made) and follows `onResult` as well as `onSelect`: the first version listened only to the item, so picking another depth map kept the previous map's camera.
+
+Every write is to one text node, one attribute or one disabled state. The first throttled run moved the FormSculpt line twice by 0.0004: its row wraps (`.st-row` is `flex-wrap: wrap`), so a long file name pushed the note under its dot, and the status refresh pulled it back. Notes in this panel are now one line, ellipsed, their full text in `title`, and a growing note starts from zero width (`flex: 1 1 0`) so it never forces a wrap; the two four- and five-way choices are selects rather than segments, which did not fit the side column's width. Under 4x CPU and slow network the second run had no layout shift opening the module, picking a result, making a normal map, or sending to Blender, FormSculpt and FormVis, and no console error.
+
+## The FormVFX section hears only FormVFX's bridge events · 0.6.0 (src/ui/develop-panel.ts)
+
+The Develop and send panel took every `bridge` event as FormVFX's, which was true while FormVFX was the only link. FormVis's sends now publish bridge events too, so a layer FormVis took would have shown "Sent ... to FormVFX". The listener now leaves events of any other app alone; an event without `app` is still treated as FormVFX's, as before.
+
+## The window's client knows cameras, normal maps and the three new links · 0.6.0 (src/io/depth-api.ts)
+
+A model entry may say `geometry` (MoGe-2); a result may carry `normals` (the model's own, on disk), `normalMap` (the file `depth.normals` made: style, bits, source, when) and `extra.camera` (the intrinsics, both fields of view and their source). The client gains a call for each new command (`depth.camera`, `depth.normals`, `bridge.send_blender`, `bridge.formsculpt_status`, `bridge.send_formsculpt`, `bridge.formvis_status`, `bridge.send_formvis`), the normal map view route, and the Blender add-on's zip as a blob for the download button. `LinkStatus` is the shape the three link sections share: running, and what each link adds (FormVis's allowed, FormSculpt's folder and its source).
+
 ## Home says masks are here · 0.5.0 (src/ui/home.ts)
 
 Masks move from "Arrives in 0.5.0" to this version and take the second card, beside depth, since a mask is usually the next step after a map; the card says SAM 2.1 cuts out what is clicked, follows it through a video and writes the subject or the background alone. Depth mentions Video Depth Anything for steady video, 3D mentions the masked subject, and the hero sentence adds cutting out with SAM 2.1.
