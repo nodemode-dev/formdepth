@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Vertex normals from the normal map · 0.6.0 (app/geometry/relief.py)
+
+A relief takes its vertex normals from a full-size normal map in camera axes (the model's, or ones worked out from the depth), sampled at the same grid points as the positions, rather than from its own triangles: a decimated or edge-cut mesh would otherwise shade by its coarse faces, and a point cloud has no faces at all. Positions are in glTF's axes (x right, y up, the camera looking down negative z), which is OpenCV's with y and z turned, so the normals turn the same way, (x, -y, -z). Sampling before a mask's cut keeps normals with their points.
+
 ## Reliefs with texture coordinates and a real camera · 0.6.0 (app/geometry/relief.py)
 
 `Shape` gains `uvs` and `normals`, both optional so every older caller and the point writers keep working. A relief's UV is its pixel's centre as a share of the picture, (x + 0.5) / width and (y + 0.5) / height, with the origin at the top left, which is glTF's convention; Blender's importer turns it the right way up itself. `only` (a mask's cut) carries both along with the positions. A metric relief now unprojects through the camera it is given (its own focal lengths across and down, and its principal point), the same pixel-centre convention the camera module and MoGe-2 use; without one it keeps the single guessed focal length about the middle, so 0.5.0's exports do not move.

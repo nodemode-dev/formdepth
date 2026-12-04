@@ -29,7 +29,7 @@ def grid(height: int, width: int, step: int):
     return rows, cols
 
 
-def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh: bool = True, metres=None, focal_px: float | None = None, within=None, cam: dict | None = None) -> Shape:
+def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh: bool = True, metres=None, focal_px: float | None = None, within=None, cam: dict | None = None, normal_map=None) -> Shape:
     import numpy as np
 
     height, width = unit.shape
@@ -72,7 +72,11 @@ def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh
             tris = tris[keep]
         faces = tris.astype(np.uint32)
     uvs = np.stack([(xx + 0.5) / width, (yy + 0.5) / height], axis=-1).reshape(-1, 2).astype(np.float32)
-    made = Shape(positions.reshape(-1, 3).astype(np.float32), np.ascontiguousarray(colours.reshape(-1, 3), dtype=np.uint8), faces, uvs)
+    turned = None
+    if normal_map is not None:
+        sampled = np.asarray(normal_map, dtype=np.float32)[yy, xx].reshape(-1, 3)
+        turned = np.ascontiguousarray(sampled * np.array([1.0, -1.0, -1.0], dtype=np.float32))
+    made = Shape(positions.reshape(-1, 3).astype(np.float32), np.ascontiguousarray(colours.reshape(-1, 3), dtype=np.uint8), faces, uvs, turned)
     return made if within is None else only(made, np.asarray(within)[yy, xx].reshape(-1) > 0.5)
 
 
