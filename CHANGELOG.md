@@ -2,6 +2,29 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.7.0
+
+Agents can do everything FormDepth does, and you stay in charge.
+
+For the person using it:
+
+- Claude Code, Codex, Cursor and Antigravity reach every operation, from the agent dock, from `./formdepth claude` and the others, or anywhere after `./formdepth agents install`.
+- Reading never asks. Every change waits for your answer in the window. A model download and a send to Blender, FormSculpt, FormVis or FormVFX are asked every time, with Deny and Allow once only, even after you allowed an agent; FormDepth says so in the box.
+- Agents can look at what they make: a picture, depth map, normal map, mask or mask overlay as an image.
+- Three ready-made jobs for agents: Picture to Blender, Mask the subject, Check a depth map.
+- Home has a Manual page (F1, or Manual in Search Commands): this manual, What changed and Releasing, with a contents column you can search.
+- Blender's FormDepth panel names what was brought in last.
+
+For developers:
+
+- MCP tools are `formdepth_` and the operation (`depth.run` is `formdepth_depth_run`); `formdepth_view` is a seventh fixed tool returning image content; `formdepth_status` adds `asks_every_time` and project counts; `openWorldHint` marks the download and the tools that reach other apps.
+- `asks=True` on a command (model.download and the four sends) asks the person every time; an every-time question offers no Always and no standing choice answers it.
+- MCP resources (`formdepth://docs/...` and the operating packs' skills) and prompts (`picture_to_blender`, `mask_subject`, `check_depth`).
+- `./formdepth cli view`; `/api/docs/{manual,release,changelog}`, packed into the freeze.
+- A third skill pack, `formdepth-blender`, installed and checked with the driving pack; all three pass god-tier-skill-creator's validator, and `agents check` now fails tag-shaped markdown and descriptions without a use or trigger cue in their first 200 characters.
+- CI drives the MCP server with the harness's smoke script.
+- The Chat tab's note, AGENTS.md and the Cursor rule speak of the project and the new names; the window's FormVFX section and docs were brought up to date.
+
 ## 0.6.0
 
 FormDepth makes geometry with a camera and normals, and hands it to Blender, FormSculpt and FormVis.
