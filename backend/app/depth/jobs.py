@@ -37,7 +37,7 @@ def run_item(item_id: str, model_id: str, input_size: int | None, formats, cmap:
     folder = store.item_dir(item_id) / "results" / rid.replace("@", "-")
     stem = Path(entry["name"]).stem or item_id
     wanted = list(dict.fromkeys([PREVIEW, *formats]))
-    written = service.write_all(result, folder, stem, wanted, cmap, near_white)
+    written = service.write_all(result, folder, stem, wanted, cmap, near_white, plain=(PREVIEW,))
     written.update({"id": rid, "model": model_id, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "preview": written["files"][PREVIEW], "nearWhite": near_white})
     return store.add_result(item_id, written)
 
