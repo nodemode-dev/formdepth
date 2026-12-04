@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## MoGe-2 in the catalogue, and the moge runner's readiness · 0.6.0 (app/models/catalogue.py, app/depth/runtime.py)
+
+Three MoGe-2 checkpoints with normals, Small (ViT-S, 141 MB), Base (ViT-B, 419 MB) and Large (ViT-L, 1.3 GB), each `model.pt` pinned by revision and SHA-256 from the Hugging Face tree at 4 December 2026, all MIT on their cards, so all free to use. Their task is depth (they make depth maps, in metres) and `extra.geometry` marks what sets them apart: a field of view and a normal per pixel come with the depth, and the listing says so as `geometry`. Small is the one to suggest on a CPU. The `moge` runner is a torch runner that also needs SciPy, so readiness checks `scipy` beside torch and the missing message names both; checkpoints without normals (`moge-2-vitl`) are left out, because normals are why MoGe-2 is here.
+
 ## Stand-ins for MoGe-2's two missing imports, and SciPy · 0.6.0 (app/geometry/shims/, requirements-torch.txt)
 
 MoGe-2's `infer` calls exactly two functions of `utils3d`: an intrinsics matrix from focal lengths and a centre, and a point map from a depth map through those intrinsics (pixel centres at (i + 0.5) / size, OpenCV's axes). `utils3d_moge/__init__.py` writes both from utils3d-moge's definitions at 62f09d5 (MIT) as plain torch, under the module name MoGe tries first; nothing else of utils3d is reached at inference. `huggingface_hub.py` gives the one name `v2.py` imports at the top, `hf_hub_download`, which FormDepth never calls: the runner always passes a local, pinned checkpoint. The shims folder is appended to the end of the path, so an installed utils3d or huggingface_hub is used instead when present. SciPy (BSD-3-Clause) is the one real new package: MoGe-2 recovers the focal length and depth shift with `scipy.optimize.least_squares`.

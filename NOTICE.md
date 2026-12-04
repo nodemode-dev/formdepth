@@ -55,6 +55,9 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | Depth Anything 3 Giant 1.1 | depth-anything/DA3-GIANT-1.1 at 72ee9f8 | CC BY-NC 4.0 | your choice |
 | Depth Anything 3 Nested Giant Large 1.1 | depth-anything/DA3NESTED-GIANT-LARGE-1.1 at b2359bd | CC BY-NC 4.0 | your choice |
 | Video Depth Anything Small | depth-anything/Video-Depth-Anything-Small at 2568753 | Apache-2.0 (the Base and Large models are CC BY-NC 4.0 and not in the catalogue) | free to use |
+| MoGe-2 Small (ViT-S, normals) | Ruicheng/moge-2-vits-normal at 26b477f | MIT | free to use |
+| MoGe-2 Base (ViT-B, normals) | Ruicheng/moge-2-vitb-normal at ca5f0e0 | MIT | free to use |
+| MoGe-2 Large (ViT-L, normals) | Ruicheng/moge-2-vitl-normal at cb0e8bb | MIT | free to use |
 | SAM 2.1 Tiny (ONNX export) | onnx-community/sam2.1-hiera-tiny-ONNX at 814a066 | Apache-2.0, Meta's licence for SAM 2.1 (the export repository declares none of its own) | free to use |
 | SAM 2.1 Base Plus (ONNX export) | onnx-community/sam2.1-hiera-base-plus-ONNX at bab1859 | Apache-2.0, as above | free to use |
 | SAM 2.1 Tiny (checkpoint, for video) | facebook/sam2.1-hiera-tiny at de431c4 | Apache-2.0 | free to use |
