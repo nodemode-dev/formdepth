@@ -15,6 +15,7 @@ import './ui/develop-panel';
 import './ui/left-column';
 import './ui/run-bar';
 import './ui/video-module';
+import './ui/video-timeline';
 import './ui/status';
 import './dock-adapter';
 
