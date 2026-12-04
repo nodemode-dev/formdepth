@@ -50,6 +50,10 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | Depth Anything 3 Metric Large | depth-anything/DA3METRIC-LARGE at 4010e39 | Apache-2.0 | free to use |
 | Depth Anything 3 Giant 1.1 | depth-anything/DA3-GIANT-1.1 at 72ee9f8 | CC BY-NC 4.0 | your choice |
 | Depth Anything 3 Nested Giant Large 1.1 | depth-anything/DA3NESTED-GIANT-LARGE-1.1 at b2359bd | CC BY-NC 4.0 | your choice |
+| SAM 2.1 Tiny (ONNX export) | onnx-community/sam2.1-hiera-tiny-ONNX at 814a066 | Apache-2.0, Meta's licence for SAM 2.1 (the export repository declares none of its own) | free to use |
+| SAM 2.1 Base Plus (ONNX export) | onnx-community/sam2.1-hiera-base-plus-ONNX at bab1859 | Apache-2.0, as above | free to use |
+| SAM 2.1 Tiny (checkpoint, for video) | facebook/sam2.1-hiera-tiny at de431c4 | Apache-2.0 | free to use |
+| SAM 2.1 Base Plus (checkpoint, for video) | facebook/sam2.1-hiera-base-plus at b732075 | Apache-2.0 | free to use |
 
 ### Window (frontend)
 

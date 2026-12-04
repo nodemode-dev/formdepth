@@ -16,10 +16,12 @@ class Refused(ValueError):
     pass
 
 
-def check(model_id: str):
+def check(model_id: str, task: str = catalogue.DEPTH):
     model = catalogue.find(model_id)
     if model is None:
         raise Refused("There is no model %s. model.list gives every id." % model_id)
+    if model.task != task:
+        raise Refused("%s makes %s, not %s. model.list gives each model's task." % (model.title, "masks" if model.task == catalogue.MASK else "depth maps", "masks" if task == catalogue.MASK else "depth maps"))
     try:
         licences.require(model)
     except licences.NotAccepted as exc:

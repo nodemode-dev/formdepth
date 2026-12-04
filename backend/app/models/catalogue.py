@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 
 FREE = "free"
 CHOICE = "choice"
+DEPTH = "depth"
+MASK = "mask"
 
 LICENCES = {
     "apache-2.0": ("Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
@@ -32,6 +34,7 @@ class Model:
     metric: bool = False
     note: str = ""
     extra: dict = field(default_factory=dict)
+    task: str = DEPTH
 
     @property
     def group(self) -> str:
@@ -42,6 +45,8 @@ class Model:
         return sum(f.size for f in self.files)
 
     def card(self) -> str:
+        if self.runner == "sam-onnx":
+            return "https://huggingface.co/%s/tree/%s" % (self.repo, self.revision)
         return "https://huggingface.co/%s/blob/%s/README.md" % (self.repo, self.revision)
 
     def url(self, file: File) -> str:
@@ -66,7 +71,19 @@ class Model:
             "inputSize": self.input_size,
             "metric": self.metric,
             "note": self.note,
+            "task": self.task,
         }
+
+
+SAM_ONNX_NOTE = "This ONNX export's repository declares no licence of its own; its weights are Meta's SAM 2.1, which Meta publishes under Apache-2.0 (facebook/sam2.1-hiera-tiny and -base-plus)."
+
+
+def _sam_onnx(id: str, title: str, repo: str, revision: str, files: tuple, summary: str) -> Model:
+    return Model(id, title, "SAM 2.1", "sam-onnx", "onnx-community/" + repo, revision, files, "apache-2.0", summary, input_size=1024, note=SAM_ONNX_NOTE, task=MASK)
+
+
+def _sam_torch(id: str, title: str, repo: str, revision: str, weights: File, config: str, summary: str) -> Model:
+    return Model(id, title, "SAM 2.1", "sam-torch", "facebook/" + repo, revision, (weights,), "apache-2.0", summary, input_size=1024, task=MASK, extra={"config": config})
 
 
 def _da3(id: str, title: str, repo: str, revision: str, weights: File, config: File, licence: str, summary: str, **more) -> Model:
@@ -181,6 +198,50 @@ MODELS: tuple[Model, ...] = (
         "cc-by-nc-4.0",
         "Giant and Metric Large together: any-view depth already in metres.",
         metric=True,
+    ),
+    _sam_onnx(
+        "sam21-tiny",
+        "SAM 2.1 Tiny",
+        "sam2.1-hiera-tiny-ONNX",
+        "814a066640debee5a91e70aa401fb8e17e030503",
+        (
+            File("onnx/vision_encoder.onnx", 354238, "4f30aacd3aaefbca81a0b7fe4c1fc96345570ea0a6f80ced599493d1b3be2e8c"),
+            File("onnx/vision_encoder.onnx_data", 134084864, "e83df9866a5afe68ea7f0f721f18f65137fc3acbf0da1c74e946d363e09c69cc"),
+            File("onnx/prompt_encoder_mask_decoder.onnx", 213114, "874414704c5d686db7d206a35f6e15d26563d50c8c4468fccc6739bd7e491dcf"),
+            File("onnx/prompt_encoder_mask_decoder.onnx_data", 20958208, "e9874d900dd4134ed60eab1e97910327c2419e0b2954485d8fd6e7f1a1470f47"),
+        ),
+        "Click or drag on a picture and it cuts out what you meant. Small and quick; runs on ONNX Runtime.",
+    ),
+    _sam_onnx(
+        "sam21-base-plus",
+        "SAM 2.1 Base Plus",
+        "sam2.1-hiera-base-plus-ONNX",
+        "bab18593f44e652f04cf18b60b3690f60e8996b0",
+        (
+            File("onnx/vision_encoder.onnx", 702836, "6fd992cf796e6ad5a29f3b92a127f2ce33f7f320d63c8b3f02bf3775f5f692f4"),
+            File("onnx/vision_encoder.onnx_data", 305746496, "f8a5f1b14d02eb7ed3b3576ad6774b8ebcfef6cc20674d5f316d6144c60a08a5"),
+            File("onnx/prompt_encoder_mask_decoder.onnx", 213114, "f39eeec20243ed1c8f2cd013812e77813d937ddbc800fa4bc703761adc7e63cd"),
+            File("onnx/prompt_encoder_mask_decoder.onnx_data", 20958208, "445cd3f72a218815db10e336f4f1c46a6eb2713a0160a85af5365134607f32a7"),
+        ),
+        "Cleaner edges on hair and fine detail than Tiny; recommended with 12 GB of memory or more.",
+    ),
+    _sam_torch(
+        "sam21-tiny-video",
+        "SAM 2.1 Tiny for video",
+        "sam2.1-hiera-tiny",
+        "de431c4043854a71d8101e17995dfe596bf101a5",
+        File("sam2.1_hiera_tiny.pt", 156008466, "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"),
+        "configs/sam2.1/sam2.1_hiera_t.yaml",
+        "Follows a mask from one frame through a video, frame by frame with SAM 2.1's memory. Needs the torch runtime.",
+    ),
+    _sam_torch(
+        "sam21-base-plus-video",
+        "SAM 2.1 Base Plus for video",
+        "sam2.1-hiera-base-plus",
+        "b7320756a13354e7530a63935656d35b2f91a290",
+        File("sam2.1_hiera_base_plus.pt", 323606802, "a2345aede8715ab1d5d31b4a509fb160c5a4af1970f199d9054ccfb746c004c5"),
+        "configs/sam2.1/sam2.1_hiera_b+.yaml",
+        "Video tracking that holds on through faster motion and occlusion. Needs the torch runtime and is slow on a CPU.",
     ),
 )
 
