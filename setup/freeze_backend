@@ -55,6 +55,7 @@ PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm 
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
   --add-data "$src/frontend/dist${sep}frontend_dist" --add-data "$src/skills${sep}skills" --add-data "$src/backend/vendor${sep}vendor" \
   --add-data "$src/backend/app/video/shims${sep}app/video/shims" \
+  --add-data "$src/backend/app/geometry/shims${sep}app/geometry/shims" --add-data "$src/integrations${sep}integrations" \
   --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn \
   ${extra[@]+"${extra[@]}"} \
   "$src/backend/formdepth_engine.py"
