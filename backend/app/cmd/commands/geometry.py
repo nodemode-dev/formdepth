@@ -1,4 +1,5 @@
 from app.cmd.adjust_params import PARAMS as ADJUST
+from app.cmd.mask_params import PARAMS as MASK
 from app.cmd.registry import CommandError, Param, command
 
 
@@ -19,9 +20,11 @@ from app.cmd.registry import CommandError, Param, command
         Param("colour_map", "string", "The colour map when colour is map.", False, 40),
         Param("metric", "boolean", "Place points in metres when the result is metric. Default false.", False),
         *ADJUST,
+        *MASK,
     ),
 )
-def export_geometry(doc, item: str, result: str, folder: str, kind: str = "mesh", format: str = "glb", step: int = 2, scale: float = 0.3, edge: float = 0.08, colour: str = "picture", colour_map: str = "", metric: bool = False, **settings) -> dict:
+def export_geometry(doc, item: str, result: str, folder: str, kind: str = "mesh", format: str = "glb", step: int = 2, scale: float = 0.3, edge: float = 0.08, colour: str = "picture", colour_map: str = "", metric: bool = False,
+                    mask: str = "", mask_mode: str = "subject", fit: bool = False, **settings) -> dict:
     from pathlib import Path
 
     from app.depth import adjust, colour as maps, develop, images, normalise
@@ -44,14 +47,20 @@ def export_geometry(doc, item: str, result: str, folder: str, kind: str = "mesh"
             raise ProjectError("%s was made before raw values were kept; make it again." % result)
         depth = develop.load(found)
         unit, _ = normalise.unit(depth, bool(found.get("nearWhite", True)))
+        from app.masks import apply as masking
+
+        cut = masking.cut_for(item, mask.strip(), mask_mode.strip() or "subject", fit, depth.size)
+        if cut is not None and cut.fit:
+            unit = masking.fit_unit(unit, cut)
         shaped = adjust.apply(unit, adjust.Settings.of(settings))
         picture = images.read(store.source(item))
         rgb = picture.rgb if colour == "picture" else maps.apply(shaped, colour_map or "Spectral_r") if colour == "map" else None
         metres = depth.values if metric and found.get("unit") == "metres" else None
         if metric and metres is None:
             raise ProjectError("%s is not metric; use a metric model or leave metric off." % result)
-        shape = relief.build(shaped, rgb, step, scale, edge, kind == "mesh", metres, picture.focal_px)
-        name = "%s_%s_%s.%s" % (Path(entry["name"]).stem or item, result.replace("@", "-"), "relief" if kind == "mesh" else "points", format)
+        shape = relief.build(shaped, rgb, step, scale, edge, kind == "mesh", metres, picture.focal_px, cut.weight if cut is not None else None)
+        tail = "" if cut is None else "_%s-%s" % (mask.strip(), cut.mode)
+        name = "%s_%s_%s%s.%s" % (Path(entry["name"]).stem or item, result.replace("@", "-"), "relief" if kind == "mesh" else "points", tail, format)
         path = writers.write(format, Path(folder).expanduser() / name, shape)
     except (ValueError, ProjectError, OSError) as exc:
         raise CommandError(str(exc))
