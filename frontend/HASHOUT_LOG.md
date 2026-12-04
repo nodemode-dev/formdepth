@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The pictures move to a filmstrip under the viewer, videos show their first frame · 0.4.0 (src/ui/workspace.ts, src/styles/workspace.css, src/io/depth-api.ts)
+
+FormLit keeps its photos in a filmstrip across the foot of the window, which leaves the full height to the picture and the panels. The Depth module's grid is now named areas: the run bar across the top, the stage and the 300-pixel results column, and a 112-pixel filmstrip across the bottom with a label and count on its left. Each cell is a fixed 126 by 96 (a 116 by 70 thumbnail and the name), so a long name or a new picture never changes any height; the remove button sits over the thumbnail's corner. Left and right arrows move along the strip as up and down did. A video's thumbnail is its first frame, from the new frame route, since its copy is a video the page cannot decode as a picture. The window's API module gained `frame`, `depthFrame` and a `smooth` radius on `preview`, and the item type its video fields.
+
 ## The main area holds modules switched from the top bar, and the template's command column is gone · 0.4.0 (src/ui/modules.ts, src/ui/workspace.ts, src/main.ts, src/styles/studio.css, src/styles/tokens.css, index.html; removed src/ui/side-panel.ts, src/styles/panel.css)
 
 FormLit switches Library and Develop with a pill at the right of its top bar; FormDepth now does the same for its modules. `registerModule` gives a module its own section in the main area (all stacked in one box, only one shown, never rebuilt), a button in the switcher at the head of the top bar's tools, and a command with Ctrl or Cmd and its number, and the last module shown is kept. The workspace of 0.3.0 is the Depth module; Library, Video and 3D join as they are built. The template's list of commands in a left column took 264 pixels from every module and duplicated the palette (Ctrl or Cmd plus K finds and runs every command), so the column's width is now zero and the column hidden; its module and stylesheet are removed. Home still covers the main area as before.

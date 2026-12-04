@@ -11,15 +11,15 @@ const SELECTED_KEY = 'formdepth.selectedItem';
 
 const VIEW = `<div class="ui-ws">
 <div class="ui-ws-bar"></div>
-<aside class="ui-ws-strip" aria-label="Pictures">
-<div class="ui-ws-strip-head"><span class="ui-ws-strip-title">Pictures</span><span class="ui-ws-strip-count">0</span></div>
-<div class="ui-ws-items" role="listbox" aria-label="Pictures in the project"></div>
-<p class="ui-ws-strip-empty">Drop pictures anywhere on the window, or choose them below.</p>
-</aside>
 <section class="ui-ws-stage" aria-label="Viewer">
 <div class="ui-ws-empty">${icon('depth')}<span class="ui-ws-empty-title">No picture yet</span><span class="ui-ws-empty-text">Drop PNG, JPEG, WebP, BMP or TIFF pictures on the window to start a project. Each gets its depth map from the model you pick above.</span></div>
 </section>
 <aside class="ui-ws-side" aria-label="Results"></aside>
+<aside class="ui-ws-strip" aria-label="Filmstrip">
+<div class="ui-ws-strip-head"><span class="ui-ws-strip-title">Filmstrip</span><span class="ui-ws-strip-count">0</span></div>
+<div class="ui-ws-items" role="listbox" aria-orientation="horizontal" aria-label="Pictures and videos in the project"></div>
+<p class="ui-ws-strip-empty">Drop pictures or videos anywhere on the window, or press Ctrl+O.</p>
+</aside>
 </div>`;
 
 const ITEM = `<div class="ui-ws-item" role="option" aria-selected="false" tabindex="-1">
@@ -54,7 +54,7 @@ function loadThumb(node: HTMLElement, item: ProjectItem): void {
   img.dataset.item = item.id;
   const known = thumbs.get(item.id);
   if (known) { img.src = known; return; }
-  void depthApi.source(item.id).then(async (b) => {
+  void (item.kind === 'video' ? depthApi.frame(item.id, 0) : depthApi.source(item.id)).then(async (b) => {
     const url = URL.createObjectURL(b);
     const probe = new Image();
     probe.src = url;
@@ -132,10 +132,11 @@ onShellMounted(() => {
   });
 
   list.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+    if (!forward && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft') return;
     const items = projectStore.snapshot.items;
     const at = items.findIndex((i) => i.id === selected);
-    const next = items[Math.max(0, Math.min(items.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))];
+    const next = items[Math.max(0, Math.min(items.length - 1, at + (forward ? 1 : -1)))];
     if (!next) return;
     e.preventDefault();
     select(next.id);

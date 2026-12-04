@@ -7,7 +7,10 @@ export interface ModelEntry {
   files: ModelFile[]; summary: string; inputSize: number; metric: boolean; note: string;
   installed: boolean; have: number; folder: string; accepted: boolean; downloading: boolean;
 }
-export interface ProjectItem { id: string; name: string; file: string; width: number; height: number; added: string }
+export interface ProjectItem {
+  id: string; name: string; file: string; width: number; height: number; added: string;
+  kind?: 'picture' | 'video'; fps?: number; frames?: number; duration?: number; codec?: string;
+}
 export interface DepthResultEntry {
   id: string; model: string; files: Record<string, string>; kind: string; unit: string; low: number; high: number;
   filled: number; seconds: number; inputSize: number; size: number[]; preview: string; nearWhite: boolean; at: string;
@@ -56,7 +59,9 @@ export const depthApi = {
   upload,
   removeItem: (item: string): Promise<unknown> => run('project.remove', { item }),
   source: (item: string): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/source`),
-  preview: (item: string, result: string): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/results/${encodeURIComponent(result)}/preview`),
+  preview: (item: string, result: string, smooth = 0): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/results/${encodeURIComponent(result)}/preview${smooth > 0 ? `?smooth=${smooth}` : ''}`),
+  frame: (item: string, index: number): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/frames/${index}`),
+  depthFrame: (item: string, result: string, index: number): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/results/${encodeURIComponent(result)}/frames/${index}`),
   colourMaps: async (): Promise<ColourMap[]> => (await run<{ maps: ColourMap[] }>('depth.colour_maps')).maps,
   depthRun: (params: Record<string, unknown>): Promise<{ job: string }> => run('depth.run', params),
   depthStop: (): Promise<unknown> => run('depth.stop'),
