@@ -19,6 +19,7 @@ FormDepth turns a picture's depth into geometry and hands it to 3D apps on the s
 | Getting the add-on into Blender, its preferences, finding FormDepth | `sub-skills/install-addon/SUB-SKILL.md` |
 | Choosing plane, mesh or points, sending, and bringing it in with Import Latest, Import Project Item or Live | `sub-skills/send-and-import/SUB-SKILL.md` |
 | FormSculpt's GoF folder, its targets and FormSurface | `sub-skills/formsculpt-gof/SUB-SKILL.md` |
+| A send that does not arrive, the wrong size, axis or camera, invisible points | `sub-skills/troubleshooting/SUB-SKILL.md` |
 
 ## Core loop
 
