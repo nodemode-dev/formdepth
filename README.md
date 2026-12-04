@@ -40,22 +40,31 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-## What works in 0.3.0
+## What works in 0.4.0
 
-0.3.0 makes depth maps from pictures. **Models** on Home lists ten models from their publishers' Hugging Face repositories, each pinned to one revision and checked by SHA-256: Depth Anything V2 Small (on ONNX Runtime, no PyTorch needed) and the Depth Anything 3 family (Small, Base, Large 1.1, Mono Large, Metric Large in metres) are free to use; V2 Base and Large, DA3 Giant 1.1 and Nested Giant Large 1.1 are CC BY-NC 4.0 and download only after you tick their licence box. Downloads resume after a stop and keep nothing that fails its hash.
+0.4.0 is the studio: the workspace becomes four modules in one window, switched from the top bar or with Ctrl or Cmd and 1 to 4, laid out the way FormLit's and FormTools' are, with folding, reorderable sections and sliders you can type into.
 
-Drop pictures anywhere on the window and the **workspace** keeps them in a strip, makes each one's depth map with the model you pick, and shows it on a canvas you can zoom and drag: depth, picture, a wipe between them or the two side by side, in any of 170 colour maps, with a histogram. Each map is written as a 16-bit PNG from 0 to 65535 and a float32 TIFF from 0 to 1, and on request an 8-bit PNG, a colour PNG or an EXR of the model's own values (metres for the metric models). Paths in any language work. The same runs are commands: `./formdepth cli depth run photo.jpg --model da3-small` writes the files beside the picture without opening the window, and an agent can do all of it over MCP except accept a licence. [`docs/MANUAL.md`](docs/MANUAL.md) walks through each part.
+- **Depth** has a navigator, twelve presets and the depth maps on the left; the stage with Depth, Picture, Wipe and Side under it; and on the right **Adjust** (smoothing that keeps edges, near and far points, gamma, contrast, brightness, levels, invert), **Develop and send** (write the adjusted map again from the run's raw values, also through the nineteen Default colour maps or every map once, as Upgraded-Depth-Anything-V2 did), the colour maps in a Default nineteen and a Full list, the histogram and Export.
+- **Library** is a grid of the project's pictures and videos with a filter, a sort and a size slider.
+- **Video** plays a clip beside its depth with a FormVFX-style transport and timeline: timecode, in and out points, scrubbing, picture and depth tracks and a cached-frame bar. It runs depth over the range, steadied from frame to frame so it does not flicker, and exports a depth MP4 (grey or through a colour map), a 16-bit or 8-bit PNG sequence or EXR frames. Video needs FFmpeg, which you install; FormDepth never bundles it.
+- **3D** raises the shown map, or the video's current frame, into a relief mesh, a wireframe or a point cloud you can turn about, coloured from the picture, the colour map or grey, and writes GLB, PLY or OBJ, in metres from the metric models.
+- **FormVFX, both ways:** send a depth map, a colour map, the picture or a whole depth sequence into the open FormVFX composition (FormVFX asks you first), and take FormVFX's finished renders back into the project to give them depth.
 
-Masks, video and 3D arrive in the versions that follow:
+**Models** on Home lists ten models from their publishers' Hugging Face repositories, each pinned to one revision and checked by SHA-256: Depth Anything V2 Small (on ONNX Runtime, no PyTorch needed) and the Depth Anything 3 family (Small, Base, Large 1.1, Mono Large, Metric Large in metres) are free to use; V2 Base and Large, DA3 Giant 1.1 and Nested Giant Large 1.1 are CC BY-NC 4.0 and download only after you tick their licence box. Downloads resume after a stop and keep nothing that fails its hash.
+
+Drop pictures or videos anywhere on the window and the **workspace** keeps them in a strip, makes each one's depth map with the model you pick, and shows it on a canvas you can zoom and drag: depth, picture, a wipe between them or the two side by side, in any of 170 colour maps, with a histogram. Each map is written as a 16-bit PNG from 0 to 65535 and a float32 TIFF from 0 to 1, and on request an 8-bit PNG, a colour PNG or an EXR of the model's own values (metres for the metric models). Paths in any language work. The same runs are commands: `./formdepth cli depth run photo.jpg --model da3-small` writes the files beside the picture without opening the window, and an agent can do all of it over MCP except accept a licence. [`docs/MANUAL.md`](docs/MANUAL.md) walks through each part.
+
+Masks, geometry and the other apps arrive in the versions that follow:
 
 | Version | What it brings |
 | --- | --- |
 | 0.1.0 | the starting point: the Form app template made into FormDepth, with its name, ports, identifier, licence and icon |
 | 0.2.0 | the Form look: Home, Preferences on its wire, sixteen themes including AMOLED Black, the menu fix |
-| 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit, float TIFF and EXR output, 170 colour maps (this version) |
-| 0.4.0 | SAM 2.1 masks and video depth |
-| 0.5.0 | MoGe-2 geometry, the Blender add-on, the FormSculpt and FormVis hand-offs |
-| 0.6.0 | every operation as an MCP tool, and FormDepth's own skill packs |
+| 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit, float TIFF and EXR output, 170 colour maps |
+| 0.4.0 | the studio: Depth, Library, Video and 3D modules, adjustments and developing, video depth and export, relief meshes and point clouds, FormVFX both ways (this version) |
+| 0.5.0 | SAM 2.1 masks on pictures and through video |
+| 0.6.0 | MoGe-2 geometry and normals, the Blender add-on, the FormSculpt and FormVis hand-offs |
+| 0.7.0 | every operation as an MCP tool, and FormDepth's own agents |
 
 ## Quick start
 
@@ -70,7 +79,7 @@ cd formdepth
 ./formdepth               # the window at http://localhost:5294
 ```
 
-`install-ml --index-url <PyTorch index>` picks PyTorch's CUDA or CPU build. On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
+`install-ml --index-url <PyTorch index>` picks PyTorch's CUDA or CPU build. Video needs FFmpeg on your PATH (`brew install ffmpeg`, `sudo apt install ffmpeg`, or `winget install ffmpeg`); `FORMDEPTH_FFMPEG` and `FORMDEPTH_FFPROBE` point at other copies. On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
 
 | Service | Address | Notes |
 | --- | --- | --- |
@@ -90,15 +99,16 @@ The desktop app: `./formdepth install-desktop`, then `./formdepth desktop dev` t
 ./formdepth agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formdepth-harness`, for changing this code, and `formdepth-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the workspace, each tab connected to this engine. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formdepth-harness`, for changing this code, and `formdepth-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the workspace, each tab connected to this engine. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `ffmpeg_missing`, `formvfx_not_running`. While it runs, the engine says where it is in `engine.json` in its data folder, which is how FormVFX and agents find it.
 
 ## What FormDepth sends over the network
 
-Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it. The one exception is a model you choose to download: when you press its Download (or an agent asks and you allow it), FormDepth fetches its files from the publisher's Hugging Face repository at the pinned revision and checks each against its SHA-256. A your-choice model is never fetched before you accept its licence.
+Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it. The one exception is a model you choose to download: when you press its Download (or an agent asks and you allow it), FormDepth fetches its files from the publisher's Hugging Face repository at the pinned revision and checks each against its SHA-256. A your-choice model is never fetched before you accept its licence. The FormVFX link talks only to a FormVFX on this computer, at 127.0.0.1.
 
 ## Under the hood
 
-- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default.
+- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and layers from one tokens file, dark by default. Modules register themselves; the 3D module uses three.js, loaded the first time it is shown.
+- **Video:** FFmpeg and FFprobe, found on your computer and run as separate programs; frames are read once into the project.
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
