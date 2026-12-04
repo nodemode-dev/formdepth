@@ -5,6 +5,7 @@ import { adjustSettings } from './adjust-panel';
 import { q, setAttr, setClass, setDisabled, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
+import { maskChoice } from './mask-state';
 import { arrange, Panel } from './panel';
 import { projectStore } from './project-store';
 import { onSelect, selectedItem, shownResult } from './workspace';
@@ -66,10 +67,13 @@ onShellMounted(({ hosts }) => {
     const colourMap = stored('formdepth.colourMap') ?? '';
     const params: Record<string, unknown> = { item, result, formats: formats.join(','), maps, ...adjustSettings() };
     if (colourMap && colourMap !== 'gray') params.colour_map = colourMap;
+    const cut = maskChoice(item);
+    if (cut) Object.assign(params, cut);
+    const through = cut ? ` through ${projectStore.masks(item).find((m) => m.id === cut.mask)?.name ?? cut.mask} (${cut.mask_mode})` : '';
     setDisabled(develop, true);
-    setText(note, 'Developing');
+    setText(note, `Developing${through}`);
     void depthApi.develop(params)
-      .then((r) => { const n = Object.keys(r.developed.files).length; setText(note, `${n} ${n === 1 ? 'file' : 'files'} in ${r.developed.seconds.toFixed(1)} s, in the result's developed folder`); })
+      .then((r) => { const n = Object.keys(r.developed.files).length; setText(note, `${n} ${n === 1 ? 'file' : 'files'}${through} in ${r.developed.seconds.toFixed(1)} s, in the result's developed folder`); })
       .catch((err: unknown) => { setText(note, 'Not developed'); noticeError(err); })
       .finally(paint);
   });
