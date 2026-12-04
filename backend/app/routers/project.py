@@ -3,7 +3,7 @@ from urllib.parse import unquote
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 from app.project.store import MAX_BYTES, ProjectError, project
 
@@ -50,7 +50,7 @@ def source(item: str) -> FileResponse:
 
 
 @router.get("/project/items/{item}/results/{result}/preview")
-def preview(item: str, result: str) -> FileResponse:
+async def preview(item: str, result: str, smooth: float = 0.0):
     made = project().snapshot()["results"].get(item, [])
     entry = next((r for r in made if r["id"] == result), None)
     if entry is None:
@@ -58,4 +58,31 @@ def preview(item: str, result: str) -> FileResponse:
     path = Path(entry["preview"])
     if project().item_dir(item) not in path.parents:
         raise HTTPException(status_code=404, detail="That preview is not in the project.")
-    return _file(path)
+    if smooth <= 0:
+        return _file(path)
+    if smooth > 24:
+        raise HTTPException(status_code=422, detail="smooth is from 0 to 24.")
+    key = (item, result, entry.get("at", ""), round(smooth, 2))
+    data = _smoothed.get(key)
+    if data is None:
+        data = await run_in_threadpool(_smooth_preview, entry, smooth)
+        if len(_smoothed) >= 16:
+            _smoothed.clear()
+        _smoothed[key] = data
+    return Response(data, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+_smoothed: dict = {}
+
+
+def _smooth_preview(entry: dict, smooth: float) -> bytes:
+    import cv2
+    import numpy as np
+
+    from app.depth import adjust, develop, normalise
+
+    if not entry.get("raw") or not Path(entry["raw"]).is_file():
+        raise HTTPException(status_code=409, detail="This depth map was made before raw values were kept; make it again to smooth it.")
+    unit, _ = normalise.unit(develop.load(entry), bool(entry.get("nearWhite", True)))
+    ok, png = cv2.imencode(".png", np.round(adjust.smooth(unit, smooth) * 255.0).astype(np.uint8))
+    return png.tobytes()
