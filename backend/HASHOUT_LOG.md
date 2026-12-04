@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## depth.normals and depth.camera · 0.6.0 (app/cmd/commands/normals.py, app/depth/writers.py)
+
+`depth.normals` writes `<stem>_normal_<style>.png` into the result's `developed` folder, where developed files already live, and records it on the result as `normalMap` (file, style, bits, the source used and when), so the window and the bridges can find it without asking again. `source` auto takes the model's normals when the result has them and works them out from the depth otherwise; model refuses a result without them rather than quietly falling back. A relative map's normals come from its near-white unit map, whatever way round the result shows it, because the relief needs near points high. The PNG is RGB at 16 bits by default (8 on request) through OpenCV, which wants BGR, hence the turn in `normal_png`. `depth.camera` is read only and goes through the same camera every export uses, reading the picture's EXIF only when the result has no camera of its own.
+
 ## A relief's normals face the viewer by their own z · 0.6.0 (app/geometry/normals.py)
 
 The first normal map from a relative result (V2 Small on the cat) had olive patches across the subject: whole regions turned away. A relief's points are in picture units from the top-left corner, not around a camera, so the "face the camera" test (the normal against the point's direction) flipped any normal whose point lay off to one side. A metric map keeps that test, since its points are in camera space; a relief now faces the viewer by its normal's own depth component, which is right for a surface seen straight on. The second map was clean.
