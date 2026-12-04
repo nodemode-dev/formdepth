@@ -3,6 +3,7 @@ import { depthApi } from '../io/depth-api';
 import { adjustSettings, onAdjust } from './adjust-panel';
 import { q, setAttr, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
+import { greyOf, maskChoice, onMasks } from './mask-state';
 import { onModule, registerModule } from './modules';
 import { projectStore } from './project-store';
 import type { ReliefOptions, ReliefScene, Shape, Tint, View } from './relief-scene';
@@ -100,7 +101,12 @@ onShellMounted(() => {
     return loading;
   };
 
-  const sourceKey = (s: Source | null): string => s ? `${s.item}|${s.result}|${s.frame}|${adjustSettings().smooth}` : '';
+  const sourceKey = (s: Source | null): string => {
+    if (!s) return '';
+    const cut = maskChoice(s.item);
+    const m = cut ? projectStore.masks(s.item).find((r) => r.id === cut.mask) : undefined;
+    return `${s.item}|${s.result}|${s.frame}|${adjustSettings().smooth}|${cut ? `${cut.mask}:${cut.mask_mode}:${m?.at}:${m?.grow}:${m?.feather}:${m?.invert}:${m?.track?.seconds ?? ''}` : ''}`;
+  };
 
   const options = (): ReliefOptions => ({
     shape: shapeOptions.shape, step: shapeOptions.step, scale: shapeOptions.scale, edge: shapeOptions.edge,
@@ -140,9 +146,21 @@ onShellMounted(() => {
     if (wanted !== key) return;
     const grey = new Uint8Array(w * h);
     for (let i = 0, j = 0; i < grey.length; i++, j += 4) grey[i] = d[j];
-    sc.setInput({ grey, rgb: p, width: w, height: h });
+    const cut = maskChoice(s.item);
+    let keep: Uint8Array | null = null;
+    if (cut) {
+      const alphaBlob = await (s.video ? depthApi.maskFrame(s.item, cut.mask, s.frame) : depthApi.maskFile(s.item, cut.mask, 'alpha')).catch(() => null);
+      if (wanted !== key) return;
+      if (alphaBlob) {
+        const { alpha } = await greyOf(alphaBlob, w, h);
+        keep = new Uint8Array(alpha.length);
+        for (let i = 0; i < alpha.length; i++) keep[i] = cut.mask_mode === 'background' ? 255 - alpha[i] : alpha[i];
+      }
+    }
+    sc.setInput({ grey, rgb: p, width: w, height: h, keep });
     loadedKey = key;
-    setText(sourceNote, `${item.name}${s.video ? ` · frame ${s.frame}` : ''} · ${s.result}`);
+    const maskName = cut ? projectStore.masks(s.item).find((m) => m.id === cut.mask)?.name ?? cut.mask : '';
+    setText(sourceNote, `${item.name}${s.video ? ` · frame ${s.frame}` : ''} · ${s.result}${cut ? ` · ${keep ? '' : 'no frame of '}${maskName} (${cut.mask_mode})` : ''}`);
     rebuild();
   };
 
@@ -164,6 +182,7 @@ onShellMounted(() => {
   onModule((id) => { if (id === '3d') void load(); else if (scene) scene.spin = false; });
   onShapeOptions(() => { paintTools(); if (shown()) queueBuild(); });
   onAdjust(() => { if (shown()) void load(); });
+  onMasks(() => { if (shown()) void load(); });
   viewer()?.onChange(() => { if (shown()) queueBuild(); });
   onSelect(() => { if (shown()) void load(); });
   onResult(() => { if (shown()) void load(); });

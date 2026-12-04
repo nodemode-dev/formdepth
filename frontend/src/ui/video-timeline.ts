@@ -1,4 +1,7 @@
+import { live } from '../io/live';
 import { el, q, setText } from './dom';
+import { onMasks, selectedMask } from './mask-state';
+import { projectStore } from './project-store';
 import { icon } from './icons';
 import { timecode } from './timecode';
 import { onVideoMounted } from './video-module';
@@ -8,6 +11,7 @@ import {
 
 const RULER_H = 28;
 const TRACK_H = 56;
+const MASK_H = 24;
 const GAP = 4;
 
 const VIEW = `<div class="st-tl">
@@ -15,12 +19,14 @@ const VIEW = `<div class="st-tl">
 <div class="st-tl-head-ruler"><button class="ui-icon-btn" type="button" data-tl="fit" title="Fit the whole clip (\\)" aria-label="Fit the whole clip">${icon('fold')}</button><span class="st-note st-tl-range"></span></div>
 <div class="st-tl-label">${icon('image')}<span>Picture</span></div>
 <div class="st-tl-label">${icon('depth')}<span>Depth</span></div>
+<div class="st-tl-label">${icon('image')}<span>Mask</span></div>
 </div>
 <div class="st-tl-body"><canvas class="st-tl-canvas" title="Click or drag to move the playhead. Drag the orange ends on the ruler to set the range that plays, runs and exports. Wheel to scroll, Ctrl or Cmd and wheel to zoom"></canvas></div>
 </div>`;
 
 interface Progress { first: number; done: number; last: number }
 let progress: Progress | null = null;
+let tracking: { mask: string; first: number; done: number } | null = null;
 let redraw: () => void = () => undefined;
 
 export function setRunProgress(p: Progress | null): void { progress = p; redraw(); }
@@ -65,6 +71,45 @@ onVideoMounted(({ timeline }) => {
       if (bmp) g.drawImage(bmp, x, y, Math.min(tw, W - x), TRACK_H);
       else void (depth ? wantDepth(n) : wantPicture(n));
     }
+  };
+
+  const drawMask = (y: number, accent: string, muted: string): void => {
+    const item = video.item;
+    g.fillStyle = css('--bg-tertiary', '#121114');
+    g.fillRect(0, y, W, MASK_H);
+    if (!item) return;
+    const m = projectStore.masks(item.id).find((r) => r.id === selectedMask(item.id));
+    g.font = `11px ${css('--font-ui', 'system-ui')}`;
+    g.textBaseline = 'middle';
+    if (!m) {
+      g.fillStyle = muted;
+      g.fillText('No mask: draw one on a paused frame in the Masks section', 10, y + MASK_H / 2);
+      return;
+    }
+    if (m.track) {
+      const a = xOf(m.track.first);
+      const b = xOf(m.track.last + 1);
+      g.fillStyle = css('--accent-soft', 'rgba(249,115,22,0.22)');
+      g.fillRect(a, y + 4, Math.max(1, b - a), MASK_H - 8);
+      g.strokeStyle = accent;
+      g.lineWidth = 1;
+      g.strokeRect(a + 0.5, y + 4.5, Math.max(1, b - a - 1), MASK_H - 9);
+    }
+    if (tracking && tracking.mask === m.id) {
+      g.fillStyle = accent;
+      g.fillRect(xOf(tracking.first), y + MASK_H - 4, Math.max(0, xOf(tracking.first + tracking.done) - xOf(tracking.first)), 4);
+    }
+    const dx = xOf(m.frame) + Math.max(0, pps / 2);
+    g.fillStyle = accent;
+    g.beginPath();
+    g.moveTo(dx, y + 3);
+    g.lineTo(dx + 6, y + MASK_H / 2);
+    g.lineTo(dx, y + MASK_H - 3);
+    g.lineTo(dx - 6, y + MASK_H / 2);
+    g.fill();
+    g.fillStyle = muted;
+    const label = m.track ? `${m.name} · followed ${m.track.first} to ${m.track.last}` : `${m.name} · drawn on frame ${m.frame}`;
+    g.fillText(label, Math.max(4, Math.min(W - 220, dx + 10)), y + MASK_H / 2);
   };
 
   const draw = (): void => {
@@ -112,11 +157,13 @@ onVideoMounted(({ timeline }) => {
       g.fillRect(a, dY + TRACK_H - 4, Math.max(0, b - a), 4);
     }
     const shade = css('--bg-scrim', 'rgba(0,0,0,0.5)');
-    g.fillStyle = shade;
     const inX = xOf(video.inPoint);
     const outX = xOf(video.outPoint + 1);
-    if (inX > 0) g.fillRect(0, tY, inX, TRACK_H * 2 + GAP);
-    if (outX < W) g.fillRect(outX, tY, W - outX, TRACK_H * 2 + GAP);
+    const mY = dY + TRACK_H + GAP;
+    drawMask(mY, accent, muted);
+    g.fillStyle = shade;
+    if (inX > 0) g.fillRect(0, tY, inX, TRACK_H * 2 + MASK_H + GAP * 2);
+    if (outX < W) g.fillRect(outX, tY, W - outX, TRACK_H * 2 + MASK_H + GAP * 2);
 
     g.fillStyle = css('--bg-secondary', '#17151b');
     g.fillRect(0, 0, W, RULER_H);
@@ -245,5 +292,12 @@ onVideoMounted(({ timeline }) => {
     redraw();
   });
   frames.onLoaded(() => redraw());
+  onMasks(() => redraw());
+  projectStore.onChange(() => redraw());
+  live.on('mask', (msg) => {
+    const s = String(msg.status ?? '');
+    tracking = s === 'running' || s === 'frame' ? { mask: String(msg.mask), first: Number(msg.first ?? 0), done: Number(msg.frame ?? 0) } : null;
+    redraw();
+  });
   size();
 });

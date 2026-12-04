@@ -7,7 +7,7 @@ ITEM = Param("item", "string", "The item's id, as project.list gives it (for exa
 @command(
     "project.list",
     "List Pictures",
-    "List the project's pictures with their size, and the depth results made for each (model, input size, files, range).",
+    "List the project's pictures and videos with their size, the depth results made for each (model, input size, files, range) and their masks (prompts, shape, the frames a video mask was followed through).",
     read_only=True,
 )
 def list_items(doc) -> dict:

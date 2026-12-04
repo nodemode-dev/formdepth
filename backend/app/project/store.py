@@ -17,6 +17,7 @@ MAX_ITEMS = 500
 MAX_BYTES = 200 * 1024 * 1024
 MAX_VIDEO_BYTES = 8 * 1024 * 1024 * 1024
 NAME_MAX = 120
+MARK = "/project/items/"
 
 
 class ProjectError(ValueError):
@@ -29,8 +30,10 @@ class Project:
         self.lock = threading.RLock()
         self.items: list[dict] = []
         self.results: dict[str, list[dict]] = {}
+        self.masks: dict[str, list[dict]] = {}
         self.revision = 0
         self.next_id = 1
+        self.next_mask = 1
         self.load()
 
     def load(self) -> None:
@@ -42,13 +45,26 @@ class Project:
             return
         self.items = [i for i in data.get("items", []) if isinstance(i, dict) and "id" in i and "file" in i]
         results = data.get("results")
-        self.results = results if isinstance(results, dict) else {}
+        self.results = self._rebase(results) if isinstance(results, dict) else {}
+        masks = data.get("masks")
+        self.masks = self._rebase(masks) if isinstance(masks, dict) else {}
         self.revision = int(data.get("revision") or 0)
         self.next_id = max(int(data.get("next") or 1), 1)
+        self.next_mask = max(int(data.get("nextMask") or 1), 1)
+
+    def _rebase(self, value):
+        if isinstance(value, dict):
+            return {k: self._rebase(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self._rebase(v) for v in value]
+        if isinstance(value, str) and MARK in value.replace("\\", "/"):
+            tail = value.replace("\\", "/").rsplit(MARK, 1)[1]
+            return str(self.folder / "items" / Path(*tail.split("/")))
+        return value
 
     def _save(self) -> None:
         self.revision += 1
-        body = {"format": FORMAT, "version": 1, "revision": self.revision, "next": self.next_id, "items": self.items, "results": self.results}
+        body = {"format": FORMAT, "version": 1, "revision": self.revision, "next": self.next_id, "nextMask": self.next_mask, "items": self.items, "results": self.results, "masks": self.masks}
         self.folder.mkdir(parents=True, exist_ok=True)
         target = self.folder / FILE_NAME
         temp = target.with_name(FILE_NAME + ".part")
@@ -58,7 +74,7 @@ class Project:
 
     def snapshot(self) -> dict:
         with self.lock:
-            return {"revision": self.revision, "items": copy.deepcopy(self.items), "results": copy.deepcopy(self.results), "folder": str(self.folder)}
+            return {"revision": self.revision, "items": copy.deepcopy(self.items), "results": copy.deepcopy(self.results), "masks": copy.deepcopy(self.masks), "folder": str(self.folder)}
 
     def item(self, item_id: str) -> dict:
         with self.lock:
@@ -142,6 +158,7 @@ class Project:
             entry = self.item(item_id)
             self.items = [i for i in self.items if i["id"] != item_id]
             self.results.pop(item_id, None)
+            self.masks.pop(item_id, None)
             shutil.rmtree(self.item_dir(item_id), ignore_errors=True)
             self._save()
             return entry
@@ -151,7 +168,7 @@ class Project:
             count = len(self.items)
             for entry in self.items:
                 shutil.rmtree(self.item_dir(entry["id"]), ignore_errors=True)
-            self.items, self.results = [], {}
+            self.items, self.results, self.masks = [], {}, {}
             self._save()
             return count
 
@@ -163,6 +180,42 @@ class Project:
             self.results[item_id] = kept
             self._save()
             return copy.deepcopy(result)
+
+    def mask_dir(self, item_id: str) -> Path:
+        return self.item_dir(item_id) / "masks"
+
+    def new_mask_id(self) -> str:
+        with self.lock:
+            made = "m%d" % self.next_mask
+            self.next_mask += 1
+            return made
+
+    def mask(self, item_id: str, mask_id: str) -> dict:
+        with self.lock:
+            for record in self.masks.get(item_id, []):
+                if record["id"] == mask_id:
+                    return copy.deepcopy(record)
+        raise ProjectError("Item %s has no mask %s. project.list gives each item's masks." % (item_id, mask_id))
+
+    def put_mask(self, item_id: str, record: dict) -> dict:
+        with self.lock:
+            self.item(item_id)
+            kept = [m for m in self.masks.get(item_id, []) if m.get("id") != record["id"]]
+            at = next((i for i, m in enumerate(self.masks.get(item_id, [])) if m.get("id") == record["id"]), len(kept))
+            kept.insert(at, record)
+            self.masks[item_id] = kept
+            self._save()
+            return copy.deepcopy(record)
+
+    def drop_mask(self, item_id: str, mask_id: str) -> dict:
+        with self.lock:
+            record = self.mask(item_id, mask_id)
+            self.masks[item_id] = [m for m in self.masks.get(item_id, []) if m["id"] != mask_id]
+            if not self.masks[item_id]:
+                self.masks.pop(item_id)
+            shutil.rmtree(self.mask_dir(item_id) / mask_id, ignore_errors=True)
+            self._save()
+            return record
 
 
 _project: dict = {"value": None}

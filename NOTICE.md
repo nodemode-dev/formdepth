@@ -22,6 +22,7 @@ FormDepth was made from FormAnything's app template, which is FormCAD's skeleton
 | FormDeck (nodemode-dev/formdeck, `main` at 4b30451): the sixteen theme profiles, the accent swatches and the pre-paint theme boot; the home page's side panel, drop zone, sections and cards; the Preferences dialog with its floating section rail, the wire and port, the scroll spy and folding sections. Adapted as new files under FormDepth's names | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/theme-profiles.ts`, `frontend/index.html`, `frontend/src/ui/home.ts`, `frontend/src/styles/home.css`, `frontend/src/ui/preferences.ts`, `frontend/src/styles/prefs.css` |
 | FormLit (nodemode-dev/formlit, `main` at d669c8d): the slider (label, typed value, track with a fill from zero, fine drag with Shift, double-click to reset) and the collapsible, reorderable panel section of its Develop module, with their styles. Adapted as new files under FormDepth's names and tokens | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/slider.ts`, `frontend/src/ui/panel.ts`, `frontend/src/styles/studio.css` |
 | FormVFX (nodemode-dev/formVFX, `main` at 59ec923): the timecode and typed-time parsing of its `engine/time.ts`, rewritten to count frames, and the look of its timeline ruler (work-area bar, cached-frame marks, ticks with timecode labels, the playhead flag). Adapted as new files under FormDepth's names and tokens | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/timecode.ts`, `frontend/src/ui/video-timeline.ts` |
+| FormVis (nodemode-dev/formvis, `main` at 533884d): how its Object Selection feeds SAM 2.1's ONNX export (a 1024 square in ImageNet mean and deviation, points and a box scaled to it, a box alone with label -1, the best of three proposals, Core ML left out), and its choice of tiny by default and base-plus from 12 GB of memory. Rewritten for FormDepth's models | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `backend/app/masks/onnx_sam.py` |
 | FormVis 2.8.3 and 2.8.4 (nodemode-dev/formvis): the menu's cap under the bar and its more-below hint, as written up in FORM-MENU-OVERLAP-FIX 1.2.0 | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/menu.ts`, `frontend/src/styles/menu.css` |
 | FormAnything's app template 0.1.0 (the `kit/template` folder of nodemode-dev/formanything at 0.9.0), copied and renamed by its `kit/tools/formapp.py new` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | the whole first commit |
 
@@ -33,6 +34,8 @@ Source files copied unchanged, each folder with its own licence file beside it.
 | --- | --- | --- |
 | Depth Anything 3 0.1.1 (ByteDance-Seed/Depth-Anything-3, the `depth_anything_3` wheel on PyPI): the network definitions, their configs, the input and output processing and the small helpers they import; nothing else of the package (its command line, Gradio app, benchmarks, services and Gaussian rendering are left out, and so are its dependencies `evo` (GPL-3.0), open3d, gsplat and gradio) | Apache-2.0, Copyright (c) 2025 ByteDance Ltd. and/or its affiliates | `backend/vendor/depth_anything_3/` |
 | Depth Anything V2 (DepthAnything/Depth-Anything-V2, `main` at a561b84): the `depth_anything_v2` folder, the DPT head and the DINOv2 backbone it carries. The code is Apache-2.0; the weights of its Base and Large models are not, and are never bundled | Apache-2.0; the DINOv2 files Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/depth_anything_v2/` |
+| Video Depth Anything (DepthAnything/Video-Depth-Anything, `main` at 4f5ae23): the `video_depth_anything` folder without its streaming model, and `utils/util.py`, copied unchanged in the repository's own layout. Its `easydict` import is met by FormDepth's own four-line stand-in (`backend/app/video/shims/easydict.py`), so the LGPL-3.0 easydict package is not installed | Apache-2.0; the DINOv2 files Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/video_depth_anything_repo/` |
+| SAM 2 (facebookresearch/sam2, `main` at 2b90b9f): the `sam2` package's builder, image and video predictors, `modeling/`, `utils/` and the four SAM 2.1 configs, copied unchanged; its CUDA extension, training code, automatic mask generator, benchmark and SAM 2.0 configs are left out | Apache-2.0, Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/sam2/` |
 
 ### Model weights
 
@@ -50,6 +53,11 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | Depth Anything 3 Metric Large | depth-anything/DA3METRIC-LARGE at 4010e39 | Apache-2.0 | free to use |
 | Depth Anything 3 Giant 1.1 | depth-anything/DA3-GIANT-1.1 at 72ee9f8 | CC BY-NC 4.0 | your choice |
 | Depth Anything 3 Nested Giant Large 1.1 | depth-anything/DA3NESTED-GIANT-LARGE-1.1 at b2359bd | CC BY-NC 4.0 | your choice |
+| Video Depth Anything Small | depth-anything/Video-Depth-Anything-Small at 2568753 | Apache-2.0 (the Base and Large models are CC BY-NC 4.0 and not in the catalogue) | free to use |
+| SAM 2.1 Tiny (ONNX export) | onnx-community/sam2.1-hiera-tiny-ONNX at 814a066 | Apache-2.0, Meta's licence for SAM 2.1 (the export repository declares none of its own) | free to use |
+| SAM 2.1 Base Plus (ONNX export) | onnx-community/sam2.1-hiera-base-plus-ONNX at bab1859 | Apache-2.0, as above | free to use |
+| SAM 2.1 Tiny (checkpoint, for video) | facebook/sam2.1-hiera-tiny at de431c4 | Apache-2.0 | free to use |
+| SAM 2.1 Base Plus (checkpoint, for video) | facebook/sam2.1-hiera-base-plus at b732075 | Apache-2.0 | free to use |
 
 ### Window (frontend)
 
@@ -70,7 +78,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | numpy 2.5.3, pillow 13.0.0, opencv-python-headless 5.0.0.93, matplotlib 3.11.2, onnxruntime 1.29.0 | BSD-3-Clause, MIT-CMU (HPND), Apache-2.0 (its wheels carry FFmpeg as separate LGPL-2.1 libraries), Matplotlib License (PSF-based), MIT | `backend/requirements-ml.txt`, installed only by `install-ml` |
-| torch, torchvision, einops 0.8.2, addict 2.4.0, omegaconf 2.4.0 (with antlr4-python3-runtime and PyYAML), safetensors 0.8.0, imageio 2.38.2, tqdm 4.70.1 | BSD-3-Clause, BSD-3-Clause, MIT, MIT, BSD-3-Clause (BSD-3-Clause, MIT), Apache-2.0, BSD-2-Clause, MPL-2.0 AND MIT (installed unedited) | `backend/requirements-torch.txt`, installed only by `install-ml --torch` |
+| torch, torchvision, einops 0.8.2, addict 2.4.0, omegaconf 2.3.0 (with PyYAML), antlr4-python3-runtime 4.9.3, hydra-core 1.3.2, iopath 0.1.10 (with portalocker), safetensors 0.8.0, imageio 2.38.2, tqdm 4.70.1 | BSD-3-Clause, BSD-3-Clause, MIT, MIT, BSD-3-Clause (MIT), BSD-3-Clause, MIT, MIT (BSD-3-Clause), Apache-2.0, BSD-2-Clause, MPL-2.0 AND MIT (installed unedited) | `backend/requirements-torch.txt`, installed only by `install-ml --torch` |
 | FFmpeg and FFprobe | LGPL-2.1-or-later or GPL-2.0-or-later, by how the person's copy was built | not bundled and not linked: run as separate programs the person installs, found by `backend/app/video/ffmpeg.py` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 

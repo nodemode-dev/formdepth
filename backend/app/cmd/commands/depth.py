@@ -1,4 +1,5 @@
 from app.cmd.adjust_params import PARAMS as ADJUST
+from app.cmd.mask_params import PARAMS as MASK
 from app.cmd.registry import CommandError, Param, command
 from app.depth import runtime
 
@@ -59,9 +60,10 @@ def run(doc, model: str, items: str = "all", input_size: int = 0, formats: str =
         Param("formats", "string", "Files to write, separated by commas: png16, png8, tiff32, exr, colour. Default png16,tiff32.", False, 80),
         Param("colour_map", "string", "The colour map for the colour format, from depth.colour_maps. Default Spectral_r.", False, 40),
         Param("maps", "string", "Also write the map through every colour map of a group: default (nineteen) or full (each map once). Empty for none.", False, 10),
+        *MASK,
     ),
 )
-def develop(doc, item: str, result: str, formats: str = "", colour_map: str = "", maps: str = "", **settings) -> dict:
+def develop(doc, item: str, result: str, formats: str = "", colour_map: str = "", maps: str = "", mask: str = "", mask_mode: str = "subject", fit: bool = False, **settings) -> dict:
     from app.depth import adjust, develop as developing, jobs
     from app.depth.normalise import FlatMap
     from app.project.store import ProjectError
@@ -70,7 +72,7 @@ def develop(doc, item: str, result: str, formats: str = "", colour_map: str = ""
         raise CommandError("maps is default, full or empty, not %s." % maps)
     try:
         chosen = adjust.Settings.of(settings)
-        return developing.render(item, result, chosen, _words(formats) or list(jobs.DEFAULT_FORMATS), colour_map.strip(), maps)
+        return developing.render(item, result, chosen, _words(formats) or list(jobs.DEFAULT_FORMATS), colour_map.strip(), maps, mask.strip(), mask_mode.strip() or "subject", fit)
     except (ValueError, ProjectError, FlatMap) as exc:
         raise CommandError(str(exc))
     except ImportError:

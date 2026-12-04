@@ -5,7 +5,8 @@ import threading
 
 from app.core import config
 
-RUNNERS = {"onnx": "onnx", "v2": "torch", "da3": "torch"}
+RUNNERS = {"onnx": "onnx", "v2": "torch", "da3": "torch", "vda": "torch", "sam-onnx": "onnx", "sam-torch": "torch"}
+SAM_TORCH = ("hydra", "iopath")
 INSTALL = "./formdepth install-ml" if not sys.platform.startswith("win") else "formdepth.bat install-ml"
 _lock = threading.Lock()
 _seen: dict = {}
@@ -70,6 +71,7 @@ def report(fresh: bool = False) -> dict:
                     "onnx": _onnx(),
                     "torch": _torch(),
                     "imaging": {name: _has(name) for name in ("numpy", "PIL", "cv2", "matplotlib")},
+                    "video_masks": {name: _has(name) for name in SAM_TORCH},
                     "install": INSTALL,
                 }
             )
@@ -80,10 +82,14 @@ def ready(runner: str) -> bool:
     seen = report()
     if not all(seen["imaging"][n] for n in ("numpy", "PIL", "cv2")):
         return False
+    if runner == "sam-torch" and not all(seen["video_masks"].values()):
+        return False
     return bool(seen[RUNNERS[runner]]["present"])
 
 
 def missing(runner: str) -> str:
     if RUNNERS[runner] == "onnx":
         return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. Run %s, then restart FormDepth." % INSTALL
+    if runner == "sam-torch":
+        return "runtime_missing: video masks need PyTorch, Hydra and iopath, which are not all installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
     return "runtime_missing: this model needs PyTorch and the imaging packages, which are not installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL

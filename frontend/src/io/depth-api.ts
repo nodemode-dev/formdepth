@@ -6,7 +6,14 @@ export interface ModelEntry {
   group: 'free' | 'choice'; licence: string; licenceUrl: string; card: string; size: number;
   files: ModelFile[]; summary: string; inputSize: number; metric: boolean; note: string;
   installed: boolean; have: number; folder: string; accepted: boolean; downloading: boolean;
+  task?: 'depth' | 'mask'; videoOnly?: boolean;
 }
+export interface MaskTrack { first: number; last: number; start: number; how: string; model: string; seconds: number }
+export interface MaskRecord {
+  id: string; name: string; model: string; frame: number; points: Array<[number, number, boolean]>; box: [number, number, number, number] | null;
+  score: number; seconds: number; size: [number, number]; area: number; invert: boolean; grow: number; feather: number; at: string; track?: MaskTrack;
+}
+export interface MaskPrompt { points: Array<[number, number, boolean]>; box: [number, number, number, number] | null; frame: number; model?: string }
 export interface ProjectItem {
   id: string; name: string; file: string; width: number; height: number; added: string;
   kind?: 'picture' | 'video'; fps?: number; frames?: number; duration?: number; codec?: string;
@@ -16,7 +23,7 @@ export interface DepthResultEntry {
   filled: number; seconds: number; inputSize: number; size: number[]; preview: string; nearWhite: boolean; at: string;
   video?: boolean; first?: number; last?: number; fps?: number; temporal?: number;
 }
-export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; folder: string }
+export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; masks?: Record<string, MaskRecord[]>; folder: string }
 export interface ColourMap { name: string; group: 'default' | 'full'; stops: string[] }
 
 interface RunReply<T> { ok: boolean; result: T }
@@ -35,6 +42,25 @@ async function blob(path: string): Promise<Blob> {
   }
   if (!res.ok) throw new ApiError(res.status, `${res.status} ${res.statusText}`);
   return await res.blob();
+}
+
+async function post(path: string, body: unknown): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(path, { method: 'POST', headers: { ...keyHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  } catch {
+    throw new ApiError(0, 'The engine is not reachable');
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({})) as { detail?: unknown };
+    throw new ApiError(res.status, typeof data.detail === 'string' ? data.detail : `${res.status} ${res.statusText}`);
+  }
+  return res;
+}
+
+async function maskPreview(item: string, prompt: MaskPrompt): Promise<{ blob: Blob; score: number; seconds: number }> {
+  const res = await post(`/api/project/items/${encodeURIComponent(item)}/segment`, prompt);
+  return { blob: await res.blob(), score: Number(res.headers.get('X-Mask-Score') ?? 0), seconds: Number(res.headers.get('X-Mask-Seconds') ?? 0) };
 }
 
 async function upload(file: File): Promise<ProjectItem> {
@@ -68,7 +94,17 @@ export const depthApi = {
   depthStop: (): Promise<unknown> => run('depth.stop'),
   develop: (params: Record<string, unknown>): Promise<{ developed: { files: Record<string, string>; seconds: number } }> => run('depth.develop', params),
   formvfxStatus: (): Promise<{ running: boolean; url: string | null; version: string }> => run('bridge.formvfx_status'),
-  sendFormvfx: (item: string, result: string, what: string): Promise<{ status: string }> => run('bridge.send_formvfx', { item, result, what }),
+  sendFormvfx: (item: string, result: string, what: string, mask = ''): Promise<{ status: string }> => run('bridge.send_formvfx', mask ? { item, result, what, mask } : { item, result, what }),
+  maskPrepare: async (item: string, frame = -1, model = ''): Promise<{ model: string; size: number[]; seconds: number }> => (await post(`/api/project/items/${encodeURIComponent(item)}/segment/prepare`, { frame, model })).json(),
+  maskPreview,
+  maskFile: (item: string, mask: string, which: 'mask' | 'alpha'): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/masks/${encodeURIComponent(mask)}/${which}`),
+  maskFrame: (item: string, mask: string, index: number): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/masks/${encodeURIComponent(mask)}/frames/${index}`),
+  maskMake: async (params: Record<string, unknown>): Promise<MaskRecord> => (await run<{ mask: MaskRecord }>('mask.make', params)).mask,
+  maskRedo: async (params: Record<string, unknown>): Promise<MaskRecord> => (await run<{ mask: MaskRecord }>('mask.redo', params)).mask,
+  maskShape: async (params: Record<string, unknown>): Promise<MaskRecord> => (await run<{ mask: MaskRecord }>('mask.shape', params)).mask,
+  maskRemove: (item: string, mask: string): Promise<unknown> => run('mask.remove', { item, mask }),
+  maskTrack: (params: Record<string, unknown>): Promise<{ job: string; how: string; model: string; frames: number }> => run('mask.track', params),
+  maskStop: (): Promise<unknown> => run('mask.stop'),
   formvfxRenders: (): Promise<{ running: boolean; renders: Array<{ path: string; name: string; kind: 'video' | 'picture'; size: number; modified: number }> }> => run('bridge.formvfx_renders'),
   addPath: async (path: string): Promise<ProjectItem> => (await run<{ item: ProjectItem }>('project.add', { path })).item,
   videoExport: (params: Record<string, unknown>): Promise<{ folder: string; files: string[]; count?: number }> => run('video.export', params),

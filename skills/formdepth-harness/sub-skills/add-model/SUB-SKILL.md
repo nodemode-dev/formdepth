@@ -28,10 +28,12 @@ When the publisher's other pages disagree with the repository, the repository's 
 
 ## 3. Write the entry, the NOTICE row and the runner
 
-- The `Model` entry: id (lowercase, `-`), title, family, runner, repo, revision, files, licence key, one sentence of summary in the person's words, `input_size`, `metric`, and `extra` for what the runner needs.
+- The `Model` entry: id (lowercase, `-`), title, family, runner, repo, revision, files, licence key, one sentence of summary in the person's words, `input_size`, `metric`, `task` (`depth`, the default, or `mask`), and `extra` for what the runner needs (`video: True` marks a depth model that reads whole videos, which picture runs refuse by name). `service.check(model_id, task=...)` refuses a model of the other task, so a mask model never reaches `depth.run` and the reverse.
+- An export repository with no licence of its own (an ONNX conversion) takes the licence of the weights it converts, said in the entry's `note` and its NOTICE row, as the V2 Small and SAM 2.1 exports do.
 - `NOTICE.md`, Model weights table: model, source at the short revision, licence, group. In the same commit.
 - A new family needs a runner class with `__init__(model)` that loads from `store.path(model, ...)` and `infer(picture, input_size) -> DepthResult` that returns the picture's size and a `kind` (`disparity`, `depth` or `metres`). Register it in `service._runner`, and its runtime in `runtime.RUNNERS`.
-- Network code from the publisher goes in `backend/vendor/<package>/` unchanged with its licence file, and a `NOTICE.md` row in Vendored model code. Only Apache-2.0, MIT or BSD code; check every import it brings and never install a package that pulls GPL code. A change FormDepth needs goes in the runner, never in a vendored file.
+- Network code from the publisher goes in `backend/vendor/<package>/` unchanged with its licence file, and a `NOTICE.md` row in Vendored model code; compare every copied file byte for byte with the source. Only Apache-2.0, MIT or BSD code; check every import it brings and never install a package that pulls GPL or LGPL code. Code that imports a top-level module by a generic name (`utils`) keeps its repository layout in its own folder (`vendor/video_depth_anything_repo/`) that the runner puts on the path only when it loads. A small import FormDepth must answer instead of installing (Video Depth Anything's `easydict`) is FormDepth's own file outside `vendor/` (`app/video/shims/`), added to both freeze scripts. A change FormDepth needs goes in the runner, never in a vendored file.
+- A model that is not a depth model (SAM 2.1) gets its own package (`backend/app/masks/`) and commands; it still uses the catalogue, the store, downloads, licences and `runtime.RUNNERS`.
 - New packages go in `requirements-ml.txt` or `requirements-torch.txt` with their licence on the line, and in `NOTICE.md`. Import them inside functions.
 
 ## 4. Prove it

@@ -58,18 +58,30 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
     low, high = float("inf"), float("-inf")
     kind = ""
     previous = None
+    whole = None
+    if model.extra.get("video"):
+        from app.video import vda_runner
+
+        report(0, last - first + 1)
+        paths = [frames.frame_path(store.item_dir(item_id), index) for index in range(first, last + 1)]
+        whole = vda_runner.infer(model, paths, size, float(entry.get("fps") or 25))
+        temporal = 0.0
     for n, index in enumerate(range(first, last + 1)):
         if stop.is_set():
             shutil.rmtree(work, ignore_errors=True)
             raise Stopped()
-        result = service.estimate(model_id, frames.frame_path(store.item_dir(item_id), index), size)
-        clean(result)
-        values = result.values
+        if whole is not None:
+            values = np.nan_to_num(whole[n], nan=0.0)
+            kind = DISPARITY
+        else:
+            result = service.estimate(model_id, frames.frame_path(store.item_dir(item_id), index), size)
+            clean(result)
+            values = result.values
+            kind = result.kind
         if previous is not None and temporal > 0:
             values = _align(values, previous)
             values = (1.0 - temporal) * values + temporal * previous
         previous = values
-        kind = result.kind
         low = min(low, float(np.percentile(values, 0.5)))
         high = max(high, float(np.percentile(values, 99.5)))
         np.save(work / ("%06d.npy" % (index + 1)), values.astype(np.float16))

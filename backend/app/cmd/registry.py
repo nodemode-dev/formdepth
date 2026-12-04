@@ -4,7 +4,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Callable
 
-TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool}
+TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list}
 _lock = threading.Lock()
 _loaded = {"done": False}
 
@@ -31,6 +31,8 @@ class Param:
         out = {"type": self.type, "description": self.summary}
         if self.type == "string" and self.max_length:
             out["maxLength"] = self.max_length
+        if self.type == "array":
+            out["items"] = {}
         return out
 
 
@@ -44,6 +46,7 @@ class Command:
     read_only: bool = False
     extra: dict = field(default_factory=dict)
     window_only: bool = False
+    unlocked: bool = False
 
     def entry(self) -> dict:
         out = {"name": self.name, "title": self.title, "summary": self.summary, "params": [p.entry() for p in self.params], "readOnly": self.read_only}
@@ -79,7 +82,7 @@ class Command:
                 continue
             value = given[p.name]
             if isinstance(value, bool) and p.type != "boolean" or not isinstance(value, TYPES[p.type]):
-                raise CommandError("%s of %s is a %s." % (p.name, self.name, p.type))
+                raise CommandError("%s of %s is %s %s." % (p.name, self.name, "an" if p.type[0] in "aeiou" else "a", p.type))
             if p.type == "string" and p.max_length and len(value) > p.max_length:
                 raise CommandError("%s of %s is at most %d characters." % (p.name, self.name, p.max_length))
             out[p.name] = value
@@ -89,9 +92,9 @@ class Command:
 COMMANDS: dict[str, Command] = {}
 
 
-def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False):
+def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False, unlocked: bool = False):
     def wrap(fn):
-        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only)
+        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only, unlocked=unlocked)
         return fn
 
     return wrap

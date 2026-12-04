@@ -16,10 +16,12 @@ class Refused(ValueError):
     pass
 
 
-def check(model_id: str):
+def check(model_id: str, task: str = catalogue.DEPTH):
     model = catalogue.find(model_id)
     if model is None:
         raise Refused("There is no model %s. model.list gives every id." % model_id)
+    if model.task != task:
+        raise Refused("%s makes %s, not %s. model.list gives each model's task." % (model.title, "masks" if model.task == catalogue.MASK else "depth maps", "masks" if task == catalogue.MASK else "depth maps"))
     try:
         licences.require(model)
     except licences.NotAccepted as exc:
@@ -63,24 +65,38 @@ def unload() -> bool:
 
 def estimate(model_id: str, path, input_size: int | None = None) -> DepthResult:
     model = check(model_id)
+    if model.extra.get("video"):
+        raise Refused("%s reads videos, 32 frames at a time; give it a video, or a picture model for pictures." % model.title)
     size = size_for(model, input_size)
     picture = images.read(path)
     with _lock:
         return _runner(model).infer(picture, size)
 
 
-def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True, settings=None, plain=(), keep_raw: bool = True) -> dict:
+def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True, settings=None, plain=(), keep_raw: bool = True, cut=None) -> dict:
     import numpy as np
 
     from app.depth import adjust
 
     unit, stats = normalise.unit(result, near_white)
     chosen = settings or adjust.Settings()
+    raw_values = result.values
+    if cut is not None:
+        from app.masks import apply as masking
+
+        if cut.fit:
+            unit = masking.fit_unit(unit, cut)
+        raw_values = masking.apply_raw(result.values, cut)
     shaped = adjust.apply(unit, chosen)
     files = {}
     for fmt in formats:
         name = "%s_%s%s" % (stem, LABELS.get(fmt) or "depth_" + (cmap or "Spectral_r"), writers.SUFFIX[fmt])
-        files[fmt] = str(writers.write(fmt, Path(folder) / name, unit if fmt in plain else shaped, result.values, cmap))
+        plane = unit if fmt in plain else shaped
+        if cut is not None and fmt != "colour":
+            plane = masking.apply_unit(plane, cut)
+        files[fmt] = str(writers.write(fmt, Path(folder) / name, plane, raw_values, cmap, cut.weight if cut is not None else None))
+    if cut is not None:
+        files["alpha"] = str(writers.alpha_png(Path(folder) / ("%s_alpha.png" % stem), cut.weight))
     raw = Path(folder) / "raw.npy"
     if keep_raw:
         temp = raw.with_name("raw.part.npy")

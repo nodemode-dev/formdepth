@@ -27,7 +27,7 @@ def grid(height: int, width: int, step: int):
     return rows, cols
 
 
-def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh: bool = True, metres=None, focal_px: float | None = None) -> Shape:
+def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh: bool = True, metres=None, focal_px: float | None = None, within=None) -> Shape:
     import numpy as np
 
     height, width = unit.shape
@@ -65,4 +65,16 @@ def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh
             keep = (corners.max(axis=1) - corners.min(axis=1)) <= edge
             tris = tris[keep]
         faces = tris.astype(np.uint32)
-    return Shape(positions.reshape(-1, 3).astype(np.float32), np.ascontiguousarray(colours.reshape(-1, 3), dtype=np.uint8), faces)
+    made = Shape(positions.reshape(-1, 3).astype(np.float32), np.ascontiguousarray(colours.reshape(-1, 3), dtype=np.uint8), faces)
+    return made if within is None else only(made, np.asarray(within)[yy, xx].reshape(-1) > 0.5)
+
+
+def only(shape: Shape, kept) -> Shape:
+    import numpy as np
+
+    if not kept.any():
+        raise ValueError("The mask keeps none of the relief's points; choose the other mode or another mask.")
+    faces = shape.faces[kept[shape.faces].all(axis=1)] if len(shape.faces) else shape.faces
+    index = np.full(kept.shape[0], -1, dtype=np.int64)
+    index[kept] = np.arange(int(kept.sum()))
+    return Shape(shape.positions[kept], shape.colours[kept], index[faces].astype(np.uint32) if len(faces) else faces)

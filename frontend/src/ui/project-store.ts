@@ -1,4 +1,4 @@
-import { depthApi, type DepthResultEntry, type ProjectItem, type ProjectSnapshot } from '../io/depth-api';
+import { depthApi, type DepthResultEntry, type MaskRecord, type ProjectItem, type ProjectSnapshot } from '../io/depth-api';
 import { live } from '../io/live';
 
 class ProjectStore {
@@ -12,6 +12,7 @@ class ProjectStore {
   item(id: string): ProjectItem | undefined { return this.current.items.find((i) => i.id === id); }
 
   results(id: string): DepthResultEntry[] { return this.current.results[id] ?? []; }
+  masks(id: string): MaskRecord[] { return this.current.masks?.[id] ?? []; }
 
   onChange(fn: (p: ProjectSnapshot) => void): void { this.listeners.add(fn); }
 

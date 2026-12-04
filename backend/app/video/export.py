@@ -39,7 +39,35 @@ def _raw(found: dict, unit):
     return (low + turned * (high - low)).astype("float32")
 
 
-def export(item_id: str, result_id: str, folder: str, kind: str, settings: adjust.Settings, cmap: str) -> dict:
+def _masked(item_id: str, mask: str, mode: str, fit: bool, frames: range):
+    from app.masks import apply as masking
+
+    if not mask:
+        return None
+    if mode not in masking.MODES:
+        raise ValueError("mask_mode is subject or background, not %s." % mode)
+    record = project().mask(item_id, mask)
+    track = record.get("track") or {}
+    if not track or int(track["first"]) > frames.start or int(track["last"]) < frames.stop - 1:
+        held = "frames %d to %d" % (track["first"], track["last"]) if track else "frame %d only" % record.get("frame", -1)
+        raise ValueError("%s covers %s; follow it over the run's frames %d to %d with mask.track first." % (record["name"], held, frames.start, frames.stop - 1))
+
+    def cut(index: int, size):
+        return masking.cut_for(item_id, mask, mode, fit, size, index)
+
+    return cut
+
+
+def _cut_frame(cut, unit, index: int):
+    from app.masks import apply as masking
+
+    if cut is None:
+        return None, unit
+    made = cut(index, (unit.shape[1], unit.shape[0]))
+    return made, masking.fit_unit(unit, made) if made.fit else unit
+
+
+def export(item_id: str, result_id: str, folder: str, kind: str, settings: adjust.Settings, cmap: str, mask: str = "", mask_mode: str = "subject", fit: bool = False) -> dict:
     import cv2
     import numpy as np
 
@@ -48,16 +76,22 @@ def export(item_id: str, result_id: str, folder: str, kind: str, settings: adjus
     if cmap:
         colour.lut(cmap)
     entry, found = _result(item_id, result_id)
+    frames = range(int(found["first"]), int(found["last"]) + 1)
+    cut = _masked(item_id, mask, mask_mode, fit, frames)
     target = Path(folder).expanduser()
     target.mkdir(parents=True, exist_ok=True)
     stem = "%s_%s" % (Path(entry["name"]).stem or item_id, result_id.replace("@", "-"))
-    frames = range(int(found["first"]), int(found["last"]) + 1)
+    if cut is not None:
+        stem += "_%s-%s" % (mask, mask_mode)
     if kind == "mp4":
         tool = ffmpeg.require("ffmpeg")
         with tempfile.TemporaryDirectory(prefix="formdepth-enc-") as temp:
             for n, index in enumerate(frames):
-                shaped = adjust.apply(_unit(found, index), settings)
+                made, unit = _cut_frame(cut, _unit(found, index), index)
+                shaped = adjust.apply(unit, settings)
                 picture = cv2.cvtColor(colour.apply(shaped, cmap), cv2.COLOR_RGB2BGR) if cmap else np.round(shaped * 255.0).astype(np.uint8)
+                if made is not None:
+                    picture = np.round(picture * (made.weight[..., None] if picture.ndim == 3 else made.weight)).astype(np.uint8)
                 cv2.imwrite(str(Path(temp) / ("%06d.png" % (n + 1))), picture)
             out = target / (stem + ("_depth_%s.mp4" % cmap if cmap else "_depth.mp4"))
             message = ""
@@ -71,13 +105,19 @@ def export(item_id: str, result_id: str, folder: str, kind: str, settings: adjus
     sub.mkdir(exist_ok=True)
     written = []
     for index in frames:
-        unit = _unit(found, index)
+        plain = _unit(found, index)
+        made, unit = _cut_frame(cut, plain, index)
         name = sub / ("%s_%06d" % (stem, index + 1))
         if kind == "exr":
+            from app.masks import apply as masking
+
             path = name.with_suffix(".exr")
-            path.write_bytes(exr_encode(_raw(found, unit)))
+            values = _raw(found, plain)
+            path.write_bytes(exr_encode(values if made is None else masking.apply_raw(values, made)))
         else:
             shaped = adjust.apply(unit, settings)
+            if made is not None:
+                shaped = shaped * made.weight
             path = name.with_suffix(".png")
             scale, dtype = (65535.0, np.uint16) if kind == "png16" else (255.0, np.uint8)
             ok, data = cv2.imencode(".png", np.round(shaped * scale).astype(dtype))

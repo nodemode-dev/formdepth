@@ -1,6 +1,6 @@
 # FormDepth manual
 
-How to use FormDepth's window, part by part. This page follows the version on `main`; at 0.4.0 FormDepth makes, develops and exports depth for pictures and video, raises it into 3D and links with FormVFX. Masks arrive in 0.5.0.
+How to use FormDepth's window, part by part. This page follows the version on `main`; at 0.5.0 FormDepth makes, develops and exports depth for pictures and video, cuts out masks with SAM 2.1 and follows them through video, raises depth into 3D and links with FormVFX.
 
 ## The window
 
@@ -28,7 +28,7 @@ Drag the side panel's edge to make it wider or narrower, or use the tab on its e
 
 No model comes with FormDepth. Each card names the model, its family, a badge for its group, its licence (a link to the licence's text), its size and its Hugging Face repository at the revision FormDepth downloads (a link to the model card).
 
-- **Free to use** models allow any use, commercial work included: Depth Anything V2 Small and Depth Anything 3 Small, Base, Large 1.1, Mono Large and Metric Large.
+- **Free to use** models allow any use, commercial work included: Depth Anything V2 Small, Depth Anything 3 Small, Base, Large 1.1, Mono Large and Metric Large, Video Depth Anything Small (videos only), and SAM 2.1 Tiny and Base Plus for masks, each also as a video model for following a mask through a clip. Cards say masks or video where a model is for those.
 - **Your choice** models are for non-commercial use only (CC BY-NC 4.0): Depth Anything V2 Base and Large, Depth Anything 3 Giant 1.1 and Nested Giant Large 1.1. Read the licence, then tick the box on the card to accept it; Download stays off until you do. Untick it to withdraw. Only you can tick it: an agent cannot.
 
 Download shows a bar and how much has arrived. Cancel keeps what arrived, and the next Download continues from there. Every file is checked against its SHA-256 before it counts; a file that does not match is deleted and the card says so. Remove deletes the model's files from this computer.
@@ -54,6 +54,7 @@ The module for one picture at a time.
 | Depth maps | every map made for the chosen picture: its model, input size, time, unit and number of files; click one to show it |
 | Stage | the chosen picture and its depth map; scroll to zoom about the pointer, drag to move, double-click to fit. Under it: Depth, Picture, Wipe (drag the divider) or Side, the zoom, 1:1 and Fit |
 | Adjust | Smoothing (keeps edges), Near and Far (what becomes black and white), Gamma, Contrast, Brightness, Levels (steps, for stencils) and Invert. The stage, the histogram, the Video module and the 3D module all follow these at once; the reset tool puts them back |
+| Masks | Off, Click or Box. Click what to keep, Shift-click (or Alt-click) what to leave out, or drag a box in Box; the mask shows at once over the picture with its score. Escape or Clear forgets the clicks. Keep as mask saves it, Replace makes the selected mask again. Each mask has a name you can type over, its share of the picture and a bin; Grow, Feather and Invert change the selected one. Show depth: Whole, Subject or Background; with Subject or Background, Develop and 3D write only that part, and Fit stretches the depth range over it |
 | Develop and send | writes the map again from the model's raw values with the Adjust settings, in the formats ticked, and on request through the nineteen Default colour maps or through every map once. The FormVFX row sends the depth, its colour version or the picture to FormVFX |
 | Colour map | the Default nineteen (the Upgraded-Depth-Anything-V2 favourites) or the Full list of 170, each also reversed, with a filter, and Grey; the choice recolours the map at once |
 | Histogram | how the depth values spread after Adjust, far on the left and near on the right, in the chosen colours |
@@ -73,11 +74,12 @@ A grid of the project's pictures and videos. All, Pictures and Videos narrow it;
 | --- | --- |
 | Stage | the frame under the playhead as Picture, Depth, Wipe (drag on the stage) or Side, coloured with the Depth module's Adjust settings and colour map. A note says when the frame has no depth yet |
 | Transport | first and last frame of the range, previous and next frame, Play, Loop, the timecode (type a time, a frame number or seconds such as `2.5s` and press Enter) and the frame count; the menu on the right picks which depth run to show |
-| Timeline | the ruler with timecode, the range as an orange bar with ends you can drag, green marks for frames already loaded, and the Picture and Depth tracks; click or drag to move the playhead, wheel to scroll, Ctrl or Cmd and wheel to zoom, the button at its left or Backslash to see the whole clip |
+| Timeline | the ruler with timecode, the range as an orange bar with ends you can drag, green marks for frames already loaded, and the Picture, Depth and Mask tracks (the Mask track marks the selected mask's frame and the frames it was followed through); click or drag to move the playhead, wheel to scroll, Ctrl or Cmd and wheel to zoom, the button at its left or Backslash to see the whole clip |
 | Clip | the name, size, rate, length, codec and the range |
-| Depth run | the model, the input size and Steadying (how much each frame leans on the one before, 0 to 0.95, 0.3 at first), and Run the range, with a meter; the timeline fills in as frames finish. A new run with the same model and size replaces the last one for this video |
+| Depth run | the model (Video Depth Anything Small, marked steady, reads 32 frames at a time and steadies them itself), the input size and Steadying (how much each frame leans on the one before, 0 to 0.95, 0.3 at first), and Run the range, with a meter; the timeline fills in as frames finish. A new run with the same model and size replaces the last one for this video |
 | Export | the run as an MP4 (grey or through the colour map), a 16-bit or 8-bit PNG sequence or EXR frames, with the Adjust settings if you tick it, to the folder typed (`~/Movies/FormDepth` at first) |
-| FormVFX | Send depth (the run as a 16-bit sequence), Send the clip, and the movies and stills FormVFX has rendered, each with Add to bring it into the project |
+| Masks | Click or Box on a paused frame, Keep on this frame, then Follow In to Out to carry the selected mask through the range; the meter and the timeline's Mask track show it working, and the status says whether it uses SAM 2.1's memory (with the torch runtime and a SAM 2.1 video model) or masks each frame again. Write through the mask: Whole, Subject or Background for Export; the mask must have been followed over the whole run |
+| FormVFX | Send depth (the run as a 16-bit sequence), Send the clip, Send mask (a followed mask as a matte sequence), and the movies and stills FormVFX has rendered, each with Add to bring it into the project |
 
 Keys while Video is shown: Space plays or pauses, Left and Right step a frame (with Shift, ten), Home and End go to the range's ends, I and O set the range's start and end at the playhead.
 
@@ -91,7 +93,7 @@ Raises the map shown in Depth, or the Video playhead's frame when it has depth, 
 | Look | colour from the Picture, the Colour map or Grey, and Flat or Lit shading |
 | Export | GLB, PLY or OBJ, a mesh or points as shown, to the folder typed (`~/Documents/FormDepth` at first). Place in metres is for maps from a metric model. Files are made from picture maps; for a video frame, export the frame from Video and add it as a picture |
 
-The stage builds from the 8-bit map for speed; the file is written from the full values.
+The stage builds from the 8-bit map for speed; the file is written from the full values. With Subject or Background chosen in a Masks section, both the stage and the file keep only that part.
 
 ## FormVFX
 
@@ -106,6 +108,7 @@ The files, written beside each picture in the project and named after it:
 | `_depth8.png` | 8-bit greyscale, near white |
 | `_depth_raw.exr` | the model's own numbers: metres for Metric Large and Nested, relative values otherwise |
 | `_depth_<map>.png` | the map through the chosen colour map |
+| `_alpha.png` | written beside files developed through a mask: the mask as a grey matte. Masked PNG and TIFF files are 0 outside it, EXR files hold no number (NaN) there, and colour files carry it as their transparency |
 
 A picture with no depth to measure (one flat colour) is refused with `flat_map` and the rest of a batch goes on. From a terminal, `./formdepth cli depth run PICTURE... --model da3-small` writes the same files beside the pictures, or into `--out DIR`.
 
@@ -141,5 +144,7 @@ AMOLED Black keeps every surface it can pure black, for screens that turn black 
 | Ctrl+1 to Ctrl+4 (Cmd+1 to Cmd+4) | Depth, Library, Video, 3D |
 | Space, Left, Right, Home, End, I, O | in Video: play, step, the range's ends, set the range |
 | Backslash | in Video: show the whole clip on the timeline |
+| Shift-click, Alt-click | with a mask tool: a point to leave out |
+| Escape | with the Depth mask tool: forget the clicks |
 
 In the menu, the arrow keys move between rows and Home and End go to the first and last; a menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.

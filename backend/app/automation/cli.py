@@ -268,7 +268,7 @@ def cmd_depth(pos: list, opts: dict) -> dict:
         target = target if target.is_absolute() else base / target
         try:
             result = service.estimate(model, picture, int(raw_size) or None)
-            written = service.write_all(result, target, picture.stem, formats, opts.get("--colour-map") or "", not opts.get("--far-white"))
+            written = service.write_all(result, target, picture.stem, formats, opts.get("--colour-map") or "", not opts.get("--far-white"), keep_raw=False)
         except (service.Refused, FlatMap, ValueError) as exc:
             raise Failed("%s: %s" % (picture.name, exc))
         written.update({"picture": str(picture), "model": model})

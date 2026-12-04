@@ -1,4 +1,5 @@
 from app.cmd.adjust_params import PARAMS as ADJUST
+from app.cmd.mask_params import PARAMS as MASK
 from app.cmd.registry import CommandError, Param, command
 
 
@@ -46,15 +47,16 @@ def probe(doc, path: str) -> dict:
         Param("kind", "string", "mp4, png16, png8 or exr. Default mp4.", False, 10),
         Param("colour_map", "string", "For mp4: a colour map from depth.colour_maps; empty for grey.", False, 40),
         *ADJUST,
+        *MASK,
     ),
 )
-def export(doc, item: str, result: str, folder: str, kind: str = "mp4", colour_map: str = "", **settings) -> dict:
+def export(doc, item: str, result: str, folder: str, kind: str = "mp4", colour_map: str = "", mask: str = "", mask_mode: str = "subject", fit: bool = False, **settings) -> dict:
     from app.depth import adjust
     from app.project.store import ProjectError
     from app.video import export as exporting
     from app.video import ffmpeg
 
     try:
-        return exporting.export(item, result, folder, kind.strip() or "mp4", adjust.Settings.of(settings), colour_map.strip())
+        return exporting.export(item, result, folder, kind.strip() or "mp4", adjust.Settings.of(settings), colour_map.strip(), mask.strip(), mask_mode.strip() or "subject", fit)
     except (ValueError, ProjectError, ffmpeg.Missing, OSError) as exc:
         raise CommandError(str(exc))

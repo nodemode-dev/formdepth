@@ -1,10 +1,10 @@
 ---
 name: formdepth-driving
-description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) or its command line to download depth models, add pictures and videos, make depth maps with Depth Anything 3 and V2, develop and export them, write meshes and point clouds, send them to FormVFX, and run any command of the catalogue by name. Use when asked to make a depth map or depth video, list or download FormDepth's models, add pictures or videos to its project, export 16-bit PNG, float TIFF, EXR or MP4 depth, export GLB, PLY or OBJ, link with FormVFX, run a FormDepth command, register the formdepth MCP server, or work from a tab of its agent dock. Covers the first call (formdepth_status), the fixed tools and the cmd_ tool made for each command, the person's approval of changes, licence rules for your-choice models, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
+description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) or its command line to download depth models, add pictures and videos, make depth maps with Depth Anything 3, V2 and Video Depth Anything, cut masks with SAM 2.1, develop and export them, write meshes and point clouds, send them to FormVFX, and run any command by name. Use when asked to make a depth map or depth video, mask or cut out an object, follow a mask through a video, list or download FormDepth's models, add pictures or videos, export 16-bit PNG, float TIFF, EXR or MP4 depth, export GLB, PLY or OBJ, link with FormVFX, run a FormDepth command, register the formdepth MCP server, or work from a dock tab. Covers the first call (formdepth_status), the tools, the person's approval of changes, licence rules for your-choice models, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.4.0"
+  pack-version: "0.5.0"
   audience: operating agent
 ---
 
@@ -19,6 +19,7 @@ FormDepth makes depth maps from pictures and videos on the person's computer, wi
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
 | Models, licences, pictures, depth runs, exports, the depth command line and their refusals | `sub-skills/depth-and-models/SUB-SKILL.md` |
 | Developing with tone and colour maps, video depth and export, meshes and point clouds, FormVFX both ways | `sub-skills/video-3d-and-formvfx/SUB-SKILL.md` |
+| SAM 2.1 masks on pictures and video frames, following a mask through a video, subject or background exports, mattes for FormVFX | `sub-skills/masks/SUB-SKILL.md` |
 | Adding, removing and clearing notes, running a command by name, undo and redo | `sub-skills/notes-and-commands/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
@@ -47,7 +48,7 @@ FormDepth makes depth maps from pictures and videos on the person's computer, wi
 - A change from outside the window waits until the person allows it there. Reading never waits.
 - Ids are the engine's (`n1`, `n2`): read them from `formdepth_get_doc`, never count positions.
 - `note.clear` removes every note in one step; say so before you send it. One `formdepth_undo` brings them all back.
-- Undo is shared: it takes back the person's last change as readily as yours. It covers the notes only; downloads, depth runs and project changes are not undone.
+- Undo is shared: it takes back the person's last change as readily as yours. It covers the notes only; downloads, depth runs, masks and project changes are not undone.
 - A your-choice model's licence is the person's to accept, in the window. Never try `model.accept_licence`, and never present a your-choice model as the default.
 
 ## Scripts and reference

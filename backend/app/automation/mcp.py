@@ -17,11 +17,13 @@ META_INFO = "io.modelcontextprotocol/serverInfo"
 MAX_TEXT = 60000
 SERVER_INFO = {"name": "formdepth", "title": "FormDepth", "version": __version__}
 INSTRUCTIONS = (
-    "FormDepth keeps one document: a list of notes, each with an id and a text, and a revision number that rises with every change. "
-    "Start with formdepth_status, then read the notes with formdepth_get_doc. formdepth_list_commands lists every command with its "
-    "parameters; each also has its own cmd_* tool, and formdepth_execute runs any of them by name. Every change is one undo step: "
-    "formdepth_undo and formdepth_redo take them back and put them back. A change you make from outside the FormDepth window waits "
-    "until the person allows it there; if they decline, say what you wanted to do instead of trying again."
+    "FormDepth keeps a project of pictures and videos with their depth maps and SAM 2.1 masks, a catalogue of models, and a short "
+    "list of notes. Start with formdepth_status. formdepth_list_commands lists every command with its parameters; each also has its "
+    "own cmd_* tool, and formdepth_execute runs any of them by name; cmd_project_list reads the project. Long work (downloads, depth "
+    "runs, following a mask through a video) answers at once and is followed with the matching status command. Only changes to the "
+    "notes are undo steps for formdepth_undo and formdepth_redo; project, model, depth and mask changes are not undone. A change you "
+    "make from outside the FormDepth window waits until the person allows it there; if they decline, say what you wanted to do "
+    "instead of trying again."
 )
 
 PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL = -32700, -32600, -32601, -32602, -32603

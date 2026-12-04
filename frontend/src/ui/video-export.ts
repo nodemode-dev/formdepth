@@ -3,7 +3,9 @@ import { live } from '../io/live';
 import { adjustSettings } from './adjust-panel';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setHtml, setText, store, stored } from './dom';
 import { icon } from './icons';
+import { maskChoice, onMasks, selectedMask } from './mask-state';
 import { onModule } from './modules';
+import { projectStore } from './project-store';
 import { noticeError } from './notice';
 import { arrange, Panel } from './panel';
 import { isPlain } from './tone';
@@ -35,7 +37,7 @@ const EXPORT = `<div class="st-stack">
 
 const LINK = `<div class="st-stack">
 <div class="st-row"><span class="st-link-dot"></span><span class="st-note st-vlink-status"></span></div>
-<div class="st-row"><button class="ui-btn ui-btn-sm st-vlink-depth" type="button">${icon('send')}<span>Send depth</span></button><button class="ui-btn ui-btn-sm st-vlink-clip" type="button">${icon('send')}<span>Send the clip</span></button></div>
+<div class="st-row"><button class="ui-btn ui-btn-sm st-vlink-depth" type="button">${icon('send')}<span>Send depth</span></button><button class="ui-btn ui-btn-sm st-vlink-clip" type="button">${icon('send')}<span>Send the clip</span></button><button class="ui-btn ui-btn-sm st-vlink-mask" type="button" title="Send the selected mask as a matte; a followed mask goes as a sequence">${icon('send')}<span>Send mask</span></button></div>
 <p class="st-label">From FormVFX</p>
 <div class="st-renders" role="list" aria-label="FormVFX renders"></div>
 <p class="st-note st-renders-empty"></p>
@@ -70,6 +72,7 @@ onVideoMounted(({ side }) => {
   const linkStatus = q(link.body, '.st-vlink-status');
   const sendDepth = q<HTMLButtonElement>(link.body, '.st-vlink-depth');
   const sendClip = q<HTMLButtonElement>(link.body, '.st-vlink-clip');
+  const sendMask = q<HTMLButtonElement>(link.body, '.st-vlink-mask');
   const list = q(link.body, '.st-renders');
   const empty = q(link.body, '.st-renders-empty');
   let linked = false;
@@ -87,6 +90,7 @@ onVideoMounted(({ side }) => {
     setDisabled(go, exporting || !r);
     setDisabled(sendDepth, !linked || !r);
     setDisabled(sendClip, !linked || !video.item);
+    setDisabled(sendMask, !linked || !video.item || !selectedMask(video.item.id));
   };
 
   kindSeg.addEventListener('click', (e) => {
@@ -104,14 +108,17 @@ onVideoMounted(({ side }) => {
     const s = adjustSettings();
     if (look.checked && kind !== 'exr' && !isPlain(s)) Object.assign(params, s);
     if (kind === 'mp4' && mapOn.checked) params.colour_map = stored('formdepth.colourMap') ?? 'Spectral_r';
+    const cut = maskChoice(item.id);
+    if (cut) Object.assign(params, cut);
+    const through = cut ? ` through ${projectStore.masks(item.id).find((m) => m.id === cut.mask)?.name ?? cut.mask} (${cut.mask_mode})` : '';
     exporting = true;
     const started = performance.now();
-    setText(note, `Writing frames ${r.first} to ${r.last}`);
+    setText(note, `Writing frames ${r.first} to ${r.last}${through}`);
     paint();
     void depthApi.videoExport(params)
       .then((out) => {
         const n = out.count ?? out.files.length;
-        setText(note, `${n} ${n === 1 ? 'file' : 'files'} in ${((performance.now() - started) / 1000).toFixed(1)} s to ${out.folder}`);
+        setText(note, `${n} ${n === 1 ? 'file' : 'files'}${through} in ${((performance.now() - started) / 1000).toFixed(1)} s to ${out.folder}`);
         setAttr(note, 'title', out.files.join('\n'));
       })
       .catch((err: unknown) => { setText(note, 'Not exported'); noticeError(err); })
@@ -159,6 +166,13 @@ onVideoMounted(({ side }) => {
     setDisabled(sendDepth, true);
     void depthApi.sendFormvfx(video.item.id, r.id, 'depth').then(() => setText(linkStatus, 'FormVFX is asking you to allow it')).catch(noticeError).finally(paint);
   });
+  sendMask.addEventListener('click', () => {
+    const item = video.item;
+    const mask = item ? selectedMask(item.id) : '';
+    if (!item || !mask) return;
+    setDisabled(sendMask, true);
+    void depthApi.sendFormvfx(item.id, '', 'mask', mask).then(() => setText(linkStatus, 'FormVFX is asking you to allow it')).catch(noticeError).finally(paint);
+  });
   sendClip.addEventListener('click', () => {
     if (!video.item) return;
     setDisabled(sendClip, true);
@@ -168,6 +182,7 @@ onVideoMounted(({ side }) => {
   live.on('bridge', (msg) => { if (String(msg.status ?? '') !== 'asking') lookRenders(); });
   onModule((id) => { if (id === 'video') lookRenders(); });
   onVideo((_s, changed) => { if (changed.has('item') || changed.has('result') || changed.has('stamp')) paint(); });
+  onMasks(paint);
   window.setInterval(() => { if (side.offsetParent) lookRenders(); }, 15000);
   paint();
   lookRenders();

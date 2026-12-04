@@ -56,7 +56,7 @@ function paintProgress(card: HTMLElement, m: ModelEntry): void {
 
 function fill(card: HTMLElement, m: ModelEntry): void {
   setText(q(card, '.ui-model-title'), m.title);
-  setText(q(card, '.ui-model-family'), `${m.family}${m.metric ? ' · metres' : ''}`);
+  setText(q(card, '.ui-model-family'), `${m.family}${m.task === 'mask' ? ' · masks' : ''}${m.videoOnly ? ' · video' : ''}${m.metric ? ' · metres' : ''}`);
   const badge = q(card, '.ui-model-badge');
   setText(badge, m.group === 'free' ? 'Free to use' : 'Your choice');
   setClass(badge, 'is-choice', m.group === 'choice');
