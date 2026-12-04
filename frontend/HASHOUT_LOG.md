@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Frame timecode, a bitmap cache for video frames, and transport icons · 0.4.0 (src/ui/timecode.ts, src/ui/frame-cache.ts, src/ui/icons.ts, NOTICE.md)
+
+The Video module counts in frames, as the engine does (frame 0 is the first JPEG it extracted), so `timecode.ts` takes FormVFX's `timecode` and `parseTimecode` and turns them round to frames: hours:minutes:seconds:frames at the clip's rounded rate, and a typed time may be a frame number, seconds (`2.5s`) or a timecode. `FrameCache` holds decoded `ImageBitmap`s by key (`p:<item>:<n>` for pictures, `d:<item>:<result>:<n>` for depth), oldest out past 320, fetching four at a time; a frame the playhead needs now goes to the front of the queue, frames the playhead has left behind can be dropped from it, and every bitmap that lands tells listeners, which is how the ruler marks cached frames. Decoding happens before a frame is ever drawn, so the stage never shows a half-loaded image. Ten line icons for the transport and marks, drawn in the same 24-unit box and stroke as the rest.
+
 ## A Library module: a grid of the project's pictures and videos · 0.4.0 (src/ui/library.ts, src/styles/library.css, src/ui/workspace.ts, index.html, src/main.ts)
 
 FormLit opens on a library grid and FormTools on a file list; FormDepth now has both shapes, the filmstrip in each module and this grid as its own module. A bar holds All, Pictures and Videos, a name filter, a sort (added order, name, size, number of depth maps), the count shown, Add and a Size slider (120 to 360 pixels, kept as `formdepth.librarySize`; the sort is kept as `formdepth.librarySort`). Cards are patched by item id, so a new depth map changes one card's meta line and nothing else is rebuilt; thumbnails hold an aspect box and stay hidden until decoded. A click selects, a double click or Enter opens the item in Depth (a picture) or Video (a video). Thumbnails come from one shared `thumbnail()` in `workspace.ts` that remembers its pending fetches, so the filmstrip and the grid ask the engine once per item. Checked in Chrome at 1440 by 860 with a picture and a video.
