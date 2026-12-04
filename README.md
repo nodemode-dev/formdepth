@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
+  <img alt="version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -119,7 +119,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.2.0, pre-release and in development. It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
+0.3.0, pre-release and in development. It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
 
 ## Licensing
 
