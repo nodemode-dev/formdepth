@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## SAM 2.1 on ONNX Runtime: encode once, decode per click · 0.5.0 (app/masks/onnx_sam.py, NOTICE.md)
+
+SAM 2.1 splits into an image encoder, which is slow, and a prompt decoder, which is fast, so `OnnxSam` keeps them apart: `encode` turns a picture into three embedding planes once, and `decode` takes those with the clicked points (each kept or left out) and an optional box, and gives a full-size mask and its score. The steps are FormVis' Object Selection (Apache-2.0, our own family; NOTICE row): a 1024-pixel square in ImageNet mean and deviation, points and the box scaled into it, a box alone passed with one dummy point labelled -1, and the highest-scoring of the three proposals turned into a mask at the picture's size. Core ML is left out of the providers, as FormVis found its SAM sessions stall on Apple silicon; CUDA and DirectML are used when present. Measured on this CPU with SAM 2.1 Tiny on the 960 by 686 cat: encoding 3.3 s, a click 0.08 s with score 0.98 and the whole cat in the mask; a box round it gave 0.94.
+
 ## The project keeps masks beside results · 0.5.0 (app/project/store.py)
 
 A mask belongs to a picture or a video the way a depth result does, so the project holds `masks` per item next to `results`, in the same `project.json` and the same snapshot every client reads (`project.list`, the window's store), and its files live in the item's own `masks/<id>/` folder. Ids are `m1`, `m2` and on, from one counter kept in the file as `nextMask`, so an id is never reused even after a mask is removed and a stale reference fails instead of naming another mask. `put_mask` replaces a mask in place, keeping its position in the list, so editing a mask does not move it to the end; `drop_mask` removes its record and its folder; removing an item or clearing the project removes its masks with it. A project from 0.4.0 has no `masks` key and loads with none. Checked with a scratch project: two masks added, one renamed in place, one dropped, the file read back with the counter at 3.
