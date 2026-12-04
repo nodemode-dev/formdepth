@@ -13,7 +13,7 @@ The server is the launcher's `mcp` command: `[checkout]/formdepth mcp` on stdio 
 
 ## The first calls
 
-1. `formdepth_status`: `app`, `version`, `revision`, `notes` (the count), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), and `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`.
+1. `formdepth_status`: `app`, `version`, `revision`, `notes` (the count), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`, `asks_every_time`, the tools the person is asked about on every call whatever that choice, and `project`, the counts of pictures, videos, depth results and masks. Say before you start which of your steps will be asked every time.
 2. `formdepth_list_commands`: every command with its name, title, summary, parameters, read-only flag, whether it asks every time, and its `formdepth_` tool. This is the catalogue the window's palette shows.
 3. `formdepth_get_doc`: `{notes: [{id, text}], revision}`. The revision rises by one with every change, undo and redo included, whoever made it.
 
