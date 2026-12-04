@@ -9,3 +9,4 @@ iopath==0.1.10   # imported by SAM 2.1's image backbone (brings portalocker, BSD
 safetensors==0.8.0   # reads Depth Anything 3's weights without pickle; Apache-2.0
 imageio==2.38.2   # imported by Depth Anything 3's parallel helper, which its input processor loads; BSD-2-Clause
 tqdm==4.70.1   # imported by Depth Anything 3's helpers; MPL-2.0 AND MIT, installed unedited
+scipy==1.18.1   # MoGe-2 solves its camera's focal length and shift with least squares; BSD-3-Clause (its wheels carry OpenBLAS, BSD-3-Clause, and libgfortran under the GCC runtime exception)

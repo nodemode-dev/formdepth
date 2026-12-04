@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Stand-ins for MoGe-2's two missing imports, and SciPy · 0.6.0 (app/geometry/shims/, requirements-torch.txt)
+
+MoGe-2's `infer` calls exactly two functions of `utils3d`: an intrinsics matrix from focal lengths and a centre, and a point map from a depth map through those intrinsics (pixel centres at (i + 0.5) / size, OpenCV's axes). `utils3d_moge/__init__.py` writes both from utils3d-moge's definitions at 62f09d5 (MIT) as plain torch, under the module name MoGe tries first; nothing else of utils3d is reached at inference. `huggingface_hub.py` gives the one name `v2.py` imports at the top, `hf_hub_download`, which FormDepth never calls: the runner always passes a local, pinned checkpoint. The shims folder is appended to the end of the path, so an installed utils3d or huggingface_hub is used instead when present. SciPy (BSD-3-Clause) is the one real new package: MoGe-2 recovers the focal length and depth shift with `scipy.optimize.least_squares`.
+
 ## MoGe-2's inference code, vendored · 0.6.0 (vendor/moge_repo/)
 
 MoGe-2 gives what a depth map alone cannot: a point map in metres, a normal per pixel and the camera's field of view, all from one picture. Microsoft publishes it as a Python package whose install pulls in Gradio, two Git dependencies and FlexGEMM's CUDA kernels (for MoGe-3), so FormDepth copies only what MoGe-2's `infer` touches: `moge/model/v2.py`, `utils.py`, the conv stack, MLP and DINOv2 encoder modules with the DINOv2 code, and `moge/utils/geometry_torch.py`, `geometry_numpy.py` and `tools.py`, unchanged at 74fbce0 under MIT. `moge/model/__init__.py` only maps a version to a module, so MoGe-1 and MoGe-3 are simply absent. The two names it imports that are not here (`utils3d` and `huggingface_hub`) get FormDepth's own stand-ins in the next step, placed after everything else on the path so a real install still wins.
