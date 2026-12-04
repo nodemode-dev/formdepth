@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## MCP prompts: three ready-made jobs · 0.7.0 (app/automation/prompts.py, app/automation/mcp.py)
+
+Claude Code shows a server's prompts as slash commands (`/mcp__formdepth__picture_to_blender`), and other clients list them, so the three jobs people ask for most are offered whole: `picture_to_blender` (add, make depth, look, send to Blender as plane, mesh or points), `mask_subject` (look, click, check the overlay, redo at most three times, report) and `check_depth` (look at a result and its camera and judge it, changing nothing). Each is a user message that names the exact tools in order and says to stop if the person declines; arguments are filled into the text (`what` defaults to plane, `subject` to the main subject), and a missing required one is an invalid-params error. Prompts change nothing by themselves: every write they lead to is still a tool call the person answers in the window.
+
 ## MCP resources: the docs and the operating skill packs · 0.7.0 (app/automation/resources.py, app/automation/mcp.py)
 
 The server answered `resources/list` with nothing. An agent connected to FormDepth but started in another folder (or by `agents install` for the user) has no checkout to read the skill packs or the manual from, so the server now offers them: `formdepth://docs/manual`, `formdepth://docs/changelog` and `formdepth://docs/release`, and every `SKILL.md` and `SUB-SKILL.md` of the two operating packs (`formdepth-driving`, `formdepth-blender`), sixteen in all, as markdown with a title and one line each. `resources/read` serves only a URI that `resources/list` gives (a lookup in that table, never a path built from the request), so `formdepth://../..` and the like are an invalid-params error; the capability is declared in `initialize`. In a frozen engine the docs come from `docs_bundle` and the packs from `skills`, both packed. Reading is not gated, like every read.

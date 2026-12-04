@@ -200,7 +200,7 @@ class Server:
         return _result(r, not r["ok"])
 
     def capabilities(self) -> dict:
-        return {"tools": {"listChanged": False}, "resources": {"listChanged": False}}
+        return {"tools": {"listChanged": False}, "resources": {"listChanged": False}, "prompts": {"listChanged": False}}
 
     def meta_check(self, params: dict, era_hint: str) -> str:
         meta = params.get("_meta") if isinstance(params, dict) else None
@@ -255,9 +255,9 @@ class Server:
     def dispatch(self, method: str, params: dict, era: str) -> dict:
         lists = {"tools/list": "tools", "resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
         if method in lists:
-            from app.automation import resources
+            from app.automation import prompts, resources
 
-            out = {lists[method]: tool_list() if method == "tools/list" else resources.listing() if method == "resources/list" else []}
+            out = {lists[method]: tool_list() if method == "tools/list" else resources.listing() if method == "resources/list" else prompts.listing() if method == "prompts/list" else []}
             if era == "modern":
                 out.update({"ttlMs": 60000, "cacheScope": "public"})
             return out
@@ -273,6 +273,18 @@ class Server:
             if found is None:
                 raise RpcError(INVALID_PARAMS, "There is no resource %s; resources/list gives them." % uri)
             return {"contents": [found]}
+        if method == "prompts/get":
+            from app.automation import prompts
+
+            name = params.get("name") if isinstance(params, dict) else None
+            args = params.get("arguments") if isinstance(params, dict) else None
+            try:
+                found = prompts.get(name if isinstance(name, str) else "", args if isinstance(args, dict) else {})
+            except ValueError as err:
+                raise RpcError(INVALID_PARAMS, str(err))
+            if found is None:
+                raise RpcError(INVALID_PARAMS, "There is no prompt %s; prompts/list gives them." % name)
+            return found
         raise RpcError(METHOD_NOT_FOUND, "Method not found: %s." % method)
 
     def handle(self, msg, era_hint: str = "") -> dict | None:
