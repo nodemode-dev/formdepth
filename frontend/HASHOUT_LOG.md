@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## three.js 0.187.0 and a relief scene built in the window · 0.4.0 (src/ui/relief-scene.ts, package.json, package-lock.json, NOTICE.md)
+
+FormTools' 3D viewer is three.js 0.187.0 with OrbitControls, so FormDepth pins the same version (MIT) and its types (MIT, compile time only); a second 3D library in the family would be two things to keep current. `ReliefScene` turns an 8-bit depth map and the picture under it into a mesh, a wireframe or a point cloud, with the engine's own geometry rules from `app/geometry/relief.py`: x across the picture's aspect, y from +0.5 at the top, z the toned depth times Depth, every Step-th pixel, and a triangle left out when its corners' depth differs by more than Edge cut (0 keeps all). Building it in the window makes every slider live; the files still come from `geometry.export`, which uses the 16-bit values and metric placement. Vertices are coloured from the picture, the colour map or grey; Flat uses an unlit material so the picture reads as it is, Lit adds normals, an ambient and a key light. OrbitControls damp, and the scene renders only when something moved (or Spin is on), not every frame. The renderer keeps its drawing buffer so the view can be saved as a picture.
+
 ## Videos can be dropped or chosen like pictures, and open in Video · 0.4.0 (src/ui/drop.ts, src/ui/video-module.ts)
 
 The engine took videos since the start of 0.4.0, but the window's drop and chooser filtered for picture extensions, so a video could only arrive through `project.add`. Both now take MP4, MOV, M4V, WebM, MKV and AVI too (the upload route caps a dropped file at 200 MB; a path add through `project.add` takes up to 8 GB), and say that a video's frames are being read, since that takes a few seconds per minute. The command is Add Pictures or Videos. A video that is added while Depth is shown opens in Video once the project store has it. Checked in Chrome: choosing `clip.mp4` added it with 96 frames and switched to Video.

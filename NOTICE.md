@@ -58,6 +58,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0 | OFL-1.1 (fonts), MIT (package) | `frontend/package.json` |
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
+| three 0.187.0 (three.js, with its `examples/jsm` OrbitControls) | MIT, Copyright (c) 2010-2026 three.js authors; the 3D module's viewer, loaded only when the module is first shown. Its type package @types/three 0.187.0 (MIT) and what that pulls in (@tweenjs/tween.js, @types/stats.js, @types/webxr, fflate, meshoptimizer: MIT; @dimforge/rapier3d-compat: Apache-2.0) are compile-time only and never shipped | `frontend/package.json` |
 | @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 
 ### Engine (backend)
