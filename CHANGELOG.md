@@ -23,7 +23,7 @@ For developers:
 - `./formdepth cli view`; `/api/docs/{manual,release,changelog}`, packed into the freeze.
 - A third skill pack, `formdepth-blender`, installed and checked with the driving pack; all three pass god-tier-skill-creator's validator, and `agents check` now fails tag-shaped markdown and descriptions without a use or trigger cue in their first 200 characters.
 - CI drives the MCP server with the harness's smoke script.
-- The Chat tab's note, AGENTS.md and the Cursor rule speak of the project and the new names; the window's FormVFX section and docs were brought up to date.
+- The Chat tab's note, AGENTS.md and the Cursor rule speak of the project and the new names; the manual, the release steps, the README and CLAUDE.md were brought up to date.
 
 ## 0.6.0
 
