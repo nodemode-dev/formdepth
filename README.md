@@ -40,17 +40,19 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-## What works in 0.2.0
+## What works in 0.3.0
 
-0.2.0 gives FormDepth the Form look. It opens on **Home**: a side panel you can resize or hide, a drop zone for pictures, folders and video, recent projects, the Models page and what each coming version brings. **Preferences** floats beside its section rail, joined to it by the family's wire, and holds sixteen themes (AMOLED Black among them), nine accents or any colour you pick, three densities and whether FormDepth opens on Home. Your theme is in place before the window's first frame. The menu stays under the top bar, takes at most three quarters of the window and shows a small pill when more rows are below. [`docs/MANUAL.md`](docs/MANUAL.md) walks through each part.
+0.3.0 makes depth maps from pictures. **Models** on Home lists ten models from their publishers' Hugging Face repositories, each pinned to one revision and checked by SHA-256: Depth Anything V2 Small (on ONNX Runtime, no PyTorch needed) and the Depth Anything 3 family (Small, Base, Large 1.1, Mono Large, Metric Large in metres) are free to use; V2 Base and Large, DA3 Giant 1.1 and Nested Giant Large 1.1 are CC BY-NC 4.0 and download only after you tick their licence box. Downloads resume after a stop and keep nothing that fails its hash.
 
-The work FormDepth does is still the template's list of notes, and its engine, agent dock and MCP server are the template's. Depth, models and masks arrive in the versions that follow:
+Drop pictures anywhere on the window and the **workspace** keeps them in a strip, makes each one's depth map with the model you pick, and shows it on a canvas you can zoom and drag: depth, picture, a wipe between them or the two side by side, in any of 170 colour maps, with a histogram. Each map is written as a 16-bit PNG from 0 to 65535 and a float32 TIFF from 0 to 1, and on request an 8-bit PNG, a colour PNG or an EXR of the model's own values (metres for the metric models). Paths in any language work. The same runs are commands: `./formdepth cli depth run photo.jpg --model da3-small` writes the files beside the picture without opening the window, and an agent can do all of it over MCP except accept a licence. [`docs/MANUAL.md`](docs/MANUAL.md) walks through each part.
+
+Masks, video and 3D arrive in the versions that follow:
 
 | Version | What it brings |
 | --- | --- |
 | 0.1.0 | the starting point: the Form app template made into FormDepth, with its name, ports, identifier, licence and icon |
-| 0.2.0 | the Form look: Home, Preferences on its wire, sixteen themes including AMOLED Black, the menu fix (this version) |
-| 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit and float output, 147 colour maps |
+| 0.2.0 | the Form look: Home, Preferences on its wire, sixteen themes including AMOLED Black, the menu fix |
+| 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit, float TIFF and EXR output, 170 colour maps (this version) |
 | 0.4.0 | SAM 2.1 masks and video depth |
 | 0.5.0 | MoGe-2 geometry, the Blender add-on, the FormSculpt and FormVis hand-offs |
 | 0.6.0 | every operation as an MCP tool, and FormDepth's own skill packs |
@@ -63,10 +65,12 @@ The work FormDepth does is still the template's list of notes, and its engine, a
 git clone https://github.com/nodemode-dev/formdepth.git
 cd formdepth
 ./formdepth_oc_install    # the engine's venv and the window's packages
+./formdepth install-ml    # the model runtime: ONNX Runtime and the imaging packages (about 150 MB)
+./formdepth install-ml --torch   # PyTorch too, for V2 Base and Large and Depth Anything 3
 ./formdepth               # the window at http://localhost:5294
 ```
 
-On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
+`install-ml --index-url <PyTorch index>` picks PyTorch's CUDA or CPU build. On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
 
 | Service | Address | Notes |
 | --- | --- | --- |
@@ -81,15 +85,16 @@ The desktop app: `./formdepth install-desktop`, then `./formdepth desktop dev` t
 ```sh
 ./formdepth mcp                       # the MCP server on stdio
 ./formdepth cli help                  # the command line over the same catalogue
+./formdepth cli depth run PICTURE...  # depth maps beside the pictures, no window needed
 ./formdepth agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
 ./formdepth agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formdepth-harness`, for changing this code, and `formdepth-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the notes, each tab connected to this engine.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formdepth-harness`, for changing this code, and `formdepth-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the workspace, each tab connected to this engine. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`.
 
 ## What FormDepth sends over the network
 
-Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it. From 0.3.0 the one exception is a model you choose to download, fetched from its publisher's Hugging Face repository and checked against its pinned hash; FormDepth asks before each download.
+Nothing. It has no account, no telemetry and no update check, and the engine listens on 127.0.0.1 only. When an agent program is missing, the dock shows the line that installs it and never runs it. The one exception is a model you choose to download: when you press its Download (or an agent asks and you allow it), FormDepth fetches its files from the publisher's Hugging Face repository at the pinned revision and checks each against its SHA-256. A your-choice model is never fetched before you accept its licence.
 
 ## Under the hood
 
@@ -97,6 +102,7 @@ Nothing. It has no account, no telemetry and no update check, and the engine lis
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
+- **Models:** the catalogue, store, downloads and licence record in `backend/app/models/`; the runners, writers and job queue in `backend/app/depth/`. Depth Anything 3's and V2's network code is vendored unchanged in `backend/vendor/` with its Apache-2.0 licence, so no GPL package enters the engine.
 
 ## Development
 
