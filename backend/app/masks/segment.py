@@ -185,6 +185,10 @@ def make(item_id: str, points, box=None, frame: int = -1, model_id: str = "", na
     mask, score, seconds = select(item_id, points, box, frame, model_id)
     store_ = project()
     mid = mask_id or store_.new_mask_id()
+    if mask_id:
+        import shutil
+
+        shutil.rmtree(store_.mask_dir(item_id) / mid / "track", ignore_errors=True)
     count = len(store_.snapshot()["masks"].get(item_id, []))
     files = write(store_.mask_dir(item_id) / mid, mask, look)
     record = {
@@ -222,6 +226,9 @@ def reshape(item_id: str, mask_id: str, shape: dict | None = None, name: str | N
     temp = target.with_name(target.name + ".part")
     temp.write_bytes(png(alpha(raw, look)))
     os.replace(temp, target)
+    from app.masks import track
+
+    track.reshape_track(record, look)
     record.update(look.entry())
     if name is not None:
         record["name"] = clean_name(name, record["name"])
