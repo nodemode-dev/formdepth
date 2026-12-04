@@ -1,14 +1,17 @@
 import { onShellMounted } from '../app';
 import { depthApi, type ColourMap, type DepthResultEntry } from '../io/depth-api';
-import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { modelStore } from './model-store';
+import { noticeError } from './notice';
 import { projectStore } from './project-store';
 import { GREY, rampFrom, type ViewMode } from './viewer';
 import { chooseResult, onSelect, selectedItem, shownResult, viewer } from './workspace';
 
 const MODE_KEY = 'formdepth.viewMode';
 const MAP_KEY = 'formdepth.colourMap';
+const FOLDER_KEY = 'formdepth.exportFolder';
+const DEFAULT_FOLDER = '~/Pictures/FormDepth';
 const MODES: ReadonlyArray<readonly [ViewMode, string]> = [['depth', 'Depth'], ['picture', 'Picture'], ['wipe', 'Wipe'], ['side', 'Side by side']];
 
 const VIEW = `<section class="ui-side-sec" data-sec="view"><h3 class="ui-side-title">View</h3>
@@ -26,6 +29,10 @@ const VIEW = `<section class="ui-side-sec" data-sec="view"><h3 class="ui-side-ti
 <section class="ui-side-sec" data-sec="results"><h3 class="ui-side-title">Depth maps</h3>
 <div class="ui-side-results" role="listbox" aria-label="Depth maps of this picture"></div>
 <p class="ui-side-note ui-side-results-empty">No depth map yet. Pick a model in the bar above and press Make depth.</p>
+</section>
+<section class="ui-side-sec" data-sec="export"><h3 class="ui-side-title">Export</h3>
+<input class="ui-input ui-side-folder" type="text" aria-label="Folder to export to" autocomplete="off" spellcheck="false">
+<div class="ui-side-row"><span class="ui-side-note ui-side-export-note">Copies the shown map's files.</span><button class="ui-btn ui-btn-sm" type="button" data-export>${icon('upload')}<span>Export</span></button></div>
 </section>`;
 
 const ROW = `<button class="ui-side-result" type="button" role="option" aria-selected="false"><span class="ui-side-result-name"></span><span class="ui-side-result-meta"></span></button>`;
@@ -148,6 +155,26 @@ onShellMounted(({ hosts }) => {
     setText(histMid, `mean ${Math.round((sum / grey.length / 255) * 100)}%`);
   };
   view.onChange(paintHistogram);
+
+  const folder = q<HTMLInputElement>(side, '.ui-side-folder');
+  const exportButton = q<HTMLButtonElement>(side, '[data-export]');
+  const exportNote = q(side, '.ui-side-export-note');
+  folder.value = stored(FOLDER_KEY) ?? DEFAULT_FOLDER;
+  folder.addEventListener('change', () => store(FOLDER_KEY, folder.value.trim() || DEFAULT_FOLDER));
+  exportButton.addEventListener('click', () => {
+    const item = selectedItem();
+    const result = shownResult();
+    if (!item || !result) return;
+    setDisabled(exportButton, true);
+    void depthApi.exportResult(item, folder.value.trim() || DEFAULT_FOLDER, result)
+      .then((r) => { setText(exportNote, `${r.files.length} files to ${r.folder}`); setAttr(exportNote, 'title', r.files.join('\n')); })
+      .catch(noticeError)
+      .finally(() => setDisabled(exportButton, !shownResult()));
+  });
+  const paintExport = (): void => setDisabled(exportButton, !shownResult());
+  onSelect(paintExport);
+  projectStore.onChange(paintExport);
+  paintExport();
 
   const kept = stored(MODE_KEY) as ViewMode | null;
   if (kept && MODES.some(([v]) => v === kept)) view.setMode(kept);
