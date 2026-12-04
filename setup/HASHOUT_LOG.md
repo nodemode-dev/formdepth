@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## CI drives the MCP server · 0.7.0 (.github/workflows/ci.yml)
+
+The agents job checked the catalogue and the mirrors but never started the server. It now runs the harness's `mcp_smoke.py` after `agents check`, with the engine's own Python (installed by the step before): `./formdepth mcp --headless` on a throwaway data folder, initialize, tools/list with all seven fixed tools, status, a note added and undone. A tool renamed or dropped, or a server that will not start, fails the pull request. It ran clean here.
+
 ## The freeze packs the docs the window shows · 0.7.0 (freeze_backend, freeze_backend.bat)
 
 `docs/` and `CHANGELOG.md` go into the frozen engine under `docs_bundle/`, keeping their repository layout (`docs_bundle/docs/MANUAL.md`, `docs_bundle/CHANGELOG.md`), so `/api/docs` finds them the same way in a checkout and in a desktop build. Not run here, as before.

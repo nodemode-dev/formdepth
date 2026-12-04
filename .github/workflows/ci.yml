@@ -114,3 +114,5 @@ jobs:
         run: setup/install_backend
       - name: Check the catalogue, the manifest, the references and the mirrors
         run: ./formdepth agents check
+      - name: Drive the MCP server over stdio on a throwaway data folder
+        run: backend/venv/bin/python -I skills/formdepth-harness/scripts/mcp_smoke.py --root .
