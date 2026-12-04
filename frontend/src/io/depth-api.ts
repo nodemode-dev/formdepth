@@ -14,6 +14,7 @@ export interface ProjectItem {
 export interface DepthResultEntry {
   id: string; model: string; files: Record<string, string>; kind: string; unit: string; low: number; high: number;
   filled: number; seconds: number; inputSize: number; size: number[]; preview: string; nearWhite: boolean; at: string;
+  video?: boolean; first?: number; last?: number; fps?: number; temporal?: number;
 }
 export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; folder: string }
 export interface ColourMap { name: string; group: 'default' | 'full'; stops: string[] }
