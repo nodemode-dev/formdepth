@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A small markdown renderer for the docs in the window · 0.7.0 (src/ui/markdown.ts)
+
+FormDepth's own docs use a narrow slice of markdown: headings to four levels, paragraphs, bullet and numbered lists, pipe tables, fenced code, inline code, bold and links. `render` turns exactly that into DOM nodes built with `createElement` and `textContent`, never `innerHTML`, so nothing in a document can become markup or script; a link becomes a link only to an `https:` address (opened in a new window with `noopener`), anything else stays plain text. Headings get stable ids (`doc-` and a slug, numbered when repeated) and come back as a list for a contents column. No markdown package: the docs are FormDepth's, their shape is known, and a parser would add a dependency to licence for features the docs never use.
+
 ## An every-time question offers only Deny and Allow once · 0.7.0 (src/io/outside-agents.ts)
 
 A question the engine marks `everyTime` (a model download, or a send to another app) has no Always offer, since FormDepth will ask again next time anyway, and its notes end with a line saying FormDepth asks every time for downloads and for sending to other apps, so the person is not surprised to be asked once more after allowing an agent.
