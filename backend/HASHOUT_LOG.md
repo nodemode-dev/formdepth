@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A command can run without the notes document's lock · 0.5.0 (app/cmd/registry.py, app/cmd/runner.py)
+
+Every command ran inside the notes document's lock, read-only ones under the lock and the rest through `doc.change`, which records an undo step. That suited the template's notes, but a mask command must encode a picture with SAM 2.1 before it answers (3 seconds with Tiny on a CPU, more with Base Plus), and while it held the lock every other command, `project.list` and `depth.status` included, waited behind it. A command can now be declared `unlocked`: the runner calls it directly, with no lock and no undo step. That is right only for commands that never touch the notes document; they guard their own state (the project has its lock, the segmenter its own). The MCP layer still asks the person before any command that is not read-only, whatever its lock.
+
 ## SAM 2.1 on ONNX Runtime: encode once, decode per click · 0.5.0 (app/masks/onnx_sam.py, NOTICE.md)
 
 SAM 2.1 splits into an image encoder, which is slow, and a prompt decoder, which is fast, so `OnnxSam` keeps them apart: `encode` turns a picture into three embedding planes once, and `decode` takes those with the clicked points (each kept or left out) and an optional box, and gives a full-size mask and its score. The steps are FormVis' Object Selection (Apache-2.0, our own family; NOTICE row): a 1024-pixel square in ImageNet mean and deviation, points and the box scaled into it, a box alone passed with one dummy point labelled -1, and the highest-scoring of the three proposals turned into a mask at the picture's size. Core ML is left out of the providers, as FormVis found its SAM sessions stall on Apple silicon; CUDA and DirectML are used when present. Measured on this CPU with SAM 2.1 Tiny on the 960 by 686 cat: encoding 3.3 s, a click 0.08 s with score 0.98 and the whole cat in the mask; a box round it gave 0.94.
