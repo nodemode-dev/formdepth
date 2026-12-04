@@ -19,7 +19,7 @@ import tempfile
 import threading
 
 DEFAULT_TIMEOUT = 60.0
-FIXED_TOOLS = ("formdepth_status", "formdepth_list_commands", "formdepth_execute", "formdepth_undo", "formdepth_redo", "formdepth_get_doc")
+FIXED_TOOLS = ("formdepth_status", "formdepth_list_commands", "formdepth_execute", "formdepth_undo", "formdepth_redo", "formdepth_get_doc", "formdepth_view")
 NOTE_TEXT = "mcp smoke note"
 CLIENT = "mcp_smoke"
 
