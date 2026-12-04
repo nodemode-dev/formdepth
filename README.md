@@ -40,9 +40,11 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-## What works in 0.4.0
+## What works in 0.5.0
 
-0.4.0 is the studio: the workspace becomes four modules in one window, switched from the top bar or with Ctrl or Cmd and 1 to 4, laid out the way FormLit's and FormTools' are, with folding, reorderable sections and sliders you can type into.
+0.5.0 adds masks. Pick Click or Box in the **Masks** section of the Depth module and click what to keep (Shift-click what to leave out) or drag a box: SAM 2.1 cuts it out in a tenth of a second once it has read the picture, and you keep it, redo it, grow, feather or invert it. Show the depth of the subject or the background alone, and Develop, Export and 3D write only that part: masked 16-bit PNG and TIFF, EXR with no data outside, colour PNGs with the mask as their alpha, and meshes and point clouds of the subject. In the **Video** module you draw a mask on a paused frame and Follow it through In to Out, with SAM 2.1's memory when the torch runtime is installed, and export the depth video or sequence of the masked part; the timeline gets a Mask track. Masks go to FormVFX as mattes, and a followed mask as a matte sequence. **Video Depth Anything Small** joins the Video module for depth that holds steady from frame to frame. Every SAM 2.1 and Video Depth Anything model in the catalogue is free to use (Apache-2.0).
+
+0.4.0 made the studio: the workspace becomes four modules in one window, switched from the top bar or with Ctrl or Cmd and 1 to 4, laid out the way FormLit's and FormTools' are, with folding, reorderable sections and sliders you can type into.
 
 - **Depth** has a navigator, twelve presets and the depth maps on the left; the stage with Depth, Picture, Wipe and Side under it; and on the right **Adjust** (smoothing that keeps edges, near and far points, gamma, contrast, brightness, levels, invert), **Develop and send** (write the adjusted map again from the run's raw values, also through the nineteen Default colour maps or every map once, as Upgraded-Depth-Anything-V2 did), the colour maps in a Default nineteen and a Full list, the histogram and Export.
 - **Library** is a grid of the project's pictures and videos with a filter, a sort and a size slider.
@@ -50,7 +52,7 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
 - **3D** raises the shown map, or the video's current frame, into a relief mesh, a wireframe or a point cloud you can turn about, coloured from the picture, the colour map or grey, and writes GLB, PLY or OBJ, in metres from the metric models.
 - **FormVFX, both ways:** send a depth map, a colour map, the picture or a whole depth sequence into the open FormVFX composition (FormVFX asks you first), and take FormVFX's finished renders back into the project to give them depth.
 
-**Models** on Home lists ten models from their publishers' Hugging Face repositories, each pinned to one revision and checked by SHA-256: Depth Anything V2 Small (on ONNX Runtime, no PyTorch needed) and the Depth Anything 3 family (Small, Base, Large 1.1, Mono Large, Metric Large in metres) are free to use; V2 Base and Large, DA3 Giant 1.1 and Nested Giant Large 1.1 are CC BY-NC 4.0 and download only after you tick their licence box. Downloads resume after a stop and keep nothing that fails its hash.
+**Models** on Home lists fifteen models from their publishers' Hugging Face repositories, each pinned to one revision and checked by SHA-256: Depth Anything V2 Small (on ONNX Runtime, no PyTorch needed), the Depth Anything 3 family (Small, Base, Large 1.1, Mono Large, Metric Large in metres), Video Depth Anything Small and SAM 2.1 Tiny and Base Plus (ONNX for pictures, PyTorch for following through video) are free to use; V2 Base and Large, DA3 Giant 1.1 and Nested Giant Large 1.1 are CC BY-NC 4.0 and download only after you tick their licence box. Downloads resume after a stop and keep nothing that fails its hash.
 
 Drop pictures or videos anywhere on the window and the **workspace** keeps them in a strip, makes each one's depth map with the model you pick, and shows it on a canvas you can zoom and drag: depth, picture, a wipe between them or the two side by side, in any of 170 colour maps, with a histogram. Each map is written as a 16-bit PNG from 0 to 65535 and a float32 TIFF from 0 to 1, and on request an 8-bit PNG, a colour PNG or an EXR of the model's own values (metres for the metric models). Paths in any language work. The same runs are commands: `./formdepth cli depth run photo.jpg --model da3-small` writes the files beside the picture without opening the window, and an agent can do all of it over MCP except accept a licence. [`docs/MANUAL.md`](docs/MANUAL.md) walks through each part.
 
@@ -61,8 +63,8 @@ Masks, geometry and the other apps arrive in the versions that follow:
 | 0.1.0 | the starting point: the Form app template made into FormDepth, with its name, ports, identifier, licence and icon |
 | 0.2.0 | the Form look: Home, Preferences on its wire, sixteen themes including AMOLED Black, the menu fix |
 | 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit, float TIFF and EXR output, 170 colour maps |
-| 0.4.0 | the studio: Depth, Library, Video and 3D modules, adjustments and developing, video depth and export, relief meshes and point clouds, FormVFX both ways (this version) |
-| 0.5.0 | SAM 2.1 masks on pictures and through video |
+| 0.4.0 | the studio: Depth, Library, Video and 3D modules, adjustments and developing, video depth and export, relief meshes and point clouds, FormVFX both ways |
+| 0.5.0 | SAM 2.1 masks on pictures and through video, masked depth, video and 3D, mattes for FormVFX, Video Depth Anything (this version) |
 | 0.6.0 | MoGe-2 geometry and normals, the Blender add-on, the FormSculpt and FormVis hand-offs |
 | 0.7.0 | every operation as an MCP tool, and FormDepth's own agents |
 
@@ -75,7 +77,7 @@ git clone https://github.com/nodemode-dev/formdepth.git
 cd formdepth
 ./formdepth_oc_install    # the engine's venv and the window's packages
 ./formdepth install-ml    # the model runtime: ONNX Runtime and the imaging packages (about 150 MB)
-./formdepth install-ml --torch   # PyTorch too, for V2 Base and Large and Depth Anything 3
+./formdepth install-ml --torch   # PyTorch too, for V2 Base and Large, Depth Anything 3, Video Depth Anything and video masks
 ./formdepth               # the window at http://localhost:5294
 ```
 
@@ -112,7 +114,7 @@ Nothing. It has no account, no telemetry and no update check, and the engine lis
 - **Engine:** Python and FastAPI, bound to 127.0.0.1; every route that changes something needs the window's key.
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Commands:** a registry in `backend/app/cmd/`; a command is a module that registers itself.
-- **Models:** the catalogue, store, downloads and licence record in `backend/app/models/`; the runners, writers and job queue in `backend/app/depth/`. Depth Anything 3's and V2's network code is vendored unchanged in `backend/vendor/` with its Apache-2.0 licence, so no GPL package enters the engine.
+- **Models:** the catalogue, store, downloads and licence record in `backend/app/models/`; the runners, writers and job queue in `backend/app/depth/`; masks in `backend/app/masks/`. Depth Anything 3's, V2's, Video Depth Anything's and SAM 2's network code is vendored unchanged in `backend/vendor/` with its Apache-2.0 licence, so no GPL package enters the engine.
 
 ## Development
 
