@@ -17,8 +17,8 @@ def command_of(tool: str) -> str | None:
     return None
 
 
-def annotations(read_only: bool, destructive: bool = False, idempotent: bool = False) -> dict:
-    return {"readOnlyHint": read_only, "destructiveHint": destructive and not read_only, "idempotentHint": idempotent or read_only, "openWorldHint": False}
+def annotations(read_only: bool, destructive: bool = False, idempotent: bool = False, open_world: bool = False) -> dict:
+    return {"readOnlyHint": read_only, "destructiveHint": destructive and not read_only, "idempotentHint": idempotent or read_only, "openWorldHint": open_world}
 
 
 def command_tools() -> list[dict]:
@@ -32,7 +32,7 @@ def command_tools() -> list[dict]:
             "title": entry.title,
             "description": entry.summary + note,
             "inputSchema": entry.schema(),
-            "annotations": annotations(entry.read_only, destructive=not entry.read_only),
+            "annotations": annotations(entry.read_only, destructive=not entry.read_only, open_world=entry.asks or (entry.name.startswith("bridge.") and entry.name != "bridge.blender_latest")),
         })
     return out
 

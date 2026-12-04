@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## openWorldHint on the tools that reach outside FormDepth · 0.7.0 (app/automation/forms.py)
+
+MCP's `openWorldHint` tells a client a tool talks to things beyond the server's own world, and every tool said false. It is now true for the model download (Hugging Face), the four sends and the status reads of FormVFX, FormSculpt and FormVis, and the list of FormVFX's renders, all of which reach another app or the network; `bridge.blender_latest` stays false, as it only reads FormDepth's own hand-off folder. Clients that weigh this hint (some ask again, some show it) now see the same line FormDepth draws with its every-time asks.
+
 ## The Chat tab's note is about the project, not the notes · 0.7.0 (app/services/chat.py)
 
 The note the dock's Chat tab hands Claude was the template's: read and change the notes, every change can be undone. It also had lost a space between its two sentences. It now sends the agent to the project (status, project list, view, one tool per command, the sends) and says plainly that downloads and sends are asked every time and only note changes can be undone, which is true of FormDepth.
