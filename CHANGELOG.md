@@ -2,6 +2,33 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.4.0
+
+FormDepth becomes a studio: four modules for depth, a library, video and 3D, with far more control over the map, and a link with FormVFX that works both ways.
+
+For the person using it:
+
+- Modules: Depth, Library, Video and 3D, switched from the pill in the top bar or with Ctrl+1 to Ctrl+4 (Cmd on a Mac). Side columns are sections you fold, Alt-click to keep one open, and drag into the order you like; sliders take a drag (Shift for fine), the arrow keys or a typed number, and a double-click resets them.
+- Depth: a navigator, twelve presets (relief, stencil layers, fog, near subject, background, high contrast and five colour looks) and the depth maps on the left; the view modes, 1:1 and Fit under the stage; Adjust (edge-keeping smoothing, near and far points, gamma, contrast, brightness, levels, invert) on the right, which the stage, histogram, Video and 3D follow at once.
+- Colour maps open on the nineteen Upgraded-Depth-Anything-V2 favourites, with the full 170 and Grey a click away.
+- Develop and send writes the adjusted map again from the model's own values, in the formats you tick, and on request through the nineteen Default maps or every map once.
+- Library: a grid of your pictures and videos with a filter, a sort and a size slider; double-click opens one.
+- Video: drop or choose MP4, MOV, M4V, WebM, MKV or AVI. The Video module plays the clip beside its depth with a transport, a typed timecode, in and out points and a timeline with picture and depth tracks. Run depth over the range, steadied from frame to frame so it does not flicker, and export a depth MP4 (grey or through a colour map), 16-bit or 8-bit PNG sequences or EXR frames. Video needs FFmpeg, which you install yourself; FormDepth says how when it is missing.
+- 3D: the shown map, or the video's current frame, raised into a mesh, a wireframe or a point cloud you can turn about, coloured from the picture, the colour map or grey, flat or lit. Export GLB, PLY or OBJ, in metres from the metric models.
+- FormVFX: send a depth map, its colour version, the picture, a video or a whole depth sequence into FormVFX's open composition (FormVFX asks you first), and bring FormVFX's finished renders back into the project from the Video module to give them depth.
+- Home describes what this version does and counts pictures and videos apart.
+
+For developers:
+
+- `backend/app/depth/adjust.py` (the tone settings and edge-keeping smoothing), `develop.py` (re-writing a result from its `raw.npy`, kept with every new result), colour map groups in `colour.py`, and a smoothed preview route (`preview?smooth=N`).
+- `backend/app/video/`: finding FFmpeg and FFprobe (`ffmpeg.py`), reading frames once on adding (`frames.py`), depth over a frame range with scale matching and temporal steadying under one global range (`depth.py`), and exporting MP4, PNG and EXR (`export.py`). Frame routes for the source and the depth sequence.
+- `backend/app/geometry/`: relief meshes and point clouds with optional metric placement, and FormDepth's own PLY, OBJ and GLB writers.
+- `backend/app/bridges/formvfx.py`: discovery, sends over FormVFX's JSON-RPC route with `bridge` events, and the list of FormVFX's finished renders. `backend/app/core/discovery.py` publishes `engine.json` while the engine runs.
+- New commands: `depth.develop`, `video.ffmpeg`, `video.probe`, `video.export`, `geometry.export`, `bridge.formvfx_status`, `bridge.send_formvfx`, `bridge.formvfx_renders`; `depth.run` gains `temporal`, `first` and `last`; `project.add` takes videos. New refusal codes `ffmpeg_missing` and `formvfx_not_running`. The adjustment parameters are shared from `app/cmd/adjust_params.py`.
+- The window: `ui/modules.ts` registers modules; `ui/panel.ts` and `ui/slider.ts` are adapted from FormLit; `ui/tone.ts` mirrors the engine's tone; `ui/left-column.ts`, `adjust-panel.ts`, `develop-panel.ts`, `library.ts`, `video-*.ts`, `frame-cache.ts`, `timecode.ts` (from FormVFX), `depth3d.ts`, `depth3d-panels.ts` and `relief-scene.ts`, with `styles/studio.css`, `library.css`, `video.css` and `depth3d.css`. The side panel is gone; the filmstrip runs along the bottom.
+- three.js 0.187.0 (MIT), the version FormTools uses, loads as its own chunk the first time 3D is shown.
+- The driving pack gains `video-3d-and-formvfx`.
+
 ## 0.3.0
 
 FormDepth makes depth maps from your pictures, with models you choose to download.
