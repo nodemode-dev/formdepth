@@ -77,7 +77,25 @@ def t_status(server, a):
         "data_folder": str(config.data_dir()),
         "engine": "headless" if server.who == HEADLESS else "running",
         "outside_agents": consent.state()["choice"],
+        "asks_every_time": [forms.tool_name(c.name) for c in registry.commands() if c.asks],
+        "project": _project_counts(),
     })
+
+
+def _project_counts() -> dict:
+    from app.project.store import ProjectError, project
+
+    try:
+        snap = project().snapshot()
+    except (ProjectError, OSError):
+        return {}
+    items = snap.get("items", [])
+    return {
+        "pictures": sum(1 for i in items if i.get("kind") != "video"),
+        "videos": sum(1 for i in items if i.get("kind") == "video"),
+        "results": sum(len(r) for r in snap.get("results", {}).values()),
+        "masks": sum(len(m) for m in snap.get("masks", {}).values()),
+    }
 
 
 def t_list_commands(server, a):
@@ -130,7 +148,7 @@ VIEW = {
 
 
 FIXED = [
-    ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, and the person's standing choice for outside agents (ask, allowed or blocked). Call it first.", _obj({}), forms.annotations(True), t_status),
+    ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, the person's standing choice for outside agents (ask, allowed or blocked), the tools asked of the person every time, and how many pictures, videos, depth results and masks the project holds. Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formdepth_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the formdepth_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
     ("formdepth_get_doc", "Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
     ("formdepth_execute",

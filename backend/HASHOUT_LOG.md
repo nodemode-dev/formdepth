@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## formdepth_status says what will be asked and what the project holds · 0.7.0 (app/automation/mcp.py)
+
+An agent plans from its first call. `formdepth_status` adds `asks_every_time` (the tools that will put a question to the person whatever the standing choice) and `project` (counts of pictures, videos, depth results and masks), so an agent can say up front that a download or a send will need the person, and knows whether there is anything to work on before listing the project. A project that cannot be read gives an empty object rather than failing the status.
+
 ## MCP prompts: three ready-made jobs · 0.7.0 (app/automation/prompts.py, app/automation/mcp.py)
 
 Claude Code shows a server's prompts as slash commands (`/mcp__formdepth__picture_to_blender`), and other clients list them, so the three jobs people ask for most are offered whole: `picture_to_blender` (add, make depth, look, send to Blender as plane, mesh or points), `mask_subject` (look, click, check the overlay, redo at most three times, report) and `check_depth` (look at a result and its camera and judge it, changing nothing). Each is a user message that names the exact tools in order and says to stop if the person declines; arguments are filled into the text (`what` defaults to plane, `subject` to the main subject), and a missing required one is an invalid-params error. Prompts change nothing by themselves: every write they lead to is still a tool call the person answers in the window.
