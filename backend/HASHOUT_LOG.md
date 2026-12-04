@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## video.export writes a depth video or a sequence, with the same adjustments as a picture · 0.4.0 (app/video/export.py, app/cmd/commands/video.py, app/cmd/adjust_params.py, app/cmd/commands/depth.py)
+
+A video result leaves the project four ways: `mp4` (each frame adjusted, grey or through a colour map, written to a temporary folder and encoded by FFmpeg at the clip's rate with H.264 at CRF 16, falling back to MPEG-4 part 2 when the person's FFmpeg has no libx264; odd sizes are padded to even, which H.264 needs), `png16` and `png8` (one numbered picture per frame, adjusted) and `exr` (the raw numbers per frame, read back from the 16-bit maps with the clip's range, so they are the model's units within a 16-bit step). Files are named `<video>_<model>-<size>_...`. The eight adjustment parameters are now declared once in `app/cmd/adjust_params.py` and spread into `depth.develop` and `video.export`, whose functions take them as keyword arguments straight into `Settings.of`. Checked on the 15-frame surf result: a `turbo` MP4 with gamma 1.4 probed as H.264 1280 by 720, 25 fps, 15 frames in a folder named in Japanese; 15 PNG and 15 EXR files, the first EXR 1280 by 720 from 0.0 to 7.22; `kind=gif` was refused; `depth.develop` still took `gamma` after the change.
+
 ## Each frame's depth is served by frame number for the timeline · 0.4.0 (app/routers/project.py)
 
 `GET .../results/<id>/frames/<n>` answers the 8-bit depth of frame n (counted from 0 like the picture frames) of a video result, only within the frames that result ran and only from the item's folder. The window draws the picture track from `items/<id>/frames/<n>` and the depth track from this, both small files fetched once per frame and kept. Checked on the 15-frame result: frame 0 and 14 served as PNG, 15 refused with the range.
