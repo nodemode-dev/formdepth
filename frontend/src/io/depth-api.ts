@@ -94,7 +94,7 @@ export const depthApi = {
   depthStop: (): Promise<unknown> => run('depth.stop'),
   develop: (params: Record<string, unknown>): Promise<{ developed: { files: Record<string, string>; seconds: number } }> => run('depth.develop', params),
   formvfxStatus: (): Promise<{ running: boolean; url: string | null; version: string }> => run('bridge.formvfx_status'),
-  sendFormvfx: (item: string, result: string, what: string): Promise<{ status: string }> => run('bridge.send_formvfx', { item, result, what }),
+  sendFormvfx: (item: string, result: string, what: string, mask = ''): Promise<{ status: string }> => run('bridge.send_formvfx', mask ? { item, result, what, mask } : { item, result, what }),
   maskPrepare: async (item: string, frame = -1, model = ''): Promise<{ model: string; size: number[]; seconds: number }> => (await post(`/api/project/items/${encodeURIComponent(item)}/segment/prepare`, { frame, model })).json(),
   maskPreview,
   maskFile: (item: string, mask: string, which: 'mask' | 'alpha'): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/masks/${encodeURIComponent(mask)}/${which}`),

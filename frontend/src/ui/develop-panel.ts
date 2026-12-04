@@ -5,7 +5,7 @@ import { adjustSettings } from './adjust-panel';
 import { q, setAttr, setClass, setDisabled, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { notice, noticeError } from './notice';
-import { maskChoice } from './mask-state';
+import { maskChoice, onMasks, selectedMask } from './mask-state';
 import { arrange, Panel } from './panel';
 import { projectStore } from './project-store';
 import { onSelect, selectedItem, shownResult } from './workspace';
@@ -21,7 +21,7 @@ const BODY = `<p class="st-label">Files</p>
 <div class="st-row"><span class="st-note st-develop-note st-grow">Writes the shown map with the adjustments and colour map above.</span><button class="ui-btn ui-btn-sm ui-btn-primary" type="button" data-develop>${icon('depth')}<span>Develop</span></button></div>
 <p class="st-label">FormVFX</p>
 <div class="st-row"><span class="st-link-dot" aria-hidden="true"></span><span class="st-note st-link-note st-grow">Looking for FormVFX</span></div>
-<div class="st-row"><button class="ui-btn ui-btn-sm" type="button" data-send="depth">${icon('upload')}<span>Send depth</span></button><button class="ui-btn ui-btn-sm" type="button" data-send="colour">Send colour</button><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-send="picture">Send picture</button></div>`;
+<div class="st-row"><button class="ui-btn ui-btn-sm" type="button" data-send="depth">${icon('upload')}<span>Send depth</span></button><button class="ui-btn ui-btn-sm" type="button" data-send="colour">Send colour</button><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-send="picture">Send picture</button><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-send="mask" title="Send the selected mask as a grey matte">Send mask</button></div>`;
 
 onShellMounted(({ hosts }) => {
   const column = hosts.main.querySelector<HTMLElement>('.ui-ws-side');
@@ -56,7 +56,8 @@ onShellMounted(({ hosts }) => {
   const paint = (): void => {
     const ready = Boolean(selectedItem() && shownResult());
     setDisabled(develop, !ready);
-    for (const b of sends) setDisabled(b, !linked || (b.dataset.send !== 'picture' && !ready) || !selectedItem());
+    const hasMask = !!selectedMask(selectedItem());
+    for (const b of sends) setDisabled(b, !linked || !selectedItem() || (b.dataset.send === 'mask' ? !hasMask : b.dataset.send !== 'picture' && !ready));
   };
 
   develop.addEventListener('click', () => {
@@ -82,7 +83,7 @@ onShellMounted(({ hosts }) => {
     b.addEventListener('click', () => {
       const what = b.dataset.send ?? 'depth';
       setDisabled(b, true);
-      void depthApi.sendFormvfx(selectedItem(), shownResult(), what).then(() => setText(linkNote, 'FormVFX is asking you to allow it')).catch(noticeError).finally(paint);
+      void depthApi.sendFormvfx(selectedItem(), shownResult(), what, what === 'mask' ? selectedMask(selectedItem()) : '').then(() => setText(linkNote, 'FormVFX is asking you to allow it')).catch(noticeError).finally(paint);
     });
   }
 
@@ -103,6 +104,7 @@ onShellMounted(({ hosts }) => {
   window.setInterval(look, 15000);
   look();
   onSelect(paint);
+  onMasks(paint);
   projectStore.onChange(paint);
   paint();
 });

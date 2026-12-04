@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Send mask to FormVFX from Depth and Video · 0.5.0 (src/ui/develop-panel.ts, src/ui/video-export.ts, src/io/depth-api.ts)
+
+The FormVFX rows in Depth's Develop and send and in Video's FormVFX section gain Send mask, which sends the selected mask with `what: mask`; it is enabled only while FormVFX runs and the item has a mask, and repaints when the selection changes. In Video a followed mask arrives in FormVFX as a matte sequence. `sendFormvfx` takes the mask id as an optional fourth argument. Checked in Chrome against the FormVFX stand-in: Send mask on the surf clip posted a sequence starting at `surf_Mask-1_mask_000011.png`.
+
 ## Video Depth Anything in the Video module, and a new run always shown · 0.5.0 (src/ui/video-panels.ts, src/ui/video-module.ts)
 
 The Video run menu lists Video Depth Anything Small marked "(steady)". With it chosen, Steadying is greyed with a tooltip saying the model steadies the frames itself, and while it runs the status says it reads every frame 32 at a time and that the meter moves at the end, since the engine cannot report frame by frame for it. A finished run's `item` event can arrive before the project snapshot that holds the new result; the result menu then fell back to the last known run and the stage kept showing the old one. The asked-for result is now remembered and taken as soon as the snapshot has it. Checked in Chrome: VDA Small at input 280 over frames 10 to 41 finished in 25 s and the stage and menu switched to `vda-small · frames 10 to 41`.
