@@ -2,6 +2,31 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.5.0
+
+FormDepth cuts out what you click with SAM 2.1, follows it through a video, and writes depth, video and 3D of the subject or the background alone.
+
+For the person using it:
+
+- Masks in Depth: pick Click or Box in the Masks section, click what to keep (Shift-click what to leave out) or drag a box, and the mask shows at once. Keep it, replace it, rename it, grow, feather or invert it. Show the depth of the Whole picture, the Subject or the Background.
+- Develop and 3D follow that choice: masked 16-bit PNG and TIFF are 0 outside the mask, EXR holds no number there, colour files carry the mask as their transparency, an alpha matte is written beside them, and 3D shows and writes only the masked part. Fit stretches the depth range over the subject.
+- Masks in Video: draw a mask on a paused frame and Follow it through In to Out. With the torch runtime and a SAM 2.1 video model it uses SAM 2.1's memory; without, it masks each frame again from the last, which drifts more. The timeline gains a Mask track, and Export writes the depth video or sequence of the masked part.
+- FormVFX takes masks as mattes, and a followed mask as a matte sequence, from both modules.
+- Video Depth Anything Small joins the Video module for depth that holds steady from frame to frame.
+- The Models page lists SAM 2.1 Tiny and Base Plus (for pictures, on ONNX Runtime), their video versions (PyTorch) and Video Depth Anything Small, all free to use.
+- The Library counts masks and sorts by them; Home describes masks as part of this version.
+- A project in a moved data folder finds its depth maps again; the command line no longer leaves a `raw.npy` beside your pictures.
+
+For developers:
+
+- `backend/app/masks/`: SAM 2.1 on ONNX Runtime (encode once, decode per click), the segmenter with its model choice and kept encodings, mask shaping, the cut shared by develop, video and geometry exports, and tracking through video on its own worker. Masks are kept in the project beside results.
+- New commands: `mask.make`, `mask.redo`, `mask.shape`, `mask.remove`, `mask.list`, `mask.track`, `mask.stop`, `mask.status`, all `unlocked` (run without the notes lock); `depth.develop`, `video.export` and `geometry.export` take `mask`, `mask_mode` and `fit`; `bridge.send_formvfx` takes `what: mask`. Routes to prepare a picture, preview a mask and read a mask's files and frames. The registry takes array parameters.
+- Every model has a `task` (`depth` or `mask`) and video-only depth models are marked; `service.check` refuses the wrong task.
+- SAM 2 at 2b90b9f and Video Depth Anything at 4f5ae23 are vendored unchanged; Video Depth Anything's `easydict` import is met by FormDepth's own stand-in. Hydra 1.3.2 and iopath 0.1.10 join the torch runtime, and omegaconf moves to 2.3.0.
+- The window: the viewer draws overlays, marks and a cut and hands clicks to a tool; `mask-state.ts`, `masks-panel.ts`, `video-masks.ts`, a Mask track in `video-timeline.ts`, a mask layer and tool in `video-state.ts`, and masked reliefs in `relief-scene.ts`.
+- The MCP server's instructions and tool notes describe the project and say only note changes are undo steps.
+- The driving pack gains `masks`; `add-model` covers tasks, export licences and shims.
+
 ## 0.4.0
 
 FormDepth becomes a studio: four modules for depth, a library, video and 3D, with far more control over the map, and a link with FormVFX that works both ways.
