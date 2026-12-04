@@ -147,19 +147,23 @@ class Server:
         self.legacy = False
         self.handlers = {n: h for n, _, _, _, h in FIXED}
 
-    def gate(self, tool: str, what: str = "", lines: tuple = ()) -> None:
+    def gate(self, tool: str, what: str = "", lines: tuple = (), always: bool = False) -> None:
         if self.who == TAB:
             if consent.allowed_without_asking(self.client) is False:
                 raise consent.Refused("The person has blocked agents in FormDepth. Nothing was changed.")
+            if always:
+                consent.ask(self.client, tool, what, lines, always=True)
             return
         if self.who == HEADLESS:
             standing = consent.allowed_without_asking(self.client)
-            if standing is True:
-                return
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormDepth. Nothing was changed.")
+            if always:
+                raise consent.Refused("Downloads and hand-offs to other apps are asked of the person every time, and FormDepth is not open to ask. Ask the person to start the app, then try again.")
+            if standing is True:
+                return
             raise consent.Refused("FormDepth is not open, so nobody can allow this change. Ask the person to start the app, then try again; reading works without it.")
-        consent.ask(self.client, tool, what, lines)
+        consent.ask(self.client, tool, what, lines, always=always)
 
     def run_command(self, name: str, params, tool: str) -> dict:
         entry = registry.resolve(name)
@@ -169,7 +173,7 @@ class Server:
             return _result({"ok": False, "error": entry.window_only_refusal(), "refused": True, "window_only": True}, True)
         if not entry.read_only:
             clean = entry.clean(params)
-            self.gate(tool, consent.plain_command(entry.title, entry.name), consent.plain_arguments(clean))
+            self.gate(tool, consent.plain_command(entry.title, entry.name), consent.plain_arguments(clean), entry.asks)
         r = runner.run(name, params)
         return _result(r, not r["ok"])
 

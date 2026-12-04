@@ -47,11 +47,14 @@ class Command:
     extra: dict = field(default_factory=dict)
     window_only: bool = False
     unlocked: bool = False
+    asks: bool = False
 
     def entry(self) -> dict:
         out = {"name": self.name, "title": self.title, "summary": self.summary, "params": [p.entry() for p in self.params], "readOnly": self.read_only}
         if self.window_only:
             out["windowOnly"] = True
+        if self.asks:
+            out["asksEveryTime"] = True
         return out
 
     def window_only_refusal(self) -> str:
@@ -92,9 +95,9 @@ class Command:
 COMMANDS: dict[str, Command] = {}
 
 
-def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False, unlocked: bool = False):
+def command(name: str, title: str, summary: str, params=(), read_only: bool = False, window_only: bool = False, unlocked: bool = False, asks: bool = False):
     def wrap(fn):
-        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only, unlocked=unlocked)
+        COMMANDS[name] = Command(name, title, summary, fn, tuple(params), read_only, window_only=window_only, unlocked=unlocked, asks=asks and not read_only)
         return fn
 
     return wrap

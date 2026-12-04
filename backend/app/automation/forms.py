@@ -25,7 +25,8 @@ def command_tools() -> list[dict]:
     out = []
     for entry in registry.commands():
         changes = " Changes the notes; one undo step." if entry.name.startswith("note.") else " Changes the project, models or files; not an undo step."
-        note = " Only reads." if entry.read_only else changes + " An outside agent waits for the person to allow it in the window."
+        asked = " The person is asked in the window every time, even when agents are allowed." if entry.asks else " An outside agent waits for the person to allow it in the window."
+        note = " Only reads." if entry.read_only else changes + asked
         out.append({
             "name": tool_name(entry.name),
             "title": entry.title,
