@@ -2,7 +2,7 @@ import type { ConsentChoice, ConsentRequest, StoredChoice, StoredChoiceState } f
 import { call } from './api';
 import { live } from './live';
 
-interface Question { id: string; tool: string; what: string; lines: string[]; client: string; wait: number }
+interface Question { id: string; tool: string; what: string; lines: string[]; client: string; wait: number; everyTime: boolean }
 interface AgentsState { choice?: unknown; sealBroken?: unknown }
 
 const adders: Array<(r: ConsentRequest) => void> = [];
@@ -25,8 +25,8 @@ function arrive(q: Question): void {
     id: q.id,
     agent: q.client,
     what: q.what || (q.tool ? `use ${q.tool.replace(/_/g, ' ')}` : 'change your notes'),
-    ...(q.lines.length ? { notes: q.lines } : {}),
-    offers: ['deny', 'once', 'always'],
+    ...(q.lines.length || q.everyTime ? { notes: q.everyTime ? [...q.lines, 'FormDepth asks every time for downloads and for sending to other apps.'] : q.lines } : {}),
+    offers: q.everyTime ? ['deny', 'once'] : ['deny', 'once', 'always'],
     always: q.client ? 'agent' : 'all',
     escape: 'deny',
     ...(q.wait > 0 ? { expires: Date.now() + q.wait * 1000 } : {}),
@@ -37,7 +37,7 @@ function arrive(q: Question): void {
 }
 
 const lines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
-const question = (m: Record<string, unknown>): Question => ({ id: text(m.id), tool: text(m.tool), what: text(m.what), lines: lines(m.lines), client: text(m.client), wait: typeof m.wait === 'number' ? m.wait : 0 });
+const question = (m: Record<string, unknown>): Question => ({ id: text(m.id), tool: text(m.tool), what: text(m.what), lines: lines(m.lines), client: text(m.client), wait: typeof m.wait === 'number' ? m.wait : 0, everyTime: m.everyTime === true });
 
 async function recover(): Promise<void> {
   let list: Question[];

@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An every-time question is not answered by a standing choice · 0.7.0 (app/services/consent.py)
+
+A question asked every time carries `everyTime` to the window. Two paths could still have let a standing allow through: answering it with "always" recorded the client (or everyone) as allowed, and turning the standing choice to allowed while it waited answered every waiting question yes. Neither applies to an every-time question now: "always" on one allows that one call and records nothing, and a change to allowed leaves it waiting for the person; a change to blocked still refuses it at once. Checked by asking with the choice already allowed: the question waited, survived a second change to allowed, and went through only when answered.
+
 ## Downloads and the four sends ask every time · 0.7.0 (app/cmd/commands/models.py, bridges.py, blender.py, formsculpt.py, formvis.py)
 
 `model.download` and `bridge.send_formvfx`, `send_blender`, `send_formsculpt` and `send_formvis` are declared `asks=True`. `model.accept_licence` needs nothing: it is window-only, so no agent reaches it at all. Removing a model, removing a project item and the exports stay ordinary writes: they act inside FormDepth's own data or a folder the person named, which a standing allow covers. This is only for agents over MCP: the window's own buttons and the Blender add-on (which posts with the window key to `/api/commands/run`) are the person acting, and are not gated.

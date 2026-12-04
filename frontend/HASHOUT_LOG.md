@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## An every-time question offers only Deny and Allow once · 0.7.0 (src/io/outside-agents.ts)
+
+A question the engine marks `everyTime` (a model download, or a send to another app) has no Always offer, since FormDepth will ask again next time anyway, and its notes end with a line saying FormDepth asks every time for downloads and for sending to other apps, so the person is not surprised to be asked once more after allowing an agent.
+
 ## Model cards and Home speak of geometry and the bridges · 0.6.0 (src/ui/models-page.ts, src/ui/home.ts)
 
 A model whose listing says `geometry` (MoGe-2) adds "normals and camera" to its card's family line, after metres, so a person choosing a model for Blender or a mesh sees which ones give a camera of their own. Home's 3D card now describes what an export carries (the picture as texture, normals, the camera, metres from MoGe-2 and the metric models, normal maps from any depth), the apps card lists the four bridges as here with agents over MCP as the next version, and the hero sentence names the four places a result can go. Text only: no node is added or removed.
