@@ -89,7 +89,8 @@ def note() -> str:
     skill = Path(agents.SOURCE) / SKILL / "SKILL.md"
     return (f"FormDepth, the app on this computer, is attached as the MCP server {agents.SERVER}: its formdepth_* tools "
             f"make depth maps, masks, exports and hand-offs in the project open in its window, and the person answers in that window before a change is made. "
-            f"Read {skill} before the first change; it routes to the right sub-skill for each task.")
+            f"Read {skill} before the first change; it routes to the right sub-skill for each task. "
+            f"For Blender and FormSculpt hand-offs, read {Path(agents.SOURCE) / agents.USE_SKILLS[1] / 'SKILL.md'} too.")
 
 
 def claude_args() -> list[str]:

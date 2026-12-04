@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The Blender pack goes wherever the driving pack goes · 0.7.0 (agents.py, agent_launch.py)
+
+`USE_SKILLS` lists the packs an operating agent needs, which `agents install` copies into the user's skill folders, `agents check` requires in both mirrors, and `agents status` reports per agent. `formdepth-blender` joins `formdepth-driving` there; the harness pack stays out, as it is for working on the repository, where the mirrors already carry it. The note `./formdepth claude` (and the others) hands the agent at start names the Blender pack beside the driving pack for hand-offs. `agents install claude --dry-run` on a throwaway home showed both packs copied.
+
 ## agents check holds the packs to the skill creator's gates · 0.7.0 (agents.py)
 
 The plan asks for skill packs checked against god-tier-skill-creator's format gates. Its validator is not in the repository (it is the author's own skill), so `agents check`, which `ci.yml` already runs, takes over the two gates the packs were failing: no tag-shaped text on any markdown line of a pack (the creator's C2, with its own pattern; placeholders are written `[name]`), and a `use` or `trigger` cue within a description's first 200 characters (its D8, which it warns on and this fails, since a description cut at 200 characters by a surface must still say when to load the pack). The gates it already had (name, length, reserved words, XML in name or description, 500 lines, 200 files, 30 MB, archives, dashes and pictographs) stay. With the two packs fixed in the steps before, the creator's validator and this check both pass.
