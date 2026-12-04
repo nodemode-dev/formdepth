@@ -49,7 +49,7 @@ onShellMounted(({ hosts }) => {
   size.value = stored(SIZE_KEY) ?? '';
   let running = false;
 
-  const usable = (): ModelEntry[] => modelStore.models.filter((m) => m.installed && (m.group === 'free' || m.accepted));
+  const usable = (): ModelEntry[] => modelStore.models.filter((m) => m.installed && (m.group === 'free' || m.accepted) && (m.task ?? 'depth') === 'depth' && !m.videoOnly);
 
   const paintModels = (): void => {
     const list = usable();

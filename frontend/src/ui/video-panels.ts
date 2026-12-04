@@ -62,7 +62,7 @@ onVideoMounted(({ side }) => {
   let runLast = 0;
   let runItem = '';
 
-  const usable = (): ModelEntry[] => modelStore.models.filter((m) => m.installed && (m.group === 'free' || m.accepted));
+  const usable = (): ModelEntry[] => modelStore.models.filter((m) => m.installed && (m.group === 'free' || m.accepted) && (m.task ?? 'depth') === 'depth');
 
   const paintModels = (): void => {
     const list = usable();

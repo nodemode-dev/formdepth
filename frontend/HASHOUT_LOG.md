@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Masks in the API module, and model menus that know a model's task · 0.5.0 (src/io/depth-api.ts, src/ui/project-store.ts, src/ui/run-bar.ts, src/ui/video-panels.ts, src/ui/models-page.ts)
+
+The API module gains the mask types (a record with its prompts, shape and track, a prompt) and calls: `maskPrepare` and `maskPreview` on the window-only routes (the preview answers a blob with its score and time from the headers), `maskFile` and `maskFrame` for kept masks, and `maskMake`, `maskRedo`, `maskShape`, `maskRemove`, `maskTrack` and `maskStop` on the commands; a small `post` helper reads the engine's refusal sentence out of a failed answer. The project store gives `masks(item)`. Models now carry `task` and `videoOnly`: the Depth run bar offers depth models that read pictures only, the Video run section offers every depth model including Video Depth Anything, and neither offers SAM 2.1. A model card's family line says masks or video where it applies.
+
 ## The viewer learns overlays, marks, a cut and a tool · 0.5.0 (src/ui/viewer.ts)
 
 Masking needs four things from the Depth stage, each kept out of the viewer's own logic so the mask code owns them. `setOverlay` draws a bitmap (the mask, tinted by its owner) over the picture, and in Side over both halves, in the picture's coordinates, so it zooms and pans with it. `setMarks` draws the clicked points (accent for keep, the danger colour for leave out) and a dashed box in screen pixels, so they stay the same size at any zoom. `setCut` takes an alpha at the depth preview's size and puts it into the coloured map's own alpha channel when it is painted, keeping the subject or the background; the stage behind shows through, and nothing is fetched. `setTool` hands left-button presses to the mask tool in picture coordinates (in Side, a press on the right half maps back onto the picture), with a crosshair cursor; the middle button still pans while a tool is on, and a double-click no longer fits the view while a tool is on, since it is two clicks there.
