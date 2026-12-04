@@ -89,6 +89,22 @@ export class Viewer {
 
   fit(): void { this.fitted = true; this.queue(); for (const fn of this.changeListeners) fn(); }
 
+  actualSize(): void {
+    const host = this.canvas.parentElement;
+    const p = this.picture;
+    if (!host || !p) return;
+    const ratio = window.devicePixelRatio || 1;
+    const cx = host.clientWidth / 2;
+    const cy = host.clientHeight / 2;
+    const next = 1 / ratio;
+    this.panX = cx - (cx - this.panX) * (next / this.zoom);
+    this.panY = cy - (cy - this.panY) * (next / this.zoom);
+    this.zoom = next;
+    this.fitted = false;
+    this.queue();
+    for (const fn of this.changeListeners) fn();
+  }
+
   private async readGrey(b: Blob): Promise<{ pixels: Uint8ClampedArray; w: number; h: number }> {
     const bmp = await createImageBitmap(b);
     const off = new OffscreenCanvas(bmp.width, bmp.height);

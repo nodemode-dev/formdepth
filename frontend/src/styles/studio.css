@@ -43,6 +43,11 @@
 .st-sl-track:hover .st-sl-thumb, .st-sl.is-dragging .st-sl-thumb { background: var(--text-primary); transform: scale(1.2); }
 .st-sl-track:focus-visible .st-sl-thumb { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 
+.st-seg { display: inline-flex; flex: 0 0 auto; gap: var(--space-hair); padding: var(--space-hair); border: var(--line-w) solid var(--line-1); border-radius: var(--radius); background: var(--bg-input); }
+.st-seg button { height: var(--ctl-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-12); white-space: nowrap; cursor: pointer; }
+.st-seg button:hover { color: var(--text-primary); }
+.st-seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-color); }
+.st-seg button:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
 .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-height: var(--ctl-sm); }
 .st-row > [hidden] { display: none; }
 .st-grow { flex: 1 1 auto; }

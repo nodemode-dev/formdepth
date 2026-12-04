@@ -14,6 +14,7 @@ const VIEW = `<div class="ui-ws">
 <section class="ui-ws-stage" aria-label="Viewer">
 <div class="ui-ws-empty">${icon('depth')}<span class="ui-ws-empty-title">No picture yet</span><span class="ui-ws-empty-text">Drop PNG, JPEG, WebP, BMP or TIFF pictures on the window to start a project. Each gets its depth map from the model you pick above.</span></div>
 </section>
+<div class="ui-ws-tools" role="toolbar" aria-label="View"></div>
 <aside class="ui-ws-side" aria-label="Results"></aside>
 <aside class="ui-ws-strip" aria-label="Filmstrip">
 <div class="ui-ws-strip-head"><span class="ui-ws-strip-title">Filmstrip</span><span class="ui-ws-strip-count">0</span></div>

@@ -15,11 +15,10 @@ const FOLDER_KEY = 'formdepth.exportFolder';
 const DEFAULT_FOLDER = '~/Pictures/FormDepth';
 const MODES: ReadonlyArray<readonly [ViewMode, string]> = [['depth', 'Depth'], ['picture', 'Picture'], ['wipe', 'Wipe'], ['side', 'Side by side']];
 
-const VIEW = `<section class="ui-side-sec" data-sec="view"><h3 class="ui-side-title">View</h3>
-<div class="ui-seg ui-side-modes" role="group" aria-label="What the stage shows">${MODES.map(([v, l]) => `<button type="button" data-mode="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
-<div class="ui-side-row"><span class="ui-side-zoom">Fit</span><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-fit>${icon('fold')}<span>Fit</span></button></div>
-</section>
-<section class="ui-side-sec" data-sec="colour"><h3 class="ui-side-title">Colour map</h3>
+export const VIEW_TOOLS = `<div class="st-seg ui-side-modes" role="group" aria-label="What the stage shows">${MODES.map(([v, l]) => `<button type="button" data-mode="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
+<span class="st-grow"></span><span class="ui-side-zoom">Fit</span><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-zoom="1">1:1</button><button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-fit>Fit</button>`;
+
+const VIEW = `<section class="ui-side-sec" data-sec="colour"><h3 class="ui-side-title">Colour map</h3>
 <input class="ui-input ui-side-filter" type="search" placeholder="Filter 170 maps" aria-label="Filter colour maps" autocomplete="off">
 <div class="ui-side-maps" role="listbox" aria-label="Colour maps"></div>
 </section>
@@ -61,8 +60,10 @@ onShellMounted(({ hosts }) => {
     sec.replaceWith(panel.root);
   }
   arrange(side);
-  const modes = q(side, '.ui-side-modes');
-  const zoom = q(side, '.ui-side-zoom');
+  const tools = q(hosts.main, '.ui-ws-tools');
+  tools.innerHTML = VIEW_TOOLS;
+  const modes = q(tools, '.ui-side-modes');
+  const zoom = q(tools, '.ui-side-zoom');
   const list = q(side, '.ui-side-results');
   const empty = q(side, '.ui-side-results-empty');
 
@@ -84,7 +85,8 @@ onShellMounted(({ hosts }) => {
     view.setMode(mode);
     store(MODE_KEY, mode);
   });
-  q(side, '[data-fit]').addEventListener('click', () => view.fit());
+  q(tools, '[data-fit]').addEventListener('click', () => view.fit());
+  q(tools, '[data-zoom]').addEventListener('click', () => view.actualSize());
   list.addEventListener('click', (e) => {
     const id = (e.target as HTMLElement).closest<HTMLElement>('.ui-side-result')?.dataset.key;
     if (!id) return;

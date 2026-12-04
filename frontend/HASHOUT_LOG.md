@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The view controls sit in a toolbar under the stage, with 1:1 beside Fit · 0.4.0 (src/ui/results-side.ts, src/ui/viewer.ts, src/ui/workspace.ts, src/styles/workspace.css, src/styles/studio.css, src/styles/side.css)
+
+FormLit puts After, Before and Split in a bar under its picture, where the eye already is; the Depth module's Depth, Picture, Wipe and Side by side moved from the column to a 40-pixel toolbar under the stage, in the family's segmented control (`st-seg`, the pressed button in the accent's soft fill, which the 0.3.0 grid of four never showed), with the zoom, 1:1 and Fit at its right. 1:1 is one picture pixel to one screen pixel at the device's ratio, about the stage's centre. The toolbar's row is part of the grid, so the stage above keeps its height whatever the toolbar shows. The column's View section is gone; its old two-column rule is removed.
+
 ## The results column is made of panel sections · 0.4.0 (src/ui/results-side.ts, src/styles/workspace.css)
 
 Each block of the right column (View, Colour map, Histogram, Export, Depth maps) becomes a panel section with its band: it folds, Alt-click keeps it alone open, and it can be dragged into the order the person likes, kept as `depth-right`. The blocks are still written as before and moved into their sections once at mount, so their wiring did not change; the column lost its own padding and gaps, which the sections now give. Later sections (model, adjustments, output) join the same column.
