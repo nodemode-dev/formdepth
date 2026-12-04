@@ -30,7 +30,7 @@ Windows uses the `.bat` twins: `formdepth_oc_install.bat`, `formdepth.bat`, `bui
 | `./formdepth build` then `./formdepth serve` | The window built into `frontend/dist`, served by the engine on 8294. |
 | `./formdepth desktop dev` | The Tauri shell with the frozen engine beside it (freezes once if there is none). |
 | `./formdepth mcp` | The MCP server on stdio (the formdepth-driving pack). |
-| `./formdepth cli <command> [args]` | One catalogue command from the shell. |
+| `./formdepth cli [command] [args]` | One catalogue command from the shell. |
 
 After booting, `python3 skills/formdepth-harness/scripts/health_probe.py --wait 30` waits for `GET /api/health`. A busy port stops the boot with a sentence. Move the engine with `FORMDEPTH_PORT` (the window's proxy follows it) instead of stopping a process you did not start; other agents may boot from the same tree.
 
