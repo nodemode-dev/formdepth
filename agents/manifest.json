@@ -120,6 +120,7 @@
     {
       "name": "formdepth-blender",
       "sub_skills": [
+        "formsculpt-gof",
         "install-addon",
         "send-and-import"
       ]
