@@ -1,0 +1,10 @@
+# HASHOUT_LOG · integrations (integrations/)
+
+Living record of decisions for the add-ons and receivers FormDepth ships for other apps, newest first. Read before editing.
+
+## FormDepth Link for Blender: a displaced plane and its camera · 0.6.0 (blender/formdepth_link/)
+
+A Blender extension on FormSculpt's pattern (a `blender_manifest.toml` and one `__init__.py` that only talks to the engine), written for FormDepth: FormSculpt's live mesh link has nothing to do here, since FormDepth sends finished results rather than meshes being edited in two places. It finds FormDepth the way FormDepth's own bridges find each other: through the data folder, where a running engine writes `engine.json` (its address) and `session.token` (the window key every `/api` route needs). The default folder is computed exactly as the engine's `config.platform_data_dir` does it, so a person who never moved FormDepth's data sets nothing. It posts commands to `/api/commands/run` with no proxy (`ProxyHandler({})`, as FormSculpt's add-on does, so a system proxy never sees a loopback call) and reads the hand-off files directly from disk.
+
+A plane is built in Blender rather than sent as a mesh, so its Displace modifier stays live: a bmesh grid of 512 segments on the longer side, UVs from `create_grid`, x stretched to the aspect, turned 90 degrees about X so the picture's up is Blender's +Z and it faces -Y, the way Blender's glTF importer turns FormDepth's y-up files. The modifier reads the 16-bit map as Non-Color data with mid level 0, so far stays on the plane and near rises toward the camera by the strength FormDepth sent. The camera is set on a 36 mm sensor fitted to the width, its focal length FormDepth's `lensMm`, its shift from the principal point, and it stands at 0.5 / tan(fovY / 2) in front, where the base plane fills the frame exactly; a Cycles render of the cat through it lined up with the picture's edges. Objects carry the send's key and stamp as custom properties, so bringing the same send in again updates them instead of making copies.
+EOF
