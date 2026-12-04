@@ -2,6 +2,12 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Geometry and links: camera, normal map, Blender, FormSculpt and FormVis · 0.6.0 (src/ui/links-panel.ts, src/styles/studio.css, src/main.ts)
+
+A new Depth module section after Develop and send, built once at mount like every panel: the shown result's camera in one line (field of view across, focal length on 36 mm film, and whether MoGe-2 estimated it, the picture's EXIF gave it or it is the 26 mm guess), Make for a normal map (OpenGL or DirectX), Send to Blender as a plane, mesh or points with the add-on's download beside it, Send with GoF for FormSculpt with its target, and Send as a layer for FormVis with what to send. FormSculpt and FormVis each have a status dot and line, refreshed every 15 seconds; FormVis's dot is lit only when it also allows outside agents, since that is what a live send needs. The mask chosen in Masks goes with a mesh, points and GoF sends (a plane is the whole picture). The camera is fetched once per result (keyed by item, result and when it was made) and follows `onResult` as well as `onSelect`: the first version listened only to the item, so picking another depth map kept the previous map's camera.
+
+Every write is to one text node, one attribute or one disabled state. The first throttled run moved the FormSculpt line twice by 0.0004: its row wraps (`.st-row` is `flex-wrap: wrap`), so a long file name pushed the note under its dot, and the status refresh pulled it back. Notes in this panel are now one line, ellipsed, their full text in `title`, and a growing note starts from zero width (`flex: 1 1 0`) so it never forces a wrap; the two four- and five-way choices are selects rather than segments, which did not fit the side column's width. Under 4x CPU and slow network the second run had no layout shift opening the module, picking a result, making a normal map, or sending to Blender, FormSculpt and FormVis, and no console error.
+
 ## The FormVFX section hears only FormVFX's bridge events · 0.6.0 (src/ui/develop-panel.ts)
 
 The Develop and send panel took every `bridge` event as FormVFX's, which was true while FormVFX was the only link. FormVis's sends now publish bridge events too, so a layer FormVis took would have shown "Sent ... to FormVFX". The listener now leaves events of any other app alone; an event without `app` is still treated as FormVFX's, as before.
