@@ -1,6 +1,6 @@
 # FormDepth manual
 
-How to use FormDepth's window, part by part. This page follows the version on `main`; at 0.5.0 FormDepth makes, develops and exports depth for pictures and video, cuts out masks with SAM 2.1 and follows them through video, raises depth into 3D and links with FormVFX.
+How to use FormDepth's window, part by part. This page follows the version on `main`; at 0.7.0 FormDepth makes, develops and exports depth for pictures and video, cuts out masks with SAM 2.1 and follows them through video, raises depth into 3D with MoGe-2's camera and normals, hands it to Blender, FormSculpt, FormVis and FormVFX, and lets Claude Code, Codex, Cursor and Antigravity do all of it, asking you first. The same page is Home's Manual.
 
 ## The window
 
@@ -14,11 +14,12 @@ How to use FormDepth's window, part by part. This page follows the version on `m
 
 ## Home
 
-FormDepth opens on Home. Its side panel has three pages and two ways out:
+FormDepth opens on Home. Its side panel has four pages and two ways out:
 
 - **Start**: Choose files and Open a folder, this computer's project with its picture and map counts, and what FormDepth makes, with the version that brings each.
 - **Recent projects**: the one project this version keeps on this computer.
 - **Models**: every model FormDepth can download, in two groups, with Download, Cancel and Remove.
+- **Manual**: this manual inside the window, with What changed (every version's notes) and Releasing beside it. The contents column on the left jumps to a section, and its search field keeps only the sections whose titles hold a word (Enter goes to the first). F1, or Manual in Search Commands, opens it from anywhere.
 - **Workspace** leaves Home; so do Home in the top bar and Open the workspace.
 - **Claude Code, Codex, Cursor, Antigravity** opens the agent dock.
 
