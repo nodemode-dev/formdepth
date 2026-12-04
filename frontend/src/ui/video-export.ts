@@ -3,7 +3,9 @@ import { live } from '../io/live';
 import { adjustSettings } from './adjust-panel';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setHtml, setText, store, stored } from './dom';
 import { icon } from './icons';
+import { maskChoice } from './mask-state';
 import { onModule } from './modules';
+import { projectStore } from './project-store';
 import { noticeError } from './notice';
 import { arrange, Panel } from './panel';
 import { isPlain } from './tone';
@@ -104,14 +106,17 @@ onVideoMounted(({ side }) => {
     const s = adjustSettings();
     if (look.checked && kind !== 'exr' && !isPlain(s)) Object.assign(params, s);
     if (kind === 'mp4' && mapOn.checked) params.colour_map = stored('formdepth.colourMap') ?? 'Spectral_r';
+    const cut = maskChoice(item.id);
+    if (cut) Object.assign(params, cut);
+    const through = cut ? ` through ${projectStore.masks(item.id).find((m) => m.id === cut.mask)?.name ?? cut.mask} (${cut.mask_mode})` : '';
     exporting = true;
     const started = performance.now();
-    setText(note, `Writing frames ${r.first} to ${r.last}`);
+    setText(note, `Writing frames ${r.first} to ${r.last}${through}`);
     paint();
     void depthApi.videoExport(params)
       .then((out) => {
         const n = out.count ?? out.files.length;
-        setText(note, `${n} ${n === 1 ? 'file' : 'files'} in ${((performance.now() - started) / 1000).toFixed(1)} s to ${out.folder}`);
+        setText(note, `${n} ${n === 1 ? 'file' : 'files'}${through} in ${((performance.now() - started) / 1000).toFixed(1)} s to ${out.folder}`);
         setAttr(note, 'title', out.files.join('\n'));
       })
       .catch((err: unknown) => { setText(note, 'Not exported'); noticeError(err); })

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Video Export writes through the mask · 0.5.0 (src/ui/video-export.ts)
+
+Export in the Video module sends the mask choice (the selected mask with Subject or Background from the Masks section) with `video.export`, and its note says which mask and mode it wrote through. When the mask has not been followed over the whole run, the engine's refusal comes back as the notice, naming the frames the mask covers and the run's, and nothing is written. Checked in Chrome: with Mask 1 followed over 10 to 14 the export of the 10 to 30 run was refused; after following it over 10 to 30, 21 PNG16 frames were written through Mask 1 (subject) in 0.3 s.
+
 ## A Mask track on the timeline · 0.5.0 (src/ui/video-timeline.ts, src/styles/video.css)
 
 Under Picture and Depth, a 24-pixel Mask track shows the selected mask: a diamond at the frame it was drawn on, an accent band over the frames it was followed through, and, while `mask.track` runs, a bar filling from the first frame as the `mask` events arrive, with the mask's name and span beside the diamond. With no mask it says where to draw one. The in and out shading now covers all three tracks. The timeline grows from 156 to 188 pixels and its head gains the Mask label; both are fixed sizes, so nothing moves when a mask appears. It redraws on mask selection, project changes and mask events. Checked in Chrome at 1440 by 900: Mask 1 showed its diamond at frame 12 and its band over 10 to 14.
