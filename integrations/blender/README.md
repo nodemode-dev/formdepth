@@ -14,6 +14,10 @@ Tested with Blender 5.3.0. FormDepth must be running (the window, `./formdepth`,
 
 - In FormDepth, Send to Blender writes the chosen result as a plane, a mesh or points.
 - **Import Latest** brings in the last send.
+- **Import Project Item** lists FormDepth's pictures and their depth results, and brings in the one chosen as a displaced plane, a relief mesh or a point cloud (In metres places a metric model's mesh or points in metres).
+- **Live** brings in each new send as it arrives while FormDepth runs (Interval in the preferences). A send of something already in the scene updates it in place.
+
+A mesh or points send is a GLB read by Blender's own glTF importer: a mesh with the picture as its texture and FormDepth's normals, points shown through a geometry-nodes modifier (Mesh to Points, Point size in the preferences) coloured by the picture. A metric send stands in metres in front of a camera at the origin; a relief stands like the plane.
 
 A plane is a grid of the picture's aspect, one unit high, standing upright facing the camera, with a Displace modifier reading FormDepth's 16-bit depth map (near is high) at the strength FormDepth sent, and the picture as its material. The modifier stays live, so its strength can be changed in Blender. The camera stands in front of the plane at the distance where its field of view frames the plane exactly, with its focal length set on a 36 mm sensor from FormDepth's camera for that picture; the scene's render size is set to the picture's (turn off Match render size in the preferences to keep yours). Bringing in the same send again updates the plane and its camera in place.
 
@@ -22,6 +26,8 @@ A plane is a grid of the picture's aspect, one unit high, standing upright facin
 The add-on posts to FormDepth's command route on this computer (`POST /api/commands/run` with `{"name", "params"}` and the window key in `X-FormDepth-Token`) and reads files from FormDepth's hand-off folder (`handoff/blender/` in its data folder):
 
 - `bridge.blender_latest` gives the last send: item, result, `what` (plane, mesh or points), `files`, `camera` (normalised intrinsics, field of view, size), `lensMm`, `aspect`, `units` and a `stamp` that changes with each send.
+- `project.list` gives the pictures and their results for Import Project Item.
+- `bridge.send_blender {item, result, what, metric}` makes a send and answers with the same record.
 
 Blender is z up; FormDepth's planes and files are y up (glTF's convention), so a picture's up is Blender's +Z and the camera looks along +Y, the same turn Blender's glTF importer makes.
 
