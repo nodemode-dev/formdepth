@@ -80,6 +80,7 @@
       "name": "formdepth-harness",
       "sub_skills": [
         "add-command",
+        "add-model",
         "add-pane",
         "add-router",
         "install-and-boot",
