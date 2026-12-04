@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Routes for live masking in the window · 0.5.0 (app/routers/masks.py, app/main.py)
+
+Clicking on the stage should show the mask at once without saving one per click, so the window has two routes besides the commands: `segment/prepare` encodes a picture or frame ahead (the window asks for it when the mask tool is picked, so the first click does not wait three seconds), and `segment` decodes the clicks and box and answers the raw mask as a grey PNG, with its score and time in `X-Mask-Score` and `X-Mask-Seconds`; nothing is written. The window saves with `mask.make` or `mask.redo` when the person keeps the mask. Both routes run in the thread pool and need the window key like every POST. `masks/{mask}/mask` and `masks/{mask}/alpha` serve a kept mask's two files, checked to be inside the item's folder. Checked with the engine running: prepare took 3.6 s, a click 0.08 s at 0.98, a request without the key refused, an empty prompt refused with its sentence.
+
 ## Mask commands, and array parameters · 0.5.0 (app/cmd/commands/masks.py, app/cmd/registry.py)
 
 Five commands, all unlocked because none touches the notes: `mask.make` (clicks and a box into a new mask, on a picture or a video frame, with an optional name, model and shape), `mask.redo` (new clicks for an existing mask, keeping its id, name, frame and shape, so files developed under that id stay meaningful), `mask.shape` (rename, Invert, Grow, Feather without SAM), `mask.remove` and the read-only `mask.list`, which also says which mask model would run now. Points and boxes are lists, so the registry gains an `array` parameter type (its schema carries an empty `items`, which MCP clients accept); the command line already reads JSON for a value, so `points=[[480,400]]` works. The type refusal now says "an array" and "an integer" rather than "a array". Checked through `./formdepth cli run`: a mask named Cat at 0.98, a shape change, the listing with the model, and `points=5` refused.
