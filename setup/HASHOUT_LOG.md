@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## agents check holds the packs to the skill creator's gates · 0.7.0 (agents.py)
+
+The plan asks for skill packs checked against god-tier-skill-creator's format gates. Its validator is not in the repository (it is the author's own skill), so `agents check`, which `ci.yml` already runs, takes over the two gates the packs were failing: no tag-shaped text on any markdown line of a pack (the creator's C2, with its own pattern; placeholders are written `[name]`), and a `use` or `trigger` cue within a description's first 200 characters (its D8, which it warns on and this fails, since a description cut at 200 characters by a surface must still say when to load the pack). The gates it already had (name, length, reserved words, XML in name or description, 500 lines, 200 files, 30 MB, archives, dashes and pictographs) stay. With the two packs fixed in the steps before, the creator's validator and this check both pass.
+
 ## The agent launcher's note names the formdepth_ tools and what they do · 0.7.0 (agent_launch.py)
 
 The note `./formdepth claude` (and codex, cursor, antigravity) hands the agent at start said the tools were `formdepth_*` and `cmd_*` and acted on the notes, which was the template's wording. The tools are now all `formdepth_*`, and what they act on is the project: depth maps, masks, exports and hand-offs. The person still answers in the window before a change.

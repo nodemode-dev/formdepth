@@ -17,6 +17,8 @@ SKIP_DIRS = {"__pycache__", "node_modules", ".git"}
 SKIP_FILES = {".DS_Store"}
 RESERVED = ("anthropic", "claude")
 TAG = re.compile(r"</?[A-Za-z][^>]*>")
+TAG_SHAPED = re.compile(r"<\s*/?\s*[A-Za-z][A-Za-z0-9._:-]*(?:\s[^<>]*?)?/?\s*>|<!--|<!\[CDATA\[|<\?xml|<!DOCTYPE", re.I)
+CUE_CHARS = 200
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 LAUNCHER = "formdepth"
 DISPLAY = "FormDepth"
@@ -366,6 +368,9 @@ def check_skill_format(problems):
                 problems.append(f"{label} description is longer than 1024 characters")
             if TAG.search(description):
                 problems.append(f"{label} description holds an XML tag")
+            head = description[:CUE_CHARS].lower()
+            if "use " not in head and "trigger" not in head:
+                problems.append(f"{label} description has no 'use' or 'trigger' cue in its first {CUE_CHARS} characters")
         pack = files_under(os.path.join(SOURCE, skill))
         if len(pack) > 200:
             problems.append(f"skills/{skill} holds more than 200 files")
@@ -383,6 +388,11 @@ def check_skill_format(problems):
             if is_bad_char(ord(ch)):
                 problems.append(f"skills/{rel} holds U+{ord(ch):04X}")
                 break
+        if rel.endswith(".md"):
+            for number, line in enumerate(text.split("\n"), start=1):
+                found = TAG_SHAPED.search(line)
+                if found:
+                    problems.append(f"skills/{rel}:{number} holds tag-shaped text {found.group(0)[:40]}; write placeholders as [name]")
 
 
 def load_json(rel, problems):
