@@ -15,7 +15,7 @@ def points(values, cam: dict, metric: bool, scale: float = 0.3):
     return np.stack([uu * aspect, vv, (1.0 - values.astype(np.float32)) * scale], axis=-1)
 
 
-def from_points(cloud):
+def from_points(cloud, metric: bool = True):
     import numpy as np
 
     dx = np.zeros_like(cloud)
@@ -27,13 +27,13 @@ def from_points(cloud):
     n = np.cross(dy, dx)
     length = np.linalg.norm(n, axis=-1, keepdims=True)
     n = np.where(length > 1e-12, n / np.maximum(length, 1e-12), np.array([0.0, 0.0, -1.0], dtype=np.float32))
-    flip = (n * cloud).sum(axis=-1) > 0
+    flip = (n * cloud).sum(axis=-1) > 0 if metric else n[..., 2] > 0
     n[flip] *= -1
     return n.astype(np.float32)
 
 
 def from_depth(values, cam: dict, metric: bool, unit=None, scale: float = 0.3):
-    return from_points(points(values if metric else unit, cam, metric, scale))
+    return from_points(points(values if metric else unit, cam, metric, scale), metric)
 
 
 def encode(normals, style: str = "opengl"):

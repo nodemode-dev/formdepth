@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A relief's normals face the viewer by their own z · 0.6.0 (app/geometry/normals.py)
+
+The first normal map from a relative result (V2 Small on the cat) had olive patches across the subject: whole regions turned away. A relief's points are in picture units from the top-left corner, not around a camera, so the "face the camera" test (the normal against the point's direction) flipped any normal whose point lay off to one side. A metric map keeps that test, since its points are in camera space; a relief now faces the viewer by its normal's own depth component, which is right for a surface seen straight on. The second map was clean.
+
 ## Normals from any depth map · 0.6.0 (app/geometry/normals.py)
 
 The fallback for every model that gives no normals. A metric result is unprojected through its camera into OpenCV camera space (pixel centres at (i + 0.5) / size, as MoGe does); a relative one becomes a relief in picture units, the picture's height 1 and its aspect wide, with its unit map (near white) pushed back by the relief scale. The normal is the cross product of the vertical and horizontal central differences (one-sided at the border), turned to face the camera, so it is in the same axes as MoGe-2's own. Where the surface has no extent (a flat patch of equal points) the normal faces the camera. On MoGe-2's own depth of the cat, normals made this way sit a median 8.7 degrees from MoGe-2's, which is the noise of differencing a depth map and the reason the model's are preferred when present. `encode` turns camera-space normals into the colours of a normal map: OpenGL's convention by default (x right, y up, z toward the viewer, the one Blender and glTF use), or DirectX's with green flipped.
