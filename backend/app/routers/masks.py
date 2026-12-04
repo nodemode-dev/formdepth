@@ -49,6 +49,19 @@ async def segment_preview(item: str, body: Prompt) -> Response:
     return Response(data, media_type="image/png", headers={"Cache-Control": "no-store", "X-Mask-Score": "%.4f" % score, "X-Mask-Seconds": "%.3f" % seconds})
 
 
+@router.get("/project/items/{item}/masks/{mask}/frames/{index}")
+def mask_frame(item: str, mask: str, index: int) -> FileResponse:
+    from app.masks import apply as masking
+
+    try:
+        path = masking.alpha_path(project().mask(item, mask), index)
+    except (ProjectError, masking.CutError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    if project().item_dir(item) not in path.parents or not path.is_file():
+        raise HTTPException(status_code=404, detail="Frame %d of that mask is not in the project." % index)
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
 @router.get("/project/items/{item}/masks/{mask}/{which}")
 def mask_file(item: str, mask: str, which: str) -> FileResponse:
     if which not in ("mask", "alpha"):

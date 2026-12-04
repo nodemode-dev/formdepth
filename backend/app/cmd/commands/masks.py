@@ -91,6 +91,43 @@ def remove(doc, item: str, mask: str) -> dict:
 
 
 @command(
+    "mask.track",
+    "Follow Mask Through Video",
+    "Follow a video's mask from the frame it was drawn on through a range of frames. With the torch runtime and a SAM 2.1 video model it uses SAM 2.1's memory; otherwise each frame is masked again from the last one. Answers at once; mask events and mask.status carry the progress. About 3 seconds a frame on a CPU.",
+    params=(
+        ITEM,
+        Param("mask", "string", "The mask's id from project.list; it must have been drawn on a frame of this video.", True, 20),
+        Param("first", "integer", "The first frame of the range, from 0. Default 0.", False),
+        Param("last", "integer", "The last frame of the range; -1 or empty for the end. At most 600 frames at a time.", False),
+        Param("model", "string", "sam21-tiny-video or sam21-base-plus-video; empty for the installed one, or re-prompting when neither is.", False, 40),
+    ),
+    unlocked=True,
+)
+def track_mask(doc, item: str, mask: str, first: int = 0, last: int = -1, model: str = "") -> dict:
+    from app.masks import track
+    from app.project.store import ProjectError
+
+    try:
+        return track.start(item, mask, int(first), int(last), model.strip())
+    except (track.TrackError, ProjectError, ValueError) as exc:
+        raise CommandError(str(exc))
+
+
+@command("mask.stop", "Stop Following Mask", "Stop the mask being followed through a video after the frame it is on; the frames done so far are kept.", unlocked=True)
+def stop_track(doc) -> dict:
+    from app.masks import track
+
+    return track.stop()
+
+
+@command("mask.status", "Mask Following Status", "Which mask is being followed through a video now, and how far it has got.", read_only=True)
+def track_status(doc) -> dict:
+    from app.masks import track
+
+    return track.status()
+
+
+@command(
     "mask.list",
     "List Masks",
     "The masks of one item, or of every item when item is empty, with which mask model would run now.",
