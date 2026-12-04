@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## install-ml says what --torch is for now · 0.5.0 (install_ml, install_ml.bat, formdepth)
+
+`install-ml` without `--torch`, and `./formdepth help`, named only V2 Base and Large and Depth Anything 3 as needing PyTorch. Video Depth Anything and following a SAM 2.1 mask through a video need it too (with Hydra and iopath, which `requirements-torch.txt` now holds), so both the skip message and the help line name them; masks on pictures need only ONNX Runtime and are not mentioned.
+
 ## The freeze packs the stand-in for Video Depth Anything's easydict · 0.5.0 (freeze_backend, freeze_backend.bat)
 
 `backend/vendor/` already travels whole as data, so SAM 2's and Video Depth Anything's copied code needs nothing new. Video Depth Anything's one outside import, `easydict`, is met by FormDepth's own `backend/app/video/shims/easydict.py`, which the runner puts on the path at run time and nothing imports by package name, so PyInstaller's scan would leave it out; both freeze scripts now add the folder as data at `app/video/shims`, where the runner looks beside itself in the bundle too. It matters only in a frozen engine that carries torch; the desktop build of this version does not, and refuses Video Depth Anything and the SAM 2.1 video models with `runtime_missing`. Not frozen here: this lane has no desktop build step this version, so the bundle's layout was not checked by a run.

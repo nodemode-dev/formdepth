@@ -22,7 +22,7 @@ if [ "$torch" = 1 ]; then
   fi
   pip install -r requirements-torch.txt
 else
-  app_say "skipped PyTorch: V2 Base and Large and Depth Anything 3 need it; add --torch to install it"
+  app_say "skipped PyTorch: V2 Base and Large, Depth Anything 3, Video Depth Anything and following masks through video need it; add --torch to install it"
 fi
 python -c 'import json, sys; sys.path.insert(0, "."); from app.depth import runtime; print(json.dumps(runtime.report(), indent=2))'
 app_say "model runtime installed; restart FormDepth if it is running"
