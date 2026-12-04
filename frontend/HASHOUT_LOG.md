@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Home's Manual page · 0.7.0 (src/ui/manual-page.ts, src/ui/home.ts, src/ui/icons.ts, src/io/depth-api.ts, src/styles/docs.css, src/main.ts, index.html)
+
+Home gains a fourth page, Manual, with a hand-drawn book icon, beside Start, Recent projects and Models (in the narrow row too). It shows three documents from `/api/docs`, chosen with a segment kept in the window's storage: the manual, the changelog as What changed, and the release steps as Releasing. All three are fetched once when the window starts, rendered by `markdown.ts` and kept as fragments, so opening the page or switching documents swaps one finished body and one contents list, never a half-built page; until the first arrives the body holds one line of text, and if the engine cannot give it that line says so. The contents column lists the document's second- and third-level headings, stays in place as the page scrolls (sticky), and jumps without changing the address; under 860 pixels it folds away and the picker sits above the text. Every colour, space and size is a token. Under 4x CPU and slow network: no layout shift loading the window, opening Manual, jumping from the contents or switching to What changed; no console error.
+
 ## A small markdown renderer for the docs in the window · 0.7.0 (src/ui/markdown.ts)
 
 FormDepth's own docs use a narrow slice of markdown: headings to four levels, paragraphs, bullet and numbered lists, pipe tables, fenced code, inline code, bold and links. `render` turns exactly that into DOM nodes built with `createElement` and `textContent`, never `innerHTML`, so nothing in a document can become markup or script; a link becomes a link only to an `https:` address (opened in a new window with `noopener`), anything else stays plain text. Headings get stable ids (`doc-` and a slug, numbered when repeated) and come back as a list for a contents column. No markdown package: the docs are FormDepth's, their shape is known, and a parser would add a dependency to licence for features the docs never use.

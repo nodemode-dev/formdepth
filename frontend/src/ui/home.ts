@@ -5,7 +5,7 @@ import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './d
 import { icon } from './icons';
 import { projectStore } from './project-store';
 
-type Page = 'start' | 'recent' | 'models';
+type Page = 'start' | 'recent' | 'models' | 'manual';
 
 const NAV_W_KEY = 'formdepth.homeNav';
 const NAV_HIDDEN_KEY = 'formdepth.homeNavHidden';
@@ -25,7 +25,7 @@ const nav = (page: Page, ic: string, label: string, count = false): string =>
 const VIEW = `<section class="ui-home" aria-label="Home">
 <nav class="ui-home-nav" aria-label="Home sections">
 <div class="ui-home-brand"><img class="ui-home-mark" src="/formdepth-mark.svg" alt="" width="28" height="28"><span>FormDepth</span><span class="ui-home-by">by nodemode.ai</span></div>
-${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', true)}${nav('models', 'depth', 'Models')}
+${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', true)}${nav('models', 'depth', 'Models')}${nav('manual', 'book', 'Manual')}
 <div class="ui-home-nav-sep"></div>
 <button class="ui-home-nav-item" type="button" data-go="workspace">${icon('command')}<span class="ui-home-nav-label">Workspace</span></button>
 <div class="ui-home-nav-title">Agents</div>
@@ -39,7 +39,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <button class="ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
 <button class="ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
-<div class="ui-home-narrow">${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent')}${nav('models', 'depth', 'Models')}</div>
+<div class="ui-home-narrow">${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent')}${nav('models', 'depth', 'Models')}${nav('manual', 'book', 'Manual')}</div>
 <div class="ui-home-page" data-view="start">
 <div class="ui-home-head"><div><h1 class="ui-home-title">Welcome to FormDepth</h1><p class="ui-home-sub">Depth maps, masks and 3D from your pictures and video, made on this computer.</p></div>
 <div class="ui-home-head-actions"><button class="ui-btn" type="button" data-go="workspace">${icon('command')}<span>Open the workspace</span></button></div></div>
@@ -63,6 +63,10 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-page" data-view="models" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Models</h1><p class="ui-home-sub">No model comes with FormDepth. You download each one from its publisher on Hugging Face when you want it.</p></div></div>
 <div class="ui-models" aria-live="polite"></div>
+</div>
+<div class="ui-home-page" data-view="manual" hidden>
+<div class="ui-home-head"><div><h1 class="ui-home-title">Manual</h1><p class="ui-home-sub">How to use FormDepth, what changed in each version, and how it is released.</p></div></div>
+<div class="ui-docs"></div>
 </div>
 </div>
 </section>`;
