@@ -1,18 +1,19 @@
 import { onShellMounted } from '../app';
 import { VERSION } from '../version';
 import { commands } from './commands';
-import { el, q, setAttr, setClass, setHidden, store, stored } from './dom';
+import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
+import { projectStore } from './project-store';
 
 type Page = 'start' | 'recent' | 'models';
 
 const NAV_W_KEY = 'formdepth.homeNav';
 const NAV_HIDDEN_KEY = 'formdepth.homeNavHidden';
 export const START_HOME_KEY = 'formdepth.startOnHome';
-const FORMATS = ['JPG', 'PNG', 'TIFF', 'EXR', 'HEIC', 'WEBP', 'MP4', 'MOV', 'WEBM'];
+const FORMATS = ['JPG', 'PNG', 'WEBP', 'BMP', 'TIFF'];
 
 const MAKES: ReadonlyArray<readonly [string, string, string, string]> = [
-  ['depth', 'Depth maps', '8-bit, 16-bit and full float depth from Depth Anything 3 and V2, in any of 147 colour maps.', '0.3.0'],
+  ['depth', 'Depth maps', '8-bit, 16-bit, float TIFF and EXR depth from Depth Anything 3 and V2, metres from the metric models, in any of 170 colour maps.', ''],
   ['image', 'Masks', 'Click or drag on a picture and SAM 2.1 cuts out what you meant, then follows it through a video.', '0.4.0'],
   ['cube', '3D', 'Metric depth, normals, point clouds and relief meshes with the camera that took the picture.', '0.5.0'],
   ['agent', 'Your apps and agents', 'Send results to Blender, FormSculpt and FormVis, or let an agent do the work over MCP.', '0.5.0 and 0.6.0'],
@@ -45,18 +46,19 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-hero">
 <span class="ui-home-hero-icon">${icon('depth')}</span>
 <div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from your pictures or video</div>
-<div class="ui-home-hero-sub">Drop pictures, a folder or a clip here. FormDepth makes a project of them, and each one gets its depth map, its masks and its 3D on this computer. Your agent can take it from there.</div>
+<div class="ui-home-hero-sub">Drop pictures or a folder anywhere on the window. FormDepth keeps them in its project and makes each one's depth map on this computer, with the model you choose. Masks and 3D follow in the next versions; your agent can take it from there.</div>
 <div class="ui-home-formats">${FORMATS.map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div>
 <div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-cmd="project.choose">${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-cmd="project.chooseFolder">${icon('folder')}<span>Open a folder</span></button><button class="ui-btn" type="button" data-cmd="prefs.open">${icon('settings')}<span>Preferences</span></button></div>
 </div>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">Recent projects</h2><button class="ui-btn ui-btn-ghost ui-btn-sm" type="button" data-page="recent">See all</button></div>
-<div class="ui-home-empty">${icon('folder')}<span>No projects yet. A project starts when you drop pictures or video above.</span></div></section>
+<div class="ui-home-empty" data-project-empty>${icon('folder')}<span>No pictures yet. A project starts when you drop pictures above.</span></div>
+<button class="ui-home-project" type="button" data-go="workspace" data-project-card hidden><span class="ui-home-card-icon">${icon('folder')}</span><span class="ui-home-project-text"><span class="ui-home-card-title">This computer's project</span><span class="ui-home-project-meta"></span></span>${icon('chevronRight')}</button></section>
 <section class="ui-home-section"><div class="ui-home-section-head"><h2 class="ui-home-section-title">What FormDepth makes</h2><span class="ui-home-meta">Version ${VERSION}</span></div>
-<div class="ui-home-grid">${MAKES.map(([ic, title, text, when]) => `<article class="ui-home-card"><span class="ui-home-card-icon">${icon(ic)}</span><h3 class="ui-home-card-title">${title}</h3><p class="ui-home-card-text">${text}</p><span class="ui-home-card-when">Arrives in ${when}</span></article>`).join('')}</div></section>
+<div class="ui-home-grid">${MAKES.map(([ic, title, text, when]) => `<article class="ui-home-card"><span class="ui-home-card-icon">${icon(ic)}</span><h3 class="ui-home-card-title">${title}</h3><p class="ui-home-card-text">${text}</p><span class="ui-home-card-when">${when ? `Arrives in ${when}` : 'In this version'}</span></article>`).join('')}</div></section>
 </div>
 <div class="ui-home-page" data-view="recent" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Recent projects</h1><p class="ui-home-sub">Every project on this computer, newest first.</p></div></div>
-<div class="ui-home-empty">${icon('folder')}<span>No projects yet. Projects arrive with depth in FormDepth 0.3.0.</span></div>
+<div class="ui-home-empty">${icon('folder')}<span>FormDepth keeps one project on this computer in this version: every picture you drop and its depth maps. Several named projects come with video in 0.4.0.</span></div>
 </div>
 <div class="ui-home-page" data-view="models" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Models</h1><p class="ui-home-sub">No model comes with FormDepth. You download each one from its publisher on Hugging Face when you want it.</p></div></div>
@@ -96,6 +98,18 @@ onShellMounted(({ hosts }) => {
     }
     if (main.scrollTop) main.scrollTop = 0;
   };
+
+  const projectEmpty = q(root, '[data-project-empty]');
+  const projectCard = q(root, '[data-project-card]');
+  const projectMeta = q(root, '.ui-home-project-meta');
+  const projectCount = q(root, '.ui-home-count');
+  projectStore.onChange((p) => {
+    const maps = Object.values(p.results).reduce((n, r) => n + r.length, 0);
+    setHidden(projectEmpty, p.items.length > 0);
+    setHidden(projectCard, p.items.length === 0);
+    setText(projectMeta, `${p.items.length} ${p.items.length === 1 ? 'picture' : 'pictures'} · ${maps} depth ${maps === 1 ? 'map' : 'maps'}`);
+    setText(projectCount, p.items.length ? '1' : '0');
+  });
 
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;

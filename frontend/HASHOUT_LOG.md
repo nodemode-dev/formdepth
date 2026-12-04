@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Home says what this version does: the project card, the formats it reads, depth in this version · 0.3.0 (src/ui/home.ts, src/styles/home.css)
+
+Home was written before depth existed and promised things in the future tense. The hero's formats are now the five FormDepth reads (JPG, PNG, WEBP, BMP, TIFF; EXR, HEIC and video were listed and are not read), its sentence says pictures can be dropped anywhere and that masks and 3D come later, and the depth card says "In this version" with the real outputs and 170 maps. Recent projects shows the one project this version keeps, with its picture and map counts from the project store, as a card that opens the workspace; the empty sentence and the card are both 66 px high, so the section below does not move when the project arrives after first paint (measured at 60 and 64 before). The side panel's count says 1 when the project has pictures. The template's `.ui-home-empty` sets `display`, so `[hidden]` is restated for it.
+
 ## Export copies the shown map's files to a folder typed in the side column · 0.3.0 (src/ui/results-side.ts)
 
 The browser's own folder picker hands a page no path, so it cannot tell the engine where to write; a text field can, and it takes `~`. It starts at `~/Pictures/FormDepth` and keeps what is typed. Export runs `export.result` for the picture and the map on the stage, the same command an agent uses, and the line beside the button says how many files went where, with the full list in its title. The button is disabled when there is no map to export. A file picker through the desktop shell's dialog plugin is the better path in the desktop app and comes with the desktop build. Checked in Chrome: exporting the cat's DA3 Small map to a folder named in Japanese wrote `cat_da3-small-504_depth_raw.exr` and said 1 file.
