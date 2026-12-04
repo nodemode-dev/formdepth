@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## view on the command line · 0.7.0 (app/automation/cli.py)
+
+The plan's rule is one operation on every surface. Looking had a route for the window and `formdepth_view` for agents but nothing for a script, so `./formdepth cli view ITEM` writes the same image `formdepth_view` returns (same kinds, frame and side, through `views.render`) to `--out`, or to `ITEM_KIND.png` or `.jpg` in the caller's folder, and prints what it wrote. A refusal (no such result, no normal map yet) exits 1 with the sentence; bad usage exits 2, like every CLI command. It reads the data folder directly, so it works with or without the engine.
+
 ## openWorldHint on the tools that reach outside FormDepth · 0.7.0 (app/automation/forms.py)
 
 MCP's `openWorldHint` tells a client a tool talks to things beyond the server's own world, and every tool said false. It is now true for the model download (Hugging Face), the four sends and the status reads of FormVFX, FormSculpt and FormVis, and the list of FormVFX's renders, all of which reach another app or the network; `bridge.blender_latest` stays false, as it only reads FormDepth's own hand-off folder. Clients that weigh this hint (some ask again, some show it) now see the same line FormDepth draws with its every-time asks.

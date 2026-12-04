@@ -14,6 +14,9 @@ HELP = """usage: formdepth-engine <command> [options]
   depth run PICTURE... [--model ID] [--size N] [--formats LIST] [--colour-map NAME] [--out DIR] [--far-white]
                                      make depth maps here, without the engine, beside each picture or in
                                      DIR; model dav2-small and formats png16,tiff32 when omitted
+  view ITEM [--kind KIND] [--result ID] [--mask ID] [--frame N] [--side N] [--out FILE]
+                                     write a project picture, depth map (grey or colour), normal map,
+                                     mask or mask overlay as an image, as formdepth_view shows it
   undo [N]                           undo the last N changes (1 when omitted)
   redo [N]                           redo N changes undo took back
   mcp [--connect HOST:PORT|auto] [--headless]
@@ -276,8 +279,36 @@ def cmd_depth(pos: list, opts: dict) -> dict:
     return {"ok": True, "results": made}
 
 
-COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "depth": cmd_depth}
-SPLITS = {"depth": (("--settings-dir", "--model", "--size", "--formats", "--colour-map", "--out"), ("--compact", "--far-white"))}
+def cmd_view(pos: list, opts: dict) -> dict:
+    if len(pos) != 1:
+        raise Usage("view ITEM [--kind picture|depth|colour|normals|mask|overlay] [--result ID] [--mask ID] [--frame N] [--side N] [--out FILE]")
+    from pathlib import Path
+
+    from app.automation import views
+    from app.project.store import ProjectError
+
+    numbers = {}
+    for key in ("--frame", "--side"):
+        if opts.get(key) is not None:
+            if not str(opts[key]).isdigit():
+                raise Usage("%s is a whole number, not %s." % (key, opts[key]))
+            numbers[key] = int(opts[key])
+    try:
+        data, mime, about = views.render(pos[0], opts.get("--kind") or "depth", opts.get("--result") or "", opts.get("--mask") or "", numbers.get("--frame"), numbers.get("--side", views.LONG_SIDE))
+    except (views.ViewError, ProjectError) as exc:
+        raise Failed(str(exc))
+    base = Path(os.environ.get("FORMDEPTH_CALLER_DIR") or os.getcwd())
+    target = Path(opts.get("--out") or "%s_%s.%s" % (pos[0], about["kind"], "png" if mime == "image/png" else "jpg")).expanduser()
+    target = target if target.is_absolute() else base / target
+    target.write_bytes(data)
+    return {"ok": True, "file": str(target), **about}
+
+
+COMMANDS = {"commands": cmd_commands, "run": cmd_run, "doc": cmd_doc, "undo": history("undo"), "redo": history("redo"), "depth": cmd_depth, "view": cmd_view}
+SPLITS = {
+    "depth": (("--settings-dir", "--model", "--size", "--formats", "--colour-map", "--out"), ("--compact", "--far-white")),
+    "view": (("--settings-dir", "--kind", "--result", "--mask", "--frame", "--side", "--out"), ("--compact",)),
+}
 
 
 def main(argv: list) -> int:
