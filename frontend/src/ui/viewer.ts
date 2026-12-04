@@ -1,4 +1,5 @@
 import { depthApi } from '../io/depth-api';
+import { PLAIN, toneTable, type DepthSettings } from './tone';
 
 export type ViewMode = 'depth' | 'picture' | 'wipe' | 'side';
 
@@ -30,6 +31,9 @@ export class Viewer {
   private greyH = 0;
   private depth: ImageBitmap | null = null;
   private ramp = GREY;
+  private tone = toneTable(PLAIN);
+  private smooth = 0;
+  private shown = { item: '', result: '' };
   private mode: ViewMode = 'depth';
   private zoom = 1;
   private panX = 0;
@@ -57,16 +61,26 @@ export class Viewer {
 
   get greyPixels(): Uint8ClampedArray | null { return this.grey; }
   get currentRamp(): Uint8ClampedArray { return this.ramp; }
+  get currentTone(): Uint8Array { return this.tone; }
   get viewMode(): ViewMode { return this.mode; }
   get hasDepth(): boolean { return this.depth !== null; }
   get zoomLevel(): number { return this.zoom; }
 
+  setTone(settings: DepthSettings): void {
+    const smoothChanged = settings.smooth !== this.smooth;
+    this.tone = toneTable(settings);
+    this.smooth = settings.smooth;
+    if (smoothChanged && this.shown.item && this.shown.result) void this.show(this.shown.item, this.shown.result);
+    else void this.paintDepth().then(() => { this.queue(); for (const fn of this.changeListeners) fn(); });
+  }
+
   async show(item: string, result: string): Promise<void> {
     const ticket = ++this.ticket;
+    this.shown = { item, result };
     if (!item) { this.swap(null, null, 0, 0); return; }
     const [pic, grey] = await Promise.all([
       depthApi.source(item).then((b) => createImageBitmap(b, { imageOrientation: 'from-image' })).catch(() => null),
-      result ? depthApi.preview(item, result).then((b) => this.readGrey(b)).catch(() => null) : Promise.resolve(null),
+      result ? depthApi.preview(item, result, this.smooth).then((b) => this.readGrey(b)).catch(() => null) : Promise.resolve(null),
     ]);
     if (ticket !== this.ticket) { pic?.close(); return; }
     const keepView = this.picture !== null && pic !== null && this.picture.width === pic.width && this.picture.height === pic.height;
@@ -88,6 +102,44 @@ export class Viewer {
   }
 
   fit(): void { this.fitted = true; this.queue(); for (const fn of this.changeListeners) fn(); }
+
+  frameImage(): ImageBitmap | null {
+    return this.mode === 'picture' || !this.depth ? this.picture : this.depth;
+  }
+
+  viewRect(): { x: number; y: number; w: number; h: number } | null {
+    const host = this.canvas.parentElement;
+    const p = this.picture;
+    if (!host || !p) return null;
+    return { x: -this.panX / this.zoom / p.width, y: -this.panY / this.zoom / p.height, w: host.clientWidth / this.zoom / p.width, h: host.clientHeight / this.zoom / p.height };
+  }
+
+  centreOn(fx: number, fy: number): void {
+    const host = this.canvas.parentElement;
+    const p = this.picture;
+    if (!host || !p) return;
+    this.panX = host.clientWidth / 2 - fx * p.width * this.zoom;
+    this.panY = host.clientHeight / 2 - fy * p.height * this.zoom;
+    this.fitted = false;
+    this.queue();
+    for (const fn of this.changeListeners) fn();
+  }
+
+  actualSize(): void {
+    const host = this.canvas.parentElement;
+    const p = this.picture;
+    if (!host || !p) return;
+    const ratio = window.devicePixelRatio || 1;
+    const cx = host.clientWidth / 2;
+    const cy = host.clientHeight / 2;
+    const next = 1 / ratio;
+    this.panX = cx - (cx - this.panX) * (next / this.zoom);
+    this.panY = cy - (cy - this.panY) * (next / this.zoom);
+    this.zoom = next;
+    this.fitted = false;
+    this.queue();
+    for (const fn of this.changeListeners) fn();
+  }
 
   private async readGrey(b: Blob): Promise<{ pixels: Uint8ClampedArray; w: number; h: number }> {
     const bmp = await createImageBitmap(b);
@@ -117,8 +169,9 @@ export class Viewer {
     const img = new ImageData(this.greyW, this.greyH);
     const px = img.data;
     const ramp = this.ramp;
+    const tone = this.tone;
     for (let j = 0, i = 0; j < grey.length; j++, i += 4) {
-      const v = grey[j] * 3;
+      const v = tone[grey[j]] * 3;
       px[i] = ramp[v];
       px[i + 1] = ramp[v + 1];
       px[i + 2] = ramp[v + 2];

@@ -20,6 +20,8 @@ FormDepth was made from FormAnything's app template, which is FormCAD's skeleton
 | FormVis (nodemode-dev/formvis): the design tokens, theme boot, shell, splash and window state | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/`, `src-tauri/` |
 | The family's shared agent dock module, copied unchanged and listed file by file in its `MANIFEST.json` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/dock/` |
 | FormDeck (nodemode-dev/formdeck, `main` at 4b30451): the sixteen theme profiles, the accent swatches and the pre-paint theme boot; the home page's side panel, drop zone, sections and cards; the Preferences dialog with its floating section rail, the wire and port, the scroll spy and folding sections. Adapted as new files under FormDepth's names | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/theme-profiles.ts`, `frontend/index.html`, `frontend/src/ui/home.ts`, `frontend/src/styles/home.css`, `frontend/src/ui/preferences.ts`, `frontend/src/styles/prefs.css` |
+| FormLit (nodemode-dev/formlit, `main` at d669c8d): the slider (label, typed value, track with a fill from zero, fine drag with Shift, double-click to reset) and the collapsible, reorderable panel section of its Develop module, with their styles. Adapted as new files under FormDepth's names and tokens | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/slider.ts`, `frontend/src/ui/panel.ts`, `frontend/src/styles/studio.css` |
+| FormVFX (nodemode-dev/formVFX, `main` at 59ec923): the timecode and typed-time parsing of its `engine/time.ts`, rewritten to count frames, and the look of its timeline ruler (work-area bar, cached-frame marks, ticks with timecode labels, the playhead flag). Adapted as new files under FormDepth's names and tokens | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/timecode.ts`, `frontend/src/ui/video-timeline.ts` |
 | FormVis 2.8.3 and 2.8.4 (nodemode-dev/formvis): the menu's cap under the bar and its more-below hint, as written up in FORM-MENU-OVERLAP-FIX 1.2.0 | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/menu.ts`, `frontend/src/styles/menu.css` |
 | FormAnything's app template 0.1.0 (the `kit/template` folder of nodemode-dev/formanything at 0.9.0), copied and renamed by its `kit/tools/formapp.py new` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | the whole first commit |
 
@@ -56,6 +58,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0 | OFL-1.1 (fonts), MIT (package) | `frontend/package.json` |
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
+| three 0.187.0 (three.js, with its `examples/jsm` OrbitControls) | MIT, Copyright (c) 2010-2026 three.js authors; the 3D module's viewer, loaded only when the module is first shown. Its type package @types/three 0.187.0 (MIT) and what that pulls in (@tweenjs/tween.js, @types/stats.js, @types/webxr, fflate, meshoptimizer: MIT; @dimforge/rapier3d-compat: Apache-2.0) are compile-time only and never shipped | `frontend/package.json` |
 | @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 
 ### Engine (backend)
@@ -68,6 +71,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | numpy 2.5.3, pillow 13.0.0, opencv-python-headless 5.0.0.93, matplotlib 3.11.2, onnxruntime 1.29.0 | BSD-3-Clause, MIT-CMU (HPND), Apache-2.0 (its wheels carry FFmpeg as separate LGPL-2.1 libraries), Matplotlib License (PSF-based), MIT | `backend/requirements-ml.txt`, installed only by `install-ml` |
 | torch, torchvision, einops 0.8.2, addict 2.4.0, omegaconf 2.4.0 (with antlr4-python3-runtime and PyYAML), safetensors 0.8.0, imageio 2.38.2, tqdm 4.70.1 | BSD-3-Clause, BSD-3-Clause, MIT, MIT, BSD-3-Clause (BSD-3-Clause, MIT), Apache-2.0, BSD-2-Clause, MPL-2.0 AND MIT (installed unedited) | `backend/requirements-torch.txt`, installed only by `install-ml --torch` |
+| FFmpeg and FFprobe | LGPL-2.1-or-later or GPL-2.0-or-later, by how the person's copy was built | not bundled and not linked: run as separate programs the person installs, found by `backend/app/video/ffmpeg.py` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
 ### Desktop shell

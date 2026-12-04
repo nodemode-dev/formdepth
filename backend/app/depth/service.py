@@ -69,12 +69,23 @@ def estimate(model_id: str, path, input_size: int | None = None) -> DepthResult:
         return _runner(model).infer(picture, size)
 
 
-def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True) -> dict:
+def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True, settings=None, plain=(), keep_raw: bool = True) -> dict:
+    import numpy as np
+
+    from app.depth import adjust
+
     unit, stats = normalise.unit(result, near_white)
+    chosen = settings or adjust.Settings()
+    shaped = adjust.apply(unit, chosen)
     files = {}
     for fmt in formats:
         name = "%s_%s%s" % (stem, LABELS.get(fmt) or "depth_" + (cmap or "Spectral_r"), writers.SUFFIX[fmt])
-        files[fmt] = str(writers.write(fmt, Path(folder) / name, unit, result.values, cmap))
+        files[fmt] = str(writers.write(fmt, Path(folder) / name, unit if fmt in plain else shaped, result.values, cmap))
+    raw = Path(folder) / "raw.npy"
+    if keep_raw:
+        temp = raw.with_name("raw.part.npy")
+        np.save(temp, result.values.astype(np.float32))
+        temp.replace(raw)
     return {
         "files": files,
         "kind": result.kind,
@@ -85,5 +96,7 @@ def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str =
         "seconds": round(result.seconds, 3),
         "inputSize": result.input_size,
         "size": list(result.size),
+        "raw": str(raw),
+        "settings": chosen.entry(),
         "extra": result.extra,
     }

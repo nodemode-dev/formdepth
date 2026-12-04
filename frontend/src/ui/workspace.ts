@@ -2,6 +2,7 @@ import { onShellMounted } from '../app';
 import { depthApi, type ProjectItem, type ProjectSnapshot } from '../io/depth-api';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
+import { registerModule } from './modules';
 import { noticeError } from './notice';
 import { projectStore } from './project-store';
 import { Viewer } from './viewer';
@@ -10,15 +11,16 @@ const SELECTED_KEY = 'formdepth.selectedItem';
 
 const VIEW = `<div class="ui-ws">
 <div class="ui-ws-bar"></div>
-<aside class="ui-ws-strip" aria-label="Pictures">
-<div class="ui-ws-strip-head"><span class="ui-ws-strip-title">Pictures</span><span class="ui-ws-strip-count">0</span></div>
-<div class="ui-ws-items" role="listbox" aria-label="Pictures in the project"></div>
-<p class="ui-ws-strip-empty">Drop pictures anywhere on the window, or choose them below.</p>
-</aside>
 <section class="ui-ws-stage" aria-label="Viewer">
 <div class="ui-ws-empty">${icon('depth')}<span class="ui-ws-empty-title">No picture yet</span><span class="ui-ws-empty-text">Drop PNG, JPEG, WebP, BMP or TIFF pictures on the window to start a project. Each gets its depth map from the model you pick above.</span></div>
 </section>
+<div class="ui-ws-tools" role="toolbar" aria-label="View"></div>
 <aside class="ui-ws-side" aria-label="Results"></aside>
+<aside class="ui-ws-strip" aria-label="Filmstrip">
+<div class="ui-ws-strip-head"><span class="ui-ws-strip-title">Filmstrip</span><span class="ui-ws-strip-count">0</span></div>
+<div class="ui-ws-items" role="listbox" aria-orientation="horizontal" aria-label="Pictures and videos in the project"></div>
+<p class="ui-ws-strip-empty">Drop pictures or videos anywhere on the window, or press Ctrl+O.</p>
+</aside>
 </div>`;
 
 const ITEM = `<div class="ui-ws-item" role="option" aria-selected="false" tabindex="-1">
@@ -38,6 +40,7 @@ const resultListeners = new Set<() => void>();
 export const selectedItem = (): string => selected;
 export const onSelect = (fn: (id: string) => void): void => { selectListeners.add(fn); };
 export const viewer = (): Viewer | null => viewerRef;
+export const onResult = (fn: () => void): void => { resultListeners.add(fn); };
 export const shownResult = (): string => {
   const made = projectStore.results(selected);
   return (made.find((r) => r.id === chosenResult) ?? made[made.length - 1])?.id ?? '';
@@ -47,20 +50,32 @@ export function chooseResult(id: string): void {
   for (const fn of resultListeners) fn();
 }
 
+const pending = new Map<string, Promise<string>>();
+
+export function thumbnail(item: ProjectItem): Promise<string> {
+  const known = thumbs.get(item.id);
+  if (known) return Promise.resolve(known);
+  let asked = pending.get(item.id);
+  if (!asked) {
+    asked = (item.kind === 'video' ? depthApi.frame(item.id, 0) : depthApi.source(item.id)).then(async (b) => {
+      const url = URL.createObjectURL(b);
+      const probe = new Image();
+      probe.src = url;
+      await probe.decode().catch(() => undefined);
+      thumbs.set(item.id, url);
+      pending.delete(item.id);
+      return url;
+    });
+    pending.set(item.id, asked);
+  }
+  return asked;
+}
+
 function loadThumb(node: HTMLElement, item: ProjectItem): void {
   const img = q<HTMLImageElement>(node, 'img');
   if (img.dataset.item === item.id) return;
   img.dataset.item = item.id;
-  const known = thumbs.get(item.id);
-  if (known) { img.src = known; return; }
-  void depthApi.source(item.id).then(async (b) => {
-    const url = URL.createObjectURL(b);
-    const probe = new Image();
-    probe.src = url;
-    await probe.decode().catch(() => undefined);
-    thumbs.set(item.id, url);
-    if (img.dataset.item === item.id) img.src = url;
-  }).catch(() => undefined);
+  void thumbnail(item).then((url) => { if (img.dataset.item === item.id) img.src = url; }).catch(() => undefined);
 }
 
 function fill(node: HTMLElement, item: ProjectItem, results: number): void {
@@ -85,8 +100,8 @@ export function select(id: string): void {
   for (const fn of selectListeners) fn(id);
 }
 
-onShellMounted(({ hosts }) => {
-  const main = hosts.main;
+onShellMounted(() => {
+  const main = registerModule({ id: 'depth', title: 'Depth', icon: 'depth', summary: 'Make, develop and compare depth maps of a picture.' });
   main.innerHTML = VIEW;
   const list = q(main, '.ui-ws-items');
   const empty = q(main, '.ui-ws-strip-empty');
@@ -131,10 +146,11 @@ onShellMounted(({ hosts }) => {
   });
 
   list.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+    if (!forward && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft') return;
     const items = projectStore.snapshot.items;
     const at = items.findIndex((i) => i.id === selected);
-    const next = items[Math.max(0, Math.min(items.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))];
+    const next = items[Math.max(0, Math.min(items.length - 1, at + (forward ? 1 : -1)))];
     if (!next) return;
     e.preventDefault();
     select(next.id);

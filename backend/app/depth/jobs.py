@@ -7,6 +7,7 @@ from app.depth import service, writers
 from app.depth.normalise import FlatMap
 from app.doc import events
 from app.project.store import ProjectError, project
+from app.video.depth import Stopped as VideoStopped
 
 DEFAULT_FORMATS = ("png16", "tiff32")
 PREVIEW = "png8"
@@ -37,9 +38,23 @@ def run_item(item_id: str, model_id: str, input_size: int | None, formats, cmap:
     folder = store.item_dir(item_id) / "results" / rid.replace("@", "-")
     stem = Path(entry["name"]).stem or item_id
     wanted = list(dict.fromkeys([PREVIEW, *formats]))
-    written = service.write_all(result, folder, stem, wanted, cmap, near_white)
+    written = service.write_all(result, folder, stem, wanted, cmap, near_white, plain=(PREVIEW,))
     written.update({"id": rid, "model": model_id, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "preview": written["files"][PREVIEW], "nearWhite": near_white})
     return store.add_result(item_id, written)
+
+
+def _video(job: dict, item_id: str, index: int, stop) -> dict:
+    from app.video import depth as video_depth
+
+    last_tick = {"t": 0.0}
+
+    def report(done: int, total: int) -> None:
+        now = time.monotonic()
+        if done == total or now - last_tick["t"] >= 0.25:
+            last_tick["t"] = now
+            _publish(job, "frame", item=item_id, index=index, frame=done, frames=total)
+
+    return video_depth.run(item_id, job["model"], job["inputSize"], job["nearWhite"], job["temporal"], job["first"], job["last"], stop, report)
 
 
 def _work() -> None:
@@ -55,12 +70,20 @@ def _work() -> None:
                     _publish(job, "stopped")
                     break
                 try:
-                    made = run_item(item_id, job["model"], job["inputSize"], job["formats"], job["cmap"], job["nearWhite"])
+                    if project().item(item_id).get("kind") == "video":
+                        made = _video(job, item_id, index, stop)
+                    else:
+                        made = run_item(item_id, job["model"], job["inputSize"], job["formats"], job["cmap"], job["nearWhite"])
                     job["done"] += 1
                     _publish(job, "item", item=item_id, index=index, result=made["id"], seconds=made["seconds"])
-                except (FlatMap, ProjectError) as exc:
+                except (FlatMap, ProjectError, ValueError) as exc:
+                    if isinstance(exc, service.Refused):
+                        raise
                     job["failed"].append({"item": item_id, "error": str(exc)})
                     _publish(job, "item_failed", item=item_id, index=index, error=str(exc))
+                except VideoStopped:
+                    _publish(job, "stopped")
+                    break
             else:
                 _publish(job, "done", failed=job["failed"])
         except service.Refused as exc:
@@ -75,7 +98,9 @@ def _work() -> None:
             _queue.task_done()
 
 
-def submit(items: list[str], model_id: str, input_size: int | None, formats, cmap: str, near_white: bool) -> dict:
+def submit(items: list[str], model_id: str, input_size: int | None, formats, cmap: str, near_white: bool, temporal: float = 0.3, first: int = 0, last: int = -1) -> dict:
+    if not 0.0 <= temporal <= 0.95:
+        raise service.Refused("temporal is from 0 (none) to 0.95, not %g." % temporal)
     model = service.check(model_id)
     size = service.size_for(model, input_size)
     unknown = [f for f in formats if f not in writers.FORMATS]
@@ -95,7 +120,7 @@ def submit(items: list[str], model_id: str, input_size: int | None, formats, cma
         except ProjectError as exc:
             raise service.Refused(str(exc))
     with _lock:
-        job = {"id": "j%d" % _state["next"], "items": list(items), "model": model_id, "inputSize": size, "formats": list(formats), "cmap": cmap, "nearWhite": near_white, "done": 0, "failed": [], "status": "queued"}
+        job = {"id": "j%d" % _state["next"], "items": list(items), "model": model_id, "inputSize": size, "formats": list(formats), "cmap": cmap, "nearWhite": near_white, "temporal": temporal, "first": first, "last": last, "done": 0, "failed": [], "status": "queued"}
         _state["next"] += 1
         _state["jobs"][job["id"]] = job
         if _state["worker"] is None:

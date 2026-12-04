@@ -1,6 +1,6 @@
 # FormDepth manual
 
-How to use FormDepth's window, part by part. This page follows the version on `main`; at 0.3.0 FormDepth makes depth maps from pictures, and masks, video and 3D arrive from 0.4.0.
+How to use FormDepth's window, part by part. This page follows the version on `main`; at 0.4.0 FormDepth makes, develops and exports depth for pictures and video, raises it into 3D and links with FormVFX. Masks arrive in 0.5.0.
 
 ## The window
 
@@ -8,7 +8,7 @@ How to use FormDepth's window, part by part. This page follows the version on `m
 | --- | --- | --- |
 | Top bar | the top edge | the menu, the app's name, Home, Undo, Redo, Search Commands, the light and dark switch, Preferences and the agent dock |
 | Home | over the side panel and the main area | starting a project, recent projects and the models |
-| Workspace | the side panel and the main area | the work itself |
+| Workspace | the side panel and the main area | the work itself, in four modules: Depth, Library, Video and 3D, switched from the pill in the top bar or with Ctrl+1 to Ctrl+4 (Cmd on a Mac) |
 | Agent dock | at the bottom or the right | a terminal and the agent programs, each connected to FormDepth |
 | Status bar | the bottom edge | whether the engine is connected, the last message, the version |
 
@@ -37,18 +37,65 @@ V2 Small runs on ONNX Runtime; every other model needs PyTorch. Install them onc
 
 ## Workspace
 
-Drop pictures (PNG, JPEG, WebP, BMP, TIFF) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps.
+Drop pictures (PNG, JPEG, WebP, BMP, TIFF) or videos (MP4, MOV, M4V, WebM, MKV, AVI) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps. A video's frames are read once as it is added, which takes a few seconds per minute; video needs FFmpeg on your computer (see the README's quick start).
+
+Every module's side columns are made of sections. Click a section's heading to fold it, Alt-click to keep only that one open, and drag a heading to put the sections in another order; FormDepth remembers both. A slider takes a drag (hold Shift for fine steps), the arrow keys, or a typed number in its box; double-click its track to put it back.
+
+## Depth
+
+The module for one picture at a time.
 
 | Part | What it does |
 | --- | --- |
 | Run bar | the model, the input size (empty means the model's own: 518 for V2, 504 for Depth Anything 3; larger is finer and slower, 140 to 2016), the files to write, Make depth (Ctrl+Enter), All pictures and Stop, with the job's progress |
-| Pictures | the project's pictures with their size and how many maps each has; click or use the arrow keys to choose one, the bin removes it from the project |
-| Stage | the chosen picture and its depth map; scroll to zoom about the pointer, drag to move, double-click to fit |
-| View | Depth, Picture, Wipe (drag the divider) or Side by side, the zoom and Fit |
-| Colour map | 170 maps, each also reversed, with a filter; the choice recolours the map at once |
-| Histogram | how the depth values spread, far on the left and near on the right, in the chosen colours |
-| Export | copies the shown map's files to the folder typed above it (`~` is your home folder) |
+| Strip | the project's pictures and videos along the bottom with how many maps each has; click or use the arrow keys to choose one, the bin removes it from the project. Choosing a video opens Video |
+| Navigator | the whole picture small, the part on the stage outlined; click to move there |
+| Presets | twelve starting points: Plain, Clean relief, Stencil layers, Fog pass, Near subject, Background only, High contrast, and the Spectral, Turbo, Thermal, Terrain and Contours looks. Each sets the Adjust sliders and the colour map, which you can take further |
 | Depth maps | every map made for the chosen picture: its model, input size, time, unit and number of files; click one to show it |
+| Stage | the chosen picture and its depth map; scroll to zoom about the pointer, drag to move, double-click to fit. Under it: Depth, Picture, Wipe (drag the divider) or Side, the zoom, 1:1 and Fit |
+| Adjust | Smoothing (keeps edges), Near and Far (what becomes black and white), Gamma, Contrast, Brightness, Levels (steps, for stencils) and Invert. The stage, the histogram, the Video module and the 3D module all follow these at once; the reset tool puts them back |
+| Develop and send | writes the map again from the model's raw values with the Adjust settings, in the formats ticked, and on request through the nineteen Default colour maps or through every map once. The FormVFX row sends the depth, its colour version or the picture to FormVFX |
+| Colour map | the Default nineteen (the Upgraded-Depth-Anything-V2 favourites) or the Full list of 170, each also reversed, with a filter, and Grey; the choice recolours the map at once |
+| Histogram | how the depth values spread after Adjust, far on the left and near on the right, in the chosen colours |
+| Export | copies the shown map's files to the folder typed above it (`~` is your home folder) |
+
+Under 1180 pixels wide the left column folds away, and under 860 the right one.
+
+Developed files go in the map's `developed` folder, beside the run's own files; `developed/maps/` holds the colour-map set.
+
+## Library
+
+A grid of the project's pictures and videos. All, Pictures and Videos narrow it; type in the filter to match names; sort by the order added, name, size or number of depth maps; the Size slider sets the cards' width. Click a card to choose it, double-click or press Enter to open it in Depth (a picture) or Video (a video). The bin on a card removes it from the project.
+
+## Video
+
+| Part | What it does |
+| --- | --- |
+| Stage | the frame under the playhead as Picture, Depth, Wipe (drag on the stage) or Side, coloured with the Depth module's Adjust settings and colour map. A note says when the frame has no depth yet |
+| Transport | first and last frame of the range, previous and next frame, Play, Loop, the timecode (type a time, a frame number or seconds such as `2.5s` and press Enter) and the frame count; the menu on the right picks which depth run to show |
+| Timeline | the ruler with timecode, the range as an orange bar with ends you can drag, green marks for frames already loaded, and the Picture and Depth tracks; click or drag to move the playhead, wheel to scroll, Ctrl or Cmd and wheel to zoom, the button at its left or Backslash to see the whole clip |
+| Clip | the name, size, rate, length, codec and the range |
+| Depth run | the model, the input size and Steadying (how much each frame leans on the one before, 0 to 0.95, 0.3 at first), and Run the range, with a meter; the timeline fills in as frames finish. A new run with the same model and size replaces the last one for this video |
+| Export | the run as an MP4 (grey or through the colour map), a 16-bit or 8-bit PNG sequence or EXR frames, with the Adjust settings if you tick it, to the folder typed (`~/Movies/FormDepth` at first) |
+| FormVFX | Send depth (the run as a 16-bit sequence), Send the clip, and the movies and stills FormVFX has rendered, each with Add to bring it into the project |
+
+Keys while Video is shown: Space plays or pauses, Left and Right step a frame (with Shift, ten), Home and End go to the range's ends, I and O set the range's start and end at the playhead.
+
+## 3D
+
+Raises the map shown in Depth, or the Video playhead's frame when it has depth, into a relief. Drag to turn it, right-drag or Shift-drag to move it, scroll to come closer. Under the stage: Front, Angle, Top and Side, Spin, Grid, and the counts.
+
+| Section | What it does |
+| --- | --- |
+| Shape | Mesh, Wire or Points; Step (every n-th pixel), Depth (how far the nearest point stands out, in picture heights), Edge cut (leaves out triangles that would stretch from a near subject to the background; 0 keeps all) and Point size |
+| Look | colour from the Picture, the Colour map or Grey, and Flat or Lit shading |
+| Export | GLB, PLY or OBJ, a mesh or points as shown, to the folder typed (`~/Documents/FormDepth` at first). Place in metres is for maps from a metric model. Files are made from picture maps; for a video frame, export the frame from Video and add it as a picture |
+
+The stage builds from the 8-bit map for speed; the file is written from the full values.
+
+## FormVFX
+
+FormDepth finds a FormVFX running on this computer by itself, and FormVFX finds FormDepth the same way. Anything you send arrives in FormVFX's open composition after you allow it there; the status line says when it is sent. Renders FormVFX finishes are listed in the Video module's FormVFX section for as long as FormVFX runs.
 
 The files, written beside each picture in the project and named after it:
 
@@ -89,7 +136,10 @@ AMOLED Black keeps every surface it can pure black, for screens that turn black 
 | Ctrl+Z (Cmd+Z) | Undo |
 | Ctrl+Shift+Z (Shift+Cmd+Z) | Redo |
 | Ctrl+J (Cmd+J) | Agent dock |
-| Ctrl+O (Cmd+O) | Choose pictures to add |
+| Ctrl+O (Cmd+O) | Choose pictures or videos to add |
 | Ctrl+Enter (Cmd+Enter) | Make the chosen picture's depth map |
+| Ctrl+1 to Ctrl+4 (Cmd+1 to Cmd+4) | Depth, Library, Video, 3D |
+| Space, Left, Right, Home, End, I, O | in Video: play, step, the range's ends, set the range |
+| Backslash | in Video: show the whole clip on the timeline |
 
 In the menu, the arrow keys move between rows and Home and End go to the first and last; a menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.

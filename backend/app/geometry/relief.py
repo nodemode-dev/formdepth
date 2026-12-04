@@ -1,0 +1,68 @@
+from dataclasses import dataclass
+
+MAX_VERTICES = 4_000_000
+GUESS_35MM = 26.0
+
+
+@dataclass
+class Shape:
+    positions: object
+    colours: object
+    faces: object
+
+    @property
+    def vertices(self) -> int:
+        return int(self.positions.shape[0])
+
+
+def grid(height: int, width: int, step: int):
+    import numpy as np
+
+    rows = np.arange(0, height, step)
+    cols = np.arange(0, width, step)
+    if rows[-1] != height - 1:
+        rows = np.append(rows, height - 1)
+    if cols[-1] != width - 1:
+        cols = np.append(cols, width - 1)
+    return rows, cols
+
+
+def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh: bool = True, metres=None, focal_px: float | None = None) -> Shape:
+    import numpy as np
+
+    height, width = unit.shape
+    if step < 1:
+        raise ValueError("step is at least 1.")
+    rows, cols = grid(height, width, step)
+    if rows.size * cols.size > MAX_VERTICES:
+        raise ValueError("That is %d points; take a step of at least %d for this picture." % (rows.size * cols.size, int(np.ceil(np.sqrt(height * width / MAX_VERTICES)))))
+    yy, xx = np.meshgrid(rows, cols, indexing="ij")
+    if metres is not None:
+        z = metres[yy, xx].astype(np.float32)
+        focal = focal_px or max(width, height) * GUESS_35MM / 36.0
+        px = (xx - (width - 1) / 2.0) * z / focal
+        py = -(yy - (height - 1) / 2.0) * z / focal
+        positions = np.stack([px, py, -z], axis=-1)
+        jump = z / max(float(np.median(z)), 1e-6)
+    else:
+        aspect = width / height
+        px = (xx / (width - 1) - 0.5) * aspect
+        py = 0.5 - yy / (height - 1)
+        h = unit[yy, xx].astype(np.float32)
+        positions = np.stack([px, py, h * scale], axis=-1)
+        jump = h
+    colours = rgb[yy, xx] if rgb is not None else np.repeat((unit[yy, xx] * 255).astype(np.uint8)[..., None], 3, axis=-1)
+    faces = np.zeros((0, 3), dtype=np.uint32)
+    if mesh:
+        r, c = rows.size, cols.size
+        index = np.arange(r * c, dtype=np.uint32).reshape(r, c)
+        a, b = index[:-1, :-1], index[:-1, 1:]
+        d, e = index[1:, :-1], index[1:, 1:]
+        tris = np.concatenate([np.stack([a, d, b], -1).reshape(-1, 3), np.stack([b, d, e], -1).reshape(-1, 3)])
+        if edge > 0:
+            flat = jump.reshape(-1)
+            corners = flat[tris]
+            keep = (corners.max(axis=1) - corners.min(axis=1)) <= edge
+            tris = tris[keep]
+        faces = tris.astype(np.uint32)
+    return Shape(positions.reshape(-1, 3).astype(np.float32), np.ascontiguousarray(colours.reshape(-1, 3), dtype=np.uint8), faces)

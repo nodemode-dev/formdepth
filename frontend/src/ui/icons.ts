@@ -32,6 +32,16 @@ export const ICONS: Record<string, string> = {
   chevronRight: s('<path d="M9.5 6l6 6-6 6"/>'),
   chevronDown: s('<path d="M6 9.5l6 6 6-6"/>'),
   fold: s('<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>'),
+  play: s('<path d="M7.5 5.5v13l11-6.5z"/>'),
+  pause: s('<path d="M8 5.5v13M16 5.5v13"/>'),
+  stepBack: s('<path d="M7 6v12M18 6l-8 6 8 6z"/>'),
+  stepForward: s('<path d="M17 6v12M6 6l8 6-8 6z"/>'),
+  toStart: s('<path d="M5.5 6v12M19 6l-6 6 6 6M13 6l-6 6 6 6"/>'),
+  toEnd: s('<path d="M18.5 6v12M5 6l6 6-6 6M11 6l6 6-6 6"/>'),
+  loop: s('<path d="M4.5 11V9.5A2.5 2.5 0 0 1 7 7h12l-3-3M19.5 13v1.5A2.5 2.5 0 0 1 17 17H5l3 3"/>'),
+  markIn: s('<path d="M9 4.5v15M9 4.5h6M9 19.5h6"/>'),
+  markOut: s('<path d="M15 4.5v15M15 4.5H9M15 19.5H9"/>'),
+  send: s('<path d="M4 12l16-7-6 15-2.5-6.5z"/><path d="M11.5 13.5L20 5"/>'),
 };
 
 export function icon(name: string): string {

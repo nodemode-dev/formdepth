@@ -1,3 +1,4 @@
+from app.cmd.adjust_params import PARAMS as ADJUST
 from app.cmd.registry import CommandError, Param, command
 from app.depth import runtime
 
@@ -28,9 +29,12 @@ def _words(text: str) -> list[str]:
         Param("formats", "string", "Files to write, separated by commas: png16 (0 to 65535), png8, tiff32 (float 0 to 1), exr (the model's raw values, metres for metric models), colour. Default png16,tiff32.", False, 80),
         Param("colour_map", "string", "The colour map for the colour format, from depth.colour_maps. Default Spectral_r.", False, 40),
         Param("near_white", "boolean", "Near is white (the default) or, when false, far is white.", False),
+        Param("temporal", "number", "Videos only: how much each frame leans on the one before, 0 (none) to 0.95, after matching their scale. Default 0.3, which steadies flicker without smearing motion.", False),
+        Param("first", "integer", "Videos only: the first frame to run, from 0. Default 0.", False),
+        Param("last", "integer", "Videos only: the last frame to run; -1 or empty for the end.", False),
     ),
 )
-def run(doc, model: str, items: str = "all", input_size: int = 0, formats: str = "", colour_map: str = "", near_white: bool = True) -> dict:
+def run(doc, model: str, items: str = "all", input_size: int = 0, formats: str = "", colour_map: str = "", near_white: bool = True, temporal: float = 0.3, first: int = 0, last: int = -1) -> dict:
     from app.depth import jobs, service
     from app.project.store import project
 
@@ -39,9 +43,38 @@ def run(doc, model: str, items: str = "all", input_size: int = 0, formats: str =
     if not chosen:
         raise CommandError("The project has no pictures. Add one with project.add, or drop one on the window.")
     try:
-        return jobs.submit(chosen, model, input_size or None, _words(formats) or list(jobs.DEFAULT_FORMATS), colour_map.strip(), near_white)
+        return jobs.submit(chosen, model, input_size or None, _words(formats) or list(jobs.DEFAULT_FORMATS), colour_map.strip(), near_white, float(temporal), first, last)
     except service.Refused as exc:
         raise CommandError(str(exc))
+
+
+@command(
+    "depth.develop",
+    "Develop Depth Map",
+    "Write a made depth map again with adjustments, without running the model: smoothing that keeps edges, near and far clip, gamma, contrast, brightness, levels and invert, in that order, then the formats asked for and, on request, every colour map. Files go to the result's developed folder.",
+    params=(
+        Param("item", "string", "The item's id from project.list.", True, 20),
+        Param("result", "string", "The result's id from project.list (model@size).", True, 80),
+        *ADJUST,
+        Param("formats", "string", "Files to write, separated by commas: png16, png8, tiff32, exr, colour. Default png16,tiff32.", False, 80),
+        Param("colour_map", "string", "The colour map for the colour format, from depth.colour_maps. Default Spectral_r.", False, 40),
+        Param("maps", "string", "Also write the map through every colour map of a group: default (nineteen) or full (each map once). Empty for none.", False, 10),
+    ),
+)
+def develop(doc, item: str, result: str, formats: str = "", colour_map: str = "", maps: str = "", **settings) -> dict:
+    from app.depth import adjust, develop as developing, jobs
+    from app.depth.normalise import FlatMap
+    from app.project.store import ProjectError
+
+    if maps not in ("", "default", "full"):
+        raise CommandError("maps is default, full or empty, not %s." % maps)
+    try:
+        chosen = adjust.Settings.of(settings)
+        return developing.render(item, result, chosen, _words(formats) or list(jobs.DEFAULT_FORMATS), colour_map.strip(), maps)
+    except (ValueError, ProjectError, FlatMap) as exc:
+        raise CommandError(str(exc))
+    except ImportError:
+        raise CommandError(runtime.missing("onnx"))
 
 
 @command("depth.stop", "Stop Depth Maps", "Drop queued depth jobs and end the running one after the picture it is on.")

@@ -1,0 +1,12 @@
+.st-3d { display: grid; grid-template-columns: minmax(0, 1fr) var(--d3-side-w, 300px); grid-template-rows: minmax(0, 1fr) 44px; grid-template-areas: "stage side" "tools side"; height: 100%; }
+.st-3d-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-tertiary); }
+.st-3d-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.st-3d-empty { position: absolute; inset: 0; z-index: var(--z-raised); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); background: var(--bg-tertiary); color: var(--text-muted); text-align: center; pointer-events: none; }
+.st-3d-empty[hidden] { display: none; }
+.st-3d-empty > .ui-icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--accent-color); }
+.st-3d-tools { grid-area: tools; display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: 0 var(--space-3); border-top: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
+.st-3d-tools .ui-btn[aria-pressed="true"] { border-color: var(--accent-line); color: var(--accent-color); }
+.st-3d-stats, .st-3d-source { overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
+.st-3d-source { max-width: 40%; }
+.st-3d-side { grid-area: side; min-height: 0; overflow-y: auto; border-left: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
+@media (max-width: 960px) { .st-3d { --d3-side-w: 0px; } .st-3d-side { display: none; } }

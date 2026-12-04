@@ -1,16 +1,16 @@
 ---
 name: formdepth-driving
-description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) or its command line to download depth models, add pictures, make depth maps with Depth Anything 3 and V2, export them, and run any command of the catalogue by name. Use when asked to make a depth map, list or download FormDepth's models, add pictures to its project, export 16-bit PNG, float TIFF or EXR depth, run a FormDepth command, register the formdepth MCP server, or work from a tab of its agent dock. Covers the first call (formdepth_status), the fixed tools and the cmd_ tool made for each command, the person's approval of changes, licence rules for your-choice models, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
+description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) or its command line to download depth models, add pictures and videos, make depth maps with Depth Anything 3 and V2, develop and export them, write meshes and point clouds, send them to FormVFX, and run any command of the catalogue by name. Use when asked to make a depth map or depth video, list or download FormDepth's models, add pictures or videos to its project, export 16-bit PNG, float TIFF, EXR or MP4 depth, export GLB, PLY or OBJ, link with FormVFX, run a FormDepth command, register the formdepth MCP server, or work from a tab of its agent dock. Covers the first call (formdepth_status), the fixed tools and the cmd_ tool made for each command, the person's approval of changes, licence rules for your-choice models, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.2.0"
+  pack-version: "0.4.0"
   audience: operating agent
 ---
 
 # Driving FormDepth
 
-FormDepth makes depth maps from pictures on the person's computer, with models downloaded from their publishers. Its engine keeps a project of pictures and their maps, a catalogue of models, and the template's list of notes. The window, the command line and every agent work through the same command catalogue, so what an agent does through MCP the person sees in the window at once. This pack gives the order of operations and the traps; tool names and arguments come from the live server.
+FormDepth makes depth maps from pictures and videos on the person's computer, with models downloaded from their publishers, and turns them into developed maps, depth video, meshes and point clouds. Its engine keeps a project of pictures, videos and their maps, a catalogue of models, and the template's list of notes. The window, the command line and every agent work through the same command catalogue, so what an agent does through MCP the person sees in the window at once. This pack gives the order of operations and the traps; tool names and arguments come from the live server.
 
 ## Route first
 
@@ -18,6 +18,7 @@ FormDepth makes depth maps from pictures on the person's computer, with models d
 | --- | --- |
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
 | Models, licences, pictures, depth runs, exports, the depth command line and their refusals | `sub-skills/depth-and-models/SUB-SKILL.md` |
+| Developing with tone and colour maps, video depth and export, meshes and point clouds, FormVFX both ways | `sub-skills/video-3d-and-formvfx/SUB-SKILL.md` |
 | Adding, removing and clearing notes, running a command by name, undo and redo | `sub-skills/notes-and-commands/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
