@@ -1,0 +1,89 @@
+import importlib.util
+import os
+import sys
+import threading
+
+from app.core import config
+
+RUNNERS = {"onnx": "onnx", "v2": "torch", "da3": "torch"}
+INSTALL = "./formdepth install-ml" if not sys.platform.startswith("win") else "formdepth.bat install-ml"
+_lock = threading.Lock()
+_seen: dict = {}
+
+
+def vendor_path() -> None:
+    base = getattr(sys, "_MEIPASS", None)
+    folder = os.path.join(base, "vendor") if base else str(config.BACKEND_DIR / "vendor")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+
+
+def _has(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _version(name: str) -> str:
+    try:
+        module = importlib.import_module(name)
+    except Exception:
+        return ""
+    return str(getattr(module, "__version__", "") or "")
+
+
+def _torch() -> dict:
+    if not _has("torch"):
+        return {"present": False}
+    try:
+        import torch
+    except Exception as exc:
+        return {"present": False, "error": str(exc)}
+    device = "cpu"
+    if torch.cuda.is_available():
+        device = "cuda"
+    elif getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
+        device = "mps"
+    out = {"present": True, "version": torch.__version__, "device": device}
+    if device == "cuda":
+        out["gpu"] = torch.cuda.get_device_name(0)
+    return out
+
+
+def _onnx() -> dict:
+    if not _has("onnxruntime"):
+        return {"present": False}
+    try:
+        import onnxruntime
+    except Exception as exc:
+        return {"present": False, "error": str(exc)}
+    return {"present": True, "version": onnxruntime.__version__, "providers": onnxruntime.get_available_providers()}
+
+
+def report(fresh: bool = False) -> dict:
+    with _lock:
+        if fresh or not _seen:
+            _seen.clear()
+            _seen.update(
+                {
+                    "onnx": _onnx(),
+                    "torch": _torch(),
+                    "imaging": {name: _has(name) for name in ("numpy", "PIL", "cv2", "matplotlib")},
+                    "install": INSTALL,
+                }
+            )
+        return dict(_seen)
+
+
+def ready(runner: str) -> bool:
+    seen = report()
+    if not all(seen["imaging"][n] for n in ("numpy", "PIL", "cv2")):
+        return False
+    return bool(seen[RUNNERS[runner]]["present"])
+
+
+def missing(runner: str) -> str:
+    if RUNNERS[runner] == "onnx":
+        return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. Run %s, then restart FormDepth." % INSTALL
+    return "runtime_missing: this model needs PyTorch and the imaging packages, which are not installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL

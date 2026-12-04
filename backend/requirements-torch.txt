@@ -1,0 +1,8 @@
+torch>=2.4   # runs V2 Base and Large and the Depth Anything 3 family; BSD-3-Clause
+torchvision>=0.19   # the V2 network's transforms; BSD-3-Clause
+einops==0.8.2   # tensor reshaping in the Depth Anything 3 network; MIT
+addict==2.4.0   # Depth Anything 3's prediction record; MIT
+omegaconf==2.4.0   # reads Depth Anything 3's network config (brings antlr4-python3-runtime, BSD-3-Clause, and PyYAML, MIT); BSD-3-Clause
+safetensors==0.8.0   # reads Depth Anything 3's weights without pickle; Apache-2.0
+imageio==2.38.2   # imported by Depth Anything 3's parallel helper, which its input processor loads; BSD-2-Clause
+tqdm==4.70.1   # imported by Depth Anything 3's helpers; MPL-2.0 AND MIT, installed unedited

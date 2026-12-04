@@ -10,22 +10,56 @@
       "formdepth_redo",
       "formdepth_status",
       "formdepth_undo",
+      "cmd_depth_colour_maps",
+      "cmd_depth_run",
+      "cmd_depth_runtime",
+      "cmd_depth_status",
+      "cmd_depth_stop",
+      "cmd_export_result",
+      "cmd_model_accept_licence",
+      "cmd_model_cancel",
+      "cmd_model_download",
+      "cmd_model_get",
+      "cmd_model_list",
+      "cmd_model_remove",
+      "cmd_model_withdraw_licence",
       "cmd_note_add",
       "cmd_note_clear",
-      "cmd_note_remove"
+      "cmd_note_remove",
+      "cmd_project_add",
+      "cmd_project_clear",
+      "cmd_project_list",
+      "cmd_project_remove"
     ],
     "read_only": [
       "formdepth_get_doc",
       "formdepth_list_commands",
-      "formdepth_status"
+      "formdepth_status",
+      "cmd_depth_colour_maps",
+      "cmd_depth_runtime",
+      "cmd_depth_status",
+      "cmd_model_get",
+      "cmd_model_list",
+      "cmd_project_list"
     ],
     "approval_gated": [
       "formdepth_execute",
       "formdepth_redo",
       "formdepth_undo",
+      "cmd_depth_run",
+      "cmd_depth_stop",
+      "cmd_export_result",
+      "cmd_model_accept_licence",
+      "cmd_model_cancel",
+      "cmd_model_download",
+      "cmd_model_remove",
+      "cmd_model_withdraw_licence",
       "cmd_note_add",
       "cmd_note_clear",
-      "cmd_note_remove"
+      "cmd_note_remove",
+      "cmd_project_add",
+      "cmd_project_clear",
+      "cmd_project_remove"
     ],
     "transports": [
       "stdio",
@@ -38,6 +72,7 @@
       "sub_skills": [
         "agent-dock",
         "connect-and-status",
+        "depth-and-models",
         "notes-and-commands"
       ]
     },
@@ -45,6 +80,7 @@
       "name": "formdepth-harness",
       "sub_skills": [
         "add-command",
+        "add-model",
         "add-pane",
         "add-router",
         "install-and-boot",

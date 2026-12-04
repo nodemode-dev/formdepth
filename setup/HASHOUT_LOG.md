@@ -2,6 +2,14 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The frozen engine carries the vendored model code as data · 0.3.0 (freeze_backend, freeze_backend.bat)
+
+`backend/vendor/` holds Depth Anything 3's and V2's network code, imported under their own package names from a folder the engine puts on its path at run time (`app/depth/runtime.vendor_path`, which looks in `vendor` inside the frozen bundle). PyInstaller's import scan cannot see a folder that is only added at run time, so the freeze packs it whole with `--add-data`, as it does `skills/`; the files stay the unedited source they are, with their licences beside them. Whether a frozen engine carries the model runtime itself depends on what is installed in the venv at freeze time: the depth modules import ONNX Runtime and torch inside functions, which the scan follows. The desktop build of this version does not ship torch; a frozen engine without it refuses the torch models with `runtime_missing`. Not frozen here: this lane has no desktop build step this version.
+
+## install-ml installs the model runtime as its own step, and PyTorch only when asked · 0.3.0 (install_ml, install_ml.bat, ../formdepth, ../formdepth.bat)
+
+`./formdepth install` stays fast and small; the models' runtime is a second step. `install-ml` installs `backend/requirements-ml.txt` into the engine venv (enough for V2 Small on ONNX Runtime), and `--torch` adds `requirements-torch.txt` for V2 Base and Large and the DA3 family. PyTorch's right wheel depends on the computer, so `--index-url URL` installs torch and torchvision from the index given (PyTorch's CUDA or CPU index) before the rest, and implies `--torch`. Any other word is refused with a sentence. The script ends by printing the engine's own runtime report, so the person sees the device PyTorch found. Refused, not installed, when the engine venv is missing. The `.bat` twin parses the same words; it was not run, as no Windows is available here.
+
 ## The doctor says when the running engine is older than its code · 0.9.0 (doctor, doctor.bat)
 
 When something answers on the engine's port, the doctor asks its `/api/health` with the engine venv's Python and says `ok` when the engine runs the code on disk, or warns that it started before its code last changed and should be restarted (see `backend/HASHOUT_LOG.md`). It is a warning, not a failure: the app works, only with the old code. Nothing is said when no engine answers or the answer is another app's. Checked: `./formdemo doctor` in an app made by `new`, with its engine running on a lane port and one engine file touched, printed the warning and still ended "ready". The `.bat` twin does the same through `for /f`; not run, as no Windows is available here.

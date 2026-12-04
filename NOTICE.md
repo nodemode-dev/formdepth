@@ -23,9 +23,31 @@ FormDepth was made from FormAnything's app template, which is FormCAD's skeleton
 | FormVis 2.8.3 and 2.8.4 (nodemode-dev/formvis): the menu's cap under the bar and its more-below hint, as written up in FORM-MENU-OVERLAP-FIX 1.2.0 | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/ui/menu.ts`, `frontend/src/styles/menu.css` |
 | FormAnything's app template 0.1.0 (the `kit/template` folder of nodemode-dev/formanything at 0.9.0), copied and renamed by its `kit/tools/formapp.py new` | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | the whole first commit |
 
+### Vendored model code
+
+Source files copied unchanged, each folder with its own licence file beside it.
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| Depth Anything 3 0.1.1 (ByteDance-Seed/Depth-Anything-3, the `depth_anything_3` wheel on PyPI): the network definitions, their configs, the input and output processing and the small helpers they import; nothing else of the package (its command line, Gradio app, benchmarks, services and Gaussian rendering are left out, and so are its dependencies `evo` (GPL-3.0), open3d, gsplat and gradio) | Apache-2.0, Copyright (c) 2025 ByteDance Ltd. and/or its affiliates | `backend/vendor/depth_anything_3/` |
+| Depth Anything V2 (DepthAnything/Depth-Anything-V2, `main` at a561b84): the `depth_anything_v2` folder, the DPT head and the DINOv2 backbone it carries. The code is Apache-2.0; the weights of its Base and Large models are not, and are never bundled | Apache-2.0; the DINOv2 files Copyright (c) Meta Platforms, Inc. and affiliates | `backend/vendor/depth_anything_v2/` |
+
 ### Model weights
 
-FormDepth distributes no model weights. A model the person chooses is downloaded from its publisher's Hugging Face repository at that moment, under the publisher's own licence, which the window shows before the download. Each model gets a row here, with its source, licence and whether it is free to use or the person's choice, before it enters the catalogue. None is listed yet: the catalogue arrives in 0.3.0.
+FormDepth distributes no model weights. A model the person chooses is downloaded from its publisher's Hugging Face repository at that moment, under the publisher's own licence, which the window shows before the download. Each model gets a row here, with its source, licence and whether it is free to use or the person's choice, before it enters the catalogue. Each is pinned to one revision and every file to its size and SHA-256, in `backend/app/models/catalogue.py`.
+
+| Model | Source (Hugging Face, pinned revision) | Licence | In FormDepth |
+| --- | --- | --- | --- |
+| Depth Anything V2 Small (ONNX export) | onnx-community/depth-anything-v2-small at 4472b73 | Apache-2.0 | free to use |
+| Depth Anything V2 Base | depth-anything/Depth-Anything-V2-Base at a4e71a6 | CC BY-NC 4.0 | your choice |
+| Depth Anything V2 Large | depth-anything/Depth-Anything-V2-Large at cbbb86a | CC BY-NC 4.0 | your choice |
+| Depth Anything 3 Small | depth-anything/DA3-SMALL at e08cab6 | Apache-2.0 | free to use |
+| Depth Anything 3 Base | depth-anything/DA3-BASE at f4a6c9b | Apache-2.0 | free to use |
+| Depth Anything 3 Large 1.1 | depth-anything/DA3-LARGE-1.1 at 0e109ae | Apache-2.0, as its model card and metadata declare at this revision (the publisher's GitHub table says CC BY-NC 4.0) | free to use |
+| Depth Anything 3 Mono Large | depth-anything/DA3MONO-LARGE at f465978 | Apache-2.0 | free to use |
+| Depth Anything 3 Metric Large | depth-anything/DA3METRIC-LARGE at 4010e39 | Apache-2.0 | free to use |
+| Depth Anything 3 Giant 1.1 | depth-anything/DA3-GIANT-1.1 at 72ee9f8 | CC BY-NC 4.0 | your choice |
+| Depth Anything 3 Nested Giant Large 1.1 | depth-anything/DA3NESTED-GIANT-LARGE-1.1 at b2359bd | CC BY-NC 4.0 | your choice |
 
 ### Window (frontend)
 
@@ -44,6 +66,8 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | uvicorn 0.53.0 with its standard extra (uvloop, httptools, watchfiles, websockets, python-dotenv, PyYAML) | BSD-3-Clause (uvicorn, websockets, python-dotenv), MIT OR Apache-2.0 (uvloop), MIT (httptools, watchfiles, PyYAML) | `backend/requirements.txt` |
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
+| numpy 2.5.3, pillow 13.0.0, opencv-python-headless 5.0.0.93, matplotlib 3.11.2, onnxruntime 1.29.0 | BSD-3-Clause, MIT-CMU (HPND), Apache-2.0 (its wheels carry FFmpeg as separate LGPL-2.1 libraries), Matplotlib License (PSF-based), MIT | `backend/requirements-ml.txt`, installed only by `install-ml` |
+| torch, torchvision, einops 0.8.2, addict 2.4.0, omegaconf 2.4.0 (with antlr4-python3-runtime and PyYAML), safetensors 0.8.0, imageio 2.38.2, tqdm 4.70.1 | BSD-3-Clause, BSD-3-Clause, MIT, MIT, BSD-3-Clause (BSD-3-Clause, MIT), Apache-2.0, BSD-2-Clause, MPL-2.0 AND MIT (installed unedited) | `backend/requirements-torch.txt`, installed only by `install-ml --torch` |
 | PyInstaller 6.22.3 | GPL-2.0-or-later with the bootloader exception | build tool only; the exception covers the bootloader inside the frozen engine |
 
 ### Desktop shell

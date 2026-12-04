@@ -12,6 +12,9 @@ usage: ./formdepth [command] [options]
   (none) | boot | dev   boot the engine (8294) and the window (5294) together
   install [--lite]      install the engine venv and the window's packages (--lite is accepted and installs the same)
   install-desktop       install PyInstaller and check the Rust and Tauri toolchain
+  install-ml [--torch] [--index-url URL]
+                        install the model runtime into the engine venv (ONNX Runtime and imaging;
+                        --torch adds PyTorch for V2 Base and Large and Depth Anything 3)
   backend               boot the engine only
   frontend              boot the window only
   build                 production build of the frontend into frontend/dist
@@ -38,6 +41,7 @@ case "$cmd" in
   boot|dev) exec setup/boot_all "$@" ;;
   install) exec setup/install_all "$@" ;;
   install-desktop) exec setup/install_desktop "$@" ;;
+  install-ml) exec setup/install_ml "$@" ;;
   backend) exec setup/boot_backend "$@" ;;
   frontend) exec setup/boot_frontend "$@" ;;
   build) exec setup/build_frontend "$@" ;;

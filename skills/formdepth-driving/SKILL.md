@@ -1,22 +1,23 @@
 ---
 name: formdepth-driving
-description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) to read, add, remove and clear notes, undo and redo, and run any command of the catalogue by name. Use when asked to add a note, list or tidy the notes, run a FormDepth command, register the formdepth MCP server with an agent program, or work from a tab of FormDepth's agent dock. Covers the first call (formdepth_status), the six fixed tools and the cmd_ tool made for each command, the person's approval of changes, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
+description: "Operates a running FormDepth through its MCP server (./formdepth mcp, or the engine's /mcp route from a dock tab) or its command line to download depth models, add pictures, make depth maps with Depth Anything 3 and V2, export them, and run any command of the catalogue by name. Use when asked to make a depth map, list or download FormDepth's models, add pictures to its project, export 16-bit PNG, float TIFF or EXR depth, run a FormDepth command, register the formdepth MCP server, or work from a tab of its agent dock. Covers the first call (formdepth_status), the fixed tools and the cmd_ tool made for each command, the person's approval of changes, licence rules for your-choice models, results and refusals. Not for changing FormDepth's source code, installing or building it (formdepth-harness)."
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.1.0"
+  pack-version: "0.2.0"
   audience: operating agent
 ---
 
 # Driving FormDepth
 
-FormDepth keeps one document, a list of notes, in its engine. The window, the command line and every agent change it through the same command catalogue, so what an agent does through MCP the person sees in the window at once, and either can undo it. This pack gives the order of operations and the traps; tool names and arguments come from the live server.
+FormDepth makes depth maps from pictures on the person's computer, with models downloaded from their publishers. Its engine keeps a project of pictures and their maps, a catalogue of models, and the template's list of notes. The window, the command line and every agent work through the same command catalogue, so what an agent does through MCP the person sees in the window at once. This pack gives the order of operations and the traps; tool names and arguments come from the live server.
 
 ## Route first
 
 | Task | Load |
 | --- | --- |
 | Registering the server, the first call, the person's approval, results and refusals | `sub-skills/connect-and-status/SUB-SKILL.md` |
+| Models, licences, pictures, depth runs, exports, the depth command line and their refusals | `sub-skills/depth-and-models/SUB-SKILL.md` |
 | Adding, removing and clearing notes, running a command by name, undo and redo | `sub-skills/notes-and-commands/SUB-SKILL.md` |
 | Working from a tab of the agent dock, beside a person in the open window | `sub-skills/agent-dock/SUB-SKILL.md` |
 
@@ -45,7 +46,8 @@ FormDepth keeps one document, a list of notes, in its engine. The window, the co
 - A change from outside the window waits until the person allows it there. Reading never waits.
 - Ids are the engine's (`n1`, `n2`): read them from `formdepth_get_doc`, never count positions.
 - `note.clear` removes every note in one step; say so before you send it. One `formdepth_undo` brings them all back.
-- Undo is shared: it takes back the person's last change as readily as yours.
+- Undo is shared: it takes back the person's last change as readily as yours. It covers the notes only; downloads, depth runs and project changes are not undone.
+- A your-choice model's licence is the person's to accept, in the window. Never try `model.accept_licence`, and never present a your-choice model as the default.
 
 ## Scripts and reference
 
