@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The MCP server says what it really keeps and what undo covers · 0.5.0 (app/automation/mcp.py, app/automation/forms.py, app/cmd/commands/project.py)
+
+The server's instructions still described the template: one document of notes, and every change one undo step. Every tool that changes something said "Changes the notes; one undo step", so an agent told that `depth.run`, `mask.make` or `model.remove` could be taken back with `formdepth_undo` would have been wrong, and could have relied on it. The instructions now describe the project, models, masks and notes, say that long work answers at once and is followed with its status command, and that only note changes are undo steps. Tool descriptions say "Changes the notes; one undo step" for `note.*` and "Changes the project, models or files; not an undo step" for the rest. `project.list`'s summary names videos and masks. Found while checking the mask commands' MCP descriptions.
+
 ## Masks go to FormVFX as mattes · 0.5.0 (app/cmd/commands/bridges.py)
 
 A compositor wants the mask as much as the depth, so `bridge.send_formvfx` takes `what: mask` with the mask's id. A picture's mask goes as its shaped alpha PNG, a grey matte with its Grow, Feather and Invert in it. A followed video mask goes as a sequence: its alpha frames are linked (copied where links fail) into the mask's own `handoff/` folder, emptied first, as `<video>_<mask name>_mask_%06d.png`, numbered from the clip's own frame numbers, and the first is sent with `sequence`, because the track folder also holds the raw masks and FormVFX finds a sequence by the digits after a shared name. A video mask that was never followed is sent as its single drawn frame. Checked against the FormVFX stand-in: the cat's mask as one PNG, and Rock as a 21-frame sequence starting at `surf_Rock_mask_000011.png`; sending without a mask id is refused.
