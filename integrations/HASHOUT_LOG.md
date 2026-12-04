@@ -2,6 +2,10 @@
 
 Living record of decisions for the add-ons and receivers FormDepth ships for other apps, newest first. Read before editing.
 
+## The panel says what was brought in last · 0.7.0 (blender/formdepth_link/__init__.py, blender_manifest.toml)
+
+With Live on, sends arrive without a click, and an agent may be the one sending; the person needs to see what came. After every import (by button, dialog or Live) the panel shows one line under the two buttons: the picture's name, the result, the kind (plane, mesh or point cloud) and whether it is in metres or a relief. It lives in the add-on's module, so it starts empty in each Blender session. The extension's version moves to 0.7.0 with this change, matching the zip FormDepth 0.7.0 serves.
+
 ## Live: each new send comes in while FormDepth runs · 0.6.0 (blender/formdepth_link/__init__.py)
 
 Live is a persistent Blender timer (every 1.5 s by default, Interval in the preferences) that asks FormDepth for the latest send and brings it in when no object in the scene already carries that send's key and stamp. Comparing against the scene rather than a remembered stamp means turning Live on brings in a send made while it was off, and a send already brought in by hand is not brought in twice. A send of a result already in the scene updates it in place (the plane's images reload and its strength changes; a mesh is swapped into its object), so changing the relief in FormDepth and sending again is the whole round trip. When FormDepth is not running the timer keeps going and the panel says why, so starting FormDepth later just works. The timer is unregistered when Live is turned off and when the add-on is removed. Checked headless: the first tick brought in the latest plane, the second found it up to date, and after a send with strength 0.5 the third updated the same plane to 0.5.
