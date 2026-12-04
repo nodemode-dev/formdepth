@@ -71,18 +71,30 @@ def estimate(model_id: str, path, input_size: int | None = None) -> DepthResult:
         return _runner(model).infer(picture, size)
 
 
-def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True, settings=None, plain=(), keep_raw: bool = True) -> dict:
+def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True, settings=None, plain=(), keep_raw: bool = True, cut=None) -> dict:
     import numpy as np
 
     from app.depth import adjust
 
     unit, stats = normalise.unit(result, near_white)
     chosen = settings or adjust.Settings()
+    raw_values = result.values
+    if cut is not None:
+        from app.masks import apply as masking
+
+        if cut.fit:
+            unit = masking.fit_unit(unit, cut)
+        raw_values = masking.apply_raw(result.values, cut)
     shaped = adjust.apply(unit, chosen)
     files = {}
     for fmt in formats:
         name = "%s_%s%s" % (stem, LABELS.get(fmt) or "depth_" + (cmap or "Spectral_r"), writers.SUFFIX[fmt])
-        files[fmt] = str(writers.write(fmt, Path(folder) / name, unit if fmt in plain else shaped, result.values, cmap))
+        plane = unit if fmt in plain else shaped
+        if cut is not None and fmt != "colour":
+            plane = masking.apply_unit(plane, cut)
+        files[fmt] = str(writers.write(fmt, Path(folder) / name, plane, raw_values, cmap, cut.weight if cut is not None else None))
+    if cut is not None:
+        files["alpha"] = str(writers.alpha_png(Path(folder) / ("%s_alpha.png" % stem), cut.weight))
     raw = Path(folder) / "raw.npy"
     if keep_raw:
         temp = raw.with_name("raw.part.npy")

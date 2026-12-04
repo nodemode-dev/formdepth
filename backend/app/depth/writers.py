@@ -47,19 +47,29 @@ def exr(target: Path, raw) -> Path:
     return _put(target, openexr.encode(raw))
 
 
-def colour(target: Path, unit, name: str) -> Path:
+def colour(target: Path, unit, name: str, alpha=None) -> Path:
     import cv2
+    import numpy as np
 
     from app.depth import colour as maps
 
-    return _put(target, _encode(".png", cv2.cvtColor(maps.apply(unit, name), cv2.COLOR_RGB2BGR)))
+    bgr = cv2.cvtColor(maps.apply(unit, name), cv2.COLOR_RGB2BGR)
+    if alpha is not None:
+        bgr = np.dstack([bgr, np.round(np.clip(alpha, 0.0, 1.0) * 255.0).astype(np.uint8)])
+    return _put(target, _encode(".png", bgr))
 
 
-def write(fmt: str, target: Path, unit, raw=None, cmap: str = "") -> Path:
+def alpha_png(target: Path, weight) -> Path:
+    import numpy as np
+
+    return _put(target, _encode(".png", np.round(np.clip(weight, 0.0, 1.0) * 255.0).astype(np.uint8)))
+
+
+def write(fmt: str, target: Path, unit, raw=None, cmap: str = "", alpha=None) -> Path:
     if fmt not in FORMATS:
         raise ValueError("FormDepth writes %s, not %s." % (", ".join(FORMATS), fmt))
     if fmt == "colour":
-        return colour(Path(target), unit, cmap or "Spectral_r")
+        return colour(Path(target), unit, cmap or "Spectral_r", alpha)
     if fmt == "exr":
         return exr(Path(target), unit if raw is None else raw)
     return globals()[fmt](Path(target), unit)

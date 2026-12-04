@@ -28,7 +28,7 @@ def load(found: dict) -> DepthResult:
     return DepthResult(values, found["kind"], found["model"], int(found.get("inputSize") or 0))
 
 
-def render(item_id: str, result_id: str, settings: adjust.Settings, formats, cmap: str, maps: str = "") -> dict:
+def render(item_id: str, result_id: str, settings: adjust.Settings, formats, cmap: str, maps: str = "", mask: str = "", mask_mode: str = "subject", fit: bool = False) -> dict:
     entry, found = _result(item_id, result_id)
     unknown = [f for f in formats if f not in writers.FORMATS]
     if unknown:
@@ -37,20 +37,29 @@ def render(item_id: str, result_id: str, settings: adjust.Settings, formats, cma
         colour.lut(cmap)
     result = load(found)
     near_white = bool(found.get("nearWhite", True))
+    from app.masks import apply as masking
+
+    cut = masking.cut_for(item_id, mask, mask_mode, fit, result.size)
     folder = Path(found["raw"]).parent / FOLDER
+    if cut is not None:
+        folder = folder / ("%s-%s" % (mask, mask_mode))
     stem = Path(entry["name"]).stem or item_id
     started = time.monotonic()
-    written = service.write_all(result, folder, stem, formats, cmap, near_white, settings, keep_raw=False)
+    written = service.write_all(result, folder, stem, formats, cmap, near_white, settings, keep_raw=False, cut=cut)
     names = colour.default_names() if maps == "default" else [n for n in colour.names() if not n.endswith("_r")] if maps == "full" else []
     if names:
         from app.depth import normalise
 
         unit, _ = normalise.unit(result, near_white)
+        if cut is not None and cut.fit:
+            unit = masking.fit_unit(unit, cut)
         shaped = adjust.apply(unit, settings)
         for name in names:
             target = folder / MAPS / ("%s_depth_%s.png" % (stem, name))
-            written["files"]["map:" + name] = str(writers.colour(target, shaped, name))
+            written["files"]["map:" + name] = str(writers.colour(target, shaped, name, cut.weight if cut is not None else None))
     developed = {"files": written["files"], "settings": settings.entry(), "colourMap": cmap, "maps": maps, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "seconds": round(time.monotonic() - started, 3)}
+    if cut is not None:
+        developed["cut"] = cut.entry()
     updated = dict(found)
     updated["developed"] = developed
     project().add_result(item_id, updated)
