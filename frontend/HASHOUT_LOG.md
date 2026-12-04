@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A Normals view on the stage · 0.6.0 (src/ui/viewer.ts, src/ui/results-side.ts)
+
+The stage's view modes gain Normals, which shows the shown result's normal map in the depth map's place, at the same size and position, so switching between Depth and Normals never moves the stage. The viewer keeps the normal map as one more bitmap (`setNormals`, closed when replaced) and falls back to the depth map while there is none, so the mode is never blank. The side loads it only in Normals mode, once per item, result and making time, and drops a late answer for a result no longer shown; a result without a normal map says where to make one. Under 4x CPU: no layout shift switching to Normals, nor changing the depth map while in it; no console error.
+
 ## Geometry and links: camera, normal map, Blender, FormSculpt and FormVis · 0.6.0 (src/ui/links-panel.ts, src/styles/studio.css, src/main.ts)
 
 A new Depth module section after Develop and send, built once at mount like every panel: the shown result's camera in one line (field of view across, focal length on 36 mm film, and whether MoGe-2 estimated it, the picture's EXIF gave it or it is the 26 mm guess), Make for a normal map (OpenGL or DirectX), Send to Blender as a plane, mesh or points with the add-on's download beside it, Send with GoF for FormSculpt with its target, and Send as a layer for FormVis with what to send. FormSculpt and FormVis each have a status dot and line, refreshed every 15 seconds; FormVis's dot is lit only when it also allows outside agents, since that is what a live send needs. The mask chosen in Masks goes with a mesh, points and GoF sends (a plane is the whole picture). The camera is fetched once per result (keyed by item, result and when it was made) and follows `onResult` as well as `onSelect`: the first version listened only to the item, so picking another depth map kept the previous map's camera.
