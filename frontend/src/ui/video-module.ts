@@ -323,8 +323,10 @@ onShellMounted(() => {
   commands.add({ id: 'video.mark_in', title: 'Set In Point', summary: 'Start the range at the playhead (I).', icon: 'markIn', group: 'Video', run: () => setVideo({ inPoint: Math.min(video.frame, video.outPoint) }) });
   commands.add({ id: 'video.mark_out', title: 'Set Out Point', summary: 'End the range at the playhead (O).', icon: 'markOut', group: 'Video', run: () => setVideo({ outPoint: Math.max(video.frame, video.inPoint) }) });
 
+  let awaited = '';
   onSelect((id) => {
     const item = projectStore.item(id);
+    awaited = item ? '' : id;
     if (item?.kind !== 'video') return;
     adopt(id);
     if (currentModule() === 'depth') showModule('video');
@@ -334,6 +336,7 @@ onShellMounted(() => {
   viewer()?.onChange(() => { if (video.mode !== 'picture') void paint(); });
   projectStore.onChange(() => {
     if (video.item && !projectStore.item(video.item.id)) { setVideo({ item: null, playing: false, result: '' }); void paint(); }
+    if (awaited && projectStore.item(awaited)) { const id = awaited; awaited = ''; if (projectStore.item(id)?.kind === 'video') adopt(id); }
     if (!video.item) adoptAny();
     paintResults();
   });

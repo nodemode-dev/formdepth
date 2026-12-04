@@ -16,7 +16,7 @@
 .st-vid-tc:focus { border-color: var(--accent-color); outline: none; background: var(--surface-2); }
 .st-vid-count { min-width: 10ch; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .st-vid-result { width: 220px; height: var(--ctl-sm); font-size: var(--fs-12); }
-.st-vid-result[hidden] { display: none; }
+.st-vid-result[hidden] { display: inline-block; visibility: hidden; }
 .st-vid-timeline { grid-area: timeline; position: relative; min-width: 0; border-top: var(--line-w) solid var(--line-1); background: var(--bg-secondary); }
 .st-tl { display: grid; grid-template-columns: 112px minmax(0, 1fr); height: 100%; }
 .st-tl-head { display: grid; grid-template-rows: 28px 56px 56px; row-gap: 4px; padding-bottom: var(--space-2); border-right: var(--line-w) solid var(--line-1); }
