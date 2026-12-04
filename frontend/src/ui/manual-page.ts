@@ -9,6 +9,7 @@ const DOCS: ReadonlyArray<readonly [string, string]> = [['manual', 'Manual'], ['
 const VIEW = `<div class="ui-docs-layout">
 <nav class="ui-docs-side" aria-label="Contents">
 <div class="st-seg ui-docs-pick" role="group" aria-label="Document">${DOCS.map(([v, t]) => `<button type="button" data-doc="${v}" aria-pressed="false">${t}</button>`).join('')}</div>
+<input class="ui-input ui-docs-filter" type="search" placeholder="Find a section" aria-label="Find a section in the contents">
 <ol class="ui-docs-toc"></ol>
 </nav>
 <article class="ui-docs-body" aria-live="polite"><p class="ui-docs-wait">Reading the manual</p></article>
@@ -22,6 +23,17 @@ onShellMounted(() => {
   const toc = q(root, '.ui-docs-toc');
   const body = q(root, '.ui-docs-body');
   const wait = q(root, '.ui-docs-wait');
+  const filter = q<HTMLInputElement>(root, '.ui-docs-filter');
+  const sift = (): void => {
+    const word = filter.value.trim().toLowerCase();
+    for (const li of Array.from(toc.children) as HTMLElement[]) setHidden(li, Boolean(word) && !(li.textContent ?? '').toLowerCase().includes(word));
+  };
+  filter.addEventListener('input', sift);
+  filter.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const first = Array.from(toc.querySelectorAll<HTMLAnchorElement>('a[data-target]')).find((a) => !a.closest('li')?.hidden);
+    first?.click();
+  });
   const kept = new Map<string, { body: DocumentFragment; toc: DocumentFragment }>();
   let current = stored(DOC_KEY) ?? 'manual';
   if (!DOCS.some(([v]) => v === current)) current = 'manual';
@@ -50,6 +62,7 @@ onShellMounted(() => {
     if (!ready) return;
     body.replaceChildren(ready.body.cloneNode(true));
     toc.replaceChildren(ready.toc.cloneNode(true));
+    sift();
     body.scrollTop = 0;
   };
 

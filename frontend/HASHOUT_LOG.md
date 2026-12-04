@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Find a section in the manual · 0.7.0 (src/ui/manual-page.ts, src/styles/docs.css)
+
+The manual has a dozen sections and the changelog more; a search field above the contents keeps only the sections whose title holds the typed word, and Enter jumps to the first one left. Only `hidden` on list items changes, and the filter is applied again when the document is switched. The list shortening as the person types is the answer to their keystrokes: the browser marks that layout shift as following input (checked with real key presses under 4x CPU); opening the page and jumping moved nothing.
+
 ## Home's apps and agents card is in this version · 0.7.0 (src/ui/home.ts)
 
 The card said agents doing the work over MCP would arrive in 0.7.0; they have, so its line names the four agent programs and that they ask first, and its tag reads In this version like the others. Text only.
