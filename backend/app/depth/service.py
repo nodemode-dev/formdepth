@@ -49,6 +49,8 @@ def _runner(model):
         from app.depth.onnx_runner import OnnxDepth as make
     elif model.runner == "v2":
         from app.depth.v2_runner import V2Depth as make
+    elif model.runner == "moge":
+        from app.depth.moge_runner import MogeDepth as make
     else:
         from app.depth.da3_runner import Da3Depth as make
     built = make(model)
