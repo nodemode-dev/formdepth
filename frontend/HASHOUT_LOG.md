@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The 3D module's Export gains texture, camera, normals and decimation · 0.6.0 (src/ui/depth3d-panels.ts, src/ui/dom.ts)
+
+Four more choices under Place in metres, each kept in the window's storage like the format and folder: Picture as a texture (a GLB mesh carries the picture embedded; off for points and for PLY and OBJ, which take vertex colours), Camera in the file, Normals (the model's when it has them, else from the depth; from the depth always; or none) and Triangles, a short list of targets for the engine's decimation (every triangle, 500,000, 200,000, 50,000, 10,000), off for points. Selects rather than segments because the side column is narrow, and `setDisabled` now takes a select as well. Under 4x CPU, exporting MoGe-2's cat at 50,000 triangles in metres wrote 49,950 triangles to a GLB with no layout shift and no console error.
+
 ## A Normals view on the stage · 0.6.0 (src/ui/viewer.ts, src/ui/results-side.ts)
 
 The stage's view modes gain Normals, which shows the shown result's normal map in the depth map's place, at the same size and position, so switching between Depth and Normals never moves the stage. The viewer keeps the normal map as one more bitmap (`setNormals`, closed when replaced) and falls back to the depth map while there is none, so the mode is never blank. The side loads it only in Normals mode, once per item, result and making time, and drops a late answer for a result no longer shown; a result without a normal map says where to make one. Under 4x CPU: no layout shift switching to Normals, nor changing the depth map while in it; no console error.

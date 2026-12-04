@@ -15,6 +15,10 @@ import { onResult, onSelect } from './workspace';
 const FORMAT_KEY = 'formdepth.geometryFormat';
 const FOLDER_KEY = 'formdepth.geometryFolder';
 const METRIC_KEY = 'formdepth.geometryMetric';
+const TEXTURE_KEY = 'formdepth.geometryTexture';
+const CAMERA_KEY = 'formdepth.geometryCamera';
+const NORMALS_KEY = 'formdepth.geometryNormals';
+const DECIMATE_KEY = 'formdepth.geometryDecimate';
 const DEFAULT_FOLDER = '~/Documents/FormDepth';
 
 type NumberKey = 'step' | 'scale' | 'edge' | 'pointSize';
@@ -32,6 +36,10 @@ const SEG = (name: string, label: string, items: Array<[string, string]>): strin
 const EXPORT = `<div class="st-stack">
 ${SEG('format', 'File', [['glb', 'GLB'], ['ply', 'PLY'], ['obj', 'OBJ']])}
 <label class="st-check st-3dx-metric-row"><input type="checkbox" class="st-3dx-metric"><span>Place in metres</span><span class="st-note st-3dx-metric-note"></span></label>
+<label class="st-check"><input type="checkbox" class="st-3dx-texture"><span>Picture as a texture (GLB mesh)</span></label>
+<label class="st-check"><input type="checkbox" class="st-3dx-camera"><span>Camera in the file</span></label>
+<label class="st-field"><span>Normals</span><select class="ui-input st-3dx-normals" aria-label="Normals in the file"><option value="auto">The model's, else from depth</option><option value="depth">From the depth map</option><option value="none">None</option></select></label>
+<label class="st-field"><span>Triangles</span><select class="ui-input st-3dx-decimate" aria-label="Decimate the mesh"><option value="0">Every triangle</option><option value="500000">500,000</option><option value="200000">200,000</option><option value="50000">50,000</option><option value="10000">10,000</option></select></label>
 <label class="st-field"><span>Folder</span><input class="ui-input st-3dx-folder" type="text" spellcheck="false" autocomplete="off" aria-label="Folder to export to"></label>
 <div class="st-row"><button class="ui-btn ui-btn-sm ui-btn-primary st-3dx-go" type="button">${icon('upload')}<span>Export</span></button></div>
 <p class="st-note st-3dx-note" aria-live="polite"></p>
@@ -62,8 +70,22 @@ on3dMounted((side) => {
   const folder = q<HTMLInputElement>(exp.body, '.st-3dx-folder');
   const go = q<HTMLButtonElement>(exp.body, '.st-3dx-go');
   const note = q(exp.body, '.st-3dx-note');
+  const texture = q<HTMLInputElement>(exp.body, '.st-3dx-texture');
+  const camera = q<HTMLInputElement>(exp.body, '.st-3dx-camera');
+  const normals = q<HTMLSelectElement>(exp.body, '.st-3dx-normals');
+  const decimate = q<HTMLSelectElement>(exp.body, '.st-3dx-decimate');
   let fmt = stored(FORMAT_KEY) ?? 'glb';
   metric.checked = stored(METRIC_KEY) === '1';
+  texture.checked = stored(TEXTURE_KEY) !== '0';
+  camera.checked = stored(CAMERA_KEY) !== '0';
+  normals.value = stored(NORMALS_KEY) ?? 'auto';
+  decimate.value = stored(DECIMATE_KEY) ?? '0';
+  if (!normals.value) normals.value = 'auto';
+  if (!decimate.value) decimate.value = '0';
+  texture.addEventListener('change', () => store(TEXTURE_KEY, texture.checked ? '1' : '0'));
+  camera.addEventListener('change', () => store(CAMERA_KEY, camera.checked ? '1' : '0'));
+  normals.addEventListener('change', () => store(NORMALS_KEY, normals.value));
+  decimate.addEventListener('change', () => store(DECIMATE_KEY, decimate.value));
   folder.value = stored(FOLDER_KEY) ?? DEFAULT_FOLDER;
   let busy = false;
 
@@ -84,6 +106,9 @@ on3dMounted((side) => {
     setClass(metric.parentElement, 'is-off', !src?.metres);
     setText(metricNote, src?.metres ? '' : 'metric models only');
     setDisabled(go, busy || !src || src.video);
+    const mesh = shapeOptions.shape !== 'points';
+    setDisabled(decimate, !mesh);
+    setDisabled(texture, !mesh || fmt !== 'glb');
     if (src?.video) setText(note, 'Files come from picture depth maps; for a video frame, export the frame\'s depth from Video and add it as a picture.');
   };
 
@@ -110,6 +135,8 @@ on3dMounted((side) => {
       kind: o.shape === 'points' ? 'points' : 'mesh', step: Math.round(o.step), scale: o.scale, edge: o.edge,
       colour: o.tint === 'picture' ? 'picture' : o.tint === 'depth' ? 'map' : 'depth',
       metric: metric.checked && src.metres,
+      normals: normals.value, texture: texture.checked, camera: camera.checked,
+      decimate: o.shape === 'points' ? 0 : Number(decimate.value),
     };
     if (o.tint === 'depth') params.colour_map = stored('formdepth.colourMap') ?? 'Spectral_r';
     const s = adjustSettings();

@@ -40,7 +40,7 @@ export function setHidden(node: HTMLElement, hidden: boolean): void {
   if (node.hidden !== hidden) node.hidden = hidden;
 }
 
-export function setDisabled(node: HTMLButtonElement | HTMLInputElement, disabled: boolean): void {
+export function setDisabled(node: HTMLButtonElement | HTMLInputElement | HTMLSelectElement, disabled: boolean): void {
   if (node.disabled !== disabled) node.disabled = disabled;
 }
 
