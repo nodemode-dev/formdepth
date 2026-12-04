@@ -48,6 +48,9 @@
 .st-seg button:hover { color: var(--text-primary); }
 .st-seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-color); }
 .st-seg button:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.st-link-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.st-link-dot.is-on { background: var(--ok); }
+.st-develop-formats .ui-run-chip, .st-develop-maps button { font-size: var(--fs-11); }
 .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-height: var(--ctl-sm); }
 .st-row > [hidden] { display: none; }
 .st-grow { flex: 1 1 auto; }

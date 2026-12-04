@@ -65,5 +65,10 @@ export const depthApi = {
   colourMaps: async (): Promise<ColourMap[]> => (await run<{ maps: ColourMap[] }>('depth.colour_maps')).maps,
   depthRun: (params: Record<string, unknown>): Promise<{ job: string }> => run('depth.run', params),
   depthStop: (): Promise<unknown> => run('depth.stop'),
+  develop: (params: Record<string, unknown>): Promise<{ developed: { files: Record<string, string>; seconds: number } }> => run('depth.develop', params),
+  formvfxStatus: (): Promise<{ running: boolean; url: string | null; version: string }> => run('bridge.formvfx_status'),
+  sendFormvfx: (item: string, result: string, what: string): Promise<{ status: string }> => run('bridge.send_formvfx', { item, result, what }),
+  videoExport: (params: Record<string, unknown>): Promise<{ folder: string; files: string[]; count?: number }> => run('video.export', params),
+  geometryExport: (params: Record<string, unknown>): Promise<{ file: string; vertices: number; triangles: number }> => run('geometry.export', params),
   exportResult: (item: string, folder: string, result: string): Promise<{ folder: string; files: string[] }> => run('export.result', { item, folder, result }),
 };

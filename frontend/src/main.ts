@@ -10,6 +10,7 @@ import './ui/workspace';
 import './ui/drop';
 import './ui/results-side';
 import './ui/adjust-panel';
+import './ui/develop-panel';
 import './ui/run-bar';
 import './ui/status';
 import './dock-adapter';

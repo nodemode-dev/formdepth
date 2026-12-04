@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Develop and send: the adjusted files, every colour map on request, and a link to FormVFX · 0.4.0 (src/ui/develop-panel.ts, src/io/depth-api.ts, src/styles/studio.css, src/main.ts)
+
+The section under Adjust turns what the stage shows into files and moves them on. Files picks the formats (16-bit PNG and float TIFF by default), Every colour map too picks None, the Default nineteen or All (one of each map, as Upgraded-Depth-Anything-V2's "All" did), and Develop runs `depth.develop` with the Adjust settings and the chosen colour map, then says how many files it wrote and how long it took. The FormVFX row shows a dot and a line from `bridge.formvfx_status`, asked at mount, every 15 seconds and after any bridge event; Send depth, Send colour and Send picture run `bridge.send_formvfx`, and FormVFX's answer comes back as a `bridge` event shown in the status line. The buttons are disabled while FormVFX is not running or nothing is shown. The API module gained `develop`, `formvfxStatus`, `sendFormvfx`, `videoExport` and `geometryExport`. Checked in Chrome against the FormVFX stand-in: Develop with Default 19 wrote 21 files in 0.2 seconds; the dot turned green with the stand-in's version; Send depth posted `file.import` with the developed 16-bit map and the status line said it was sent.
+
 ## Colour maps open on the Default nineteen, with Full a click away and Grey always there · 0.4.0 (src/ui/results-side.ts, src/io/depth-api.ts)
 
 Upgraded-Depth-Anything-V2 offered a short list of maps that read well as depth and a switch to the full list; the Colour map section does the same with a Default and Full control in its first row, and the engine's `group` on each map (Default is 38 rows, the nineteen and their reverses; Full is all 170). The chosen map stays in the list whichever group shows, so it never vanishes from under the pointer. Grey goes back to the plain map, which is what the 16-bit and float files hold. The group is kept in local storage. Checked in Chrome: 38 rows on Default, 170 on Full, and Spectral_r picked from Default.
