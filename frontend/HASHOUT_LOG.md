@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Home's apps and agents card is in this version · 0.7.0 (src/ui/home.ts)
+
+The card said agents doing the work over MCP would arrive in 0.7.0; they have, so its line names the four agent programs and that they ask first, and its tag reads In this version like the others. Text only.
+
 ## Manual from the palette and F1 · 0.7.0 (src/ui/home.ts)
 
 A window command, `manual.open`, opens Home on its Manual page from anywhere, so the palette finds it as Manual and F1 opens it, the key most programs give to help. F1 was free: no other command binds it, and the key matcher reads function keys by their name. Pressing F1 in the workspace showed the Manual page.

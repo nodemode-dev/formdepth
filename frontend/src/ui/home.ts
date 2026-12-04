@@ -16,7 +16,7 @@ const MAKES: ReadonlyArray<readonly [string, string, string, string]> = [
   ['depth', 'Depth of pictures and video', '8-bit, 16-bit, float TIFF and EXR depth from Depth Anything 3 and V2, and steady video depth from Video Depth Anything, toned and coloured through 170 colour maps.', ''],
   ['image', 'Masks', 'Click or drag on a picture and SAM 2.1 cuts out what you meant, follows it through a video, and writes the subject or the background alone.', ''],
   ['cube', '3D', 'Relief meshes and point clouds with the picture as their texture, normals and the camera, in metres from MoGe-2 and the metric models, and normal maps from any depth.', ''],
-  ['agent', 'Your apps and agents', 'Blender through the FormDepth Link add-on, FormSculpt through its GoF folder, FormVis as layers and FormVFX both ways; agents doing it all over MCP next.', '0.7.0'],
+  ['agent', 'Your apps and agents', 'Blender through the FormDepth Link add-on, FormSculpt through its GoF folder, FormVis as layers and FormVFX both ways, and Claude Code, Codex, Cursor or Antigravity doing all of it over MCP, asking you first.', ''],
 ];
 
 const nav = (page: Page, ic: string, label: string, count = false): string =>
