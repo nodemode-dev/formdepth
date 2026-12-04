@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Reliefs with texture coordinates and a real camera · 0.6.0 (app/geometry/relief.py)
+
+`Shape` gains `uvs` and `normals`, both optional so every older caller and the point writers keep working. A relief's UV is its pixel's centre as a share of the picture, (x + 0.5) / width and (y + 0.5) / height, with the origin at the top left, which is glTF's convention; Blender's importer turns it the right way up itself. `only` (a mask's cut) carries both along with the positions. A metric relief now unprojects through the camera it is given (its own focal lengths across and down, and its principal point), the same pixel-centre convention the camera module and MoGe-2 use; without one it keeps the single guessed focal length about the middle, so 0.5.0's exports do not move.
+
 ## depth.normals and depth.camera · 0.6.0 (app/cmd/commands/normals.py, app/depth/writers.py)
 
 `depth.normals` writes `<stem>_normal_<style>.png` into the result's `developed` folder, where developed files already live, and records it on the result as `normalMap` (file, style, bits, the source used and when), so the window and the bridges can find it without asking again. `source` auto takes the model's normals when the result has them and works them out from the depth otherwise; model refuses a result without them rather than quietly falling back. A relative map's normals come from its near-white unit map, whatever way round the result shows it, because the relief needs near points high. The PNG is RGB at 16 bits by default (8 on request) through OpenCV, which wants BGR, hence the turn in `normal_png`. `depth.camera` is read only and goes through the same camera every export uses, reading the picture's EXIF only when the result has no camera of its own.

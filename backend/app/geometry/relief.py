@@ -9,6 +9,8 @@ class Shape:
     positions: object
     colours: object
     faces: object
+    uvs: object = None
+    normals: object = None
 
     @property
     def vertices(self) -> int:
@@ -27,7 +29,7 @@ def grid(height: int, width: int, step: int):
     return rows, cols
 
 
-def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh: bool = True, metres=None, focal_px: float | None = None, within=None) -> Shape:
+def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh: bool = True, metres=None, focal_px: float | None = None, within=None, cam: dict | None = None) -> Shape:
     import numpy as np
 
     height, width = unit.shape
@@ -39,9 +41,13 @@ def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh
     yy, xx = np.meshgrid(rows, cols, indexing="ij")
     if metres is not None:
         z = metres[yy, xx].astype(np.float32)
-        focal = focal_px or max(width, height) * GUESS_35MM / 36.0
-        px = (xx - (width - 1) / 2.0) * z / focal
-        py = -(yy - (height - 1) / 2.0) * z / focal
+        if cam is not None:
+            px = (xx + 0.5 - cam["cx"] * width) * z / (cam["fx"] * width)
+            py = -(yy + 0.5 - cam["cy"] * height) * z / (cam["fy"] * height)
+        else:
+            focal = focal_px or max(width, height) * GUESS_35MM / 36.0
+            px = (xx - (width - 1) / 2.0) * z / focal
+            py = -(yy - (height - 1) / 2.0) * z / focal
         positions = np.stack([px, py, -z], axis=-1)
         jump = z / max(float(np.median(z)), 1e-6)
     else:
@@ -65,7 +71,8 @@ def build(unit, rgb, step: int = 2, scale: float = 0.3, edge: float = 0.08, mesh
             keep = (corners.max(axis=1) - corners.min(axis=1)) <= edge
             tris = tris[keep]
         faces = tris.astype(np.uint32)
-    made = Shape(positions.reshape(-1, 3).astype(np.float32), np.ascontiguousarray(colours.reshape(-1, 3), dtype=np.uint8), faces)
+    uvs = np.stack([(xx + 0.5) / width, (yy + 0.5) / height], axis=-1).reshape(-1, 2).astype(np.float32)
+    made = Shape(positions.reshape(-1, 3).astype(np.float32), np.ascontiguousarray(colours.reshape(-1, 3), dtype=np.uint8), faces, uvs)
     return made if within is None else only(made, np.asarray(within)[yy, xx].reshape(-1) > 0.5)
 
 
@@ -77,4 +84,10 @@ def only(shape: Shape, kept) -> Shape:
     faces = shape.faces[kept[shape.faces].all(axis=1)] if len(shape.faces) else shape.faces
     index = np.full(kept.shape[0], -1, dtype=np.int64)
     index[kept] = np.arange(int(kept.sum()))
-    return Shape(shape.positions[kept], shape.colours[kept], index[faces].astype(np.uint32) if len(faces) else faces)
+    return Shape(
+        shape.positions[kept],
+        shape.colours[kept],
+        index[faces].astype(np.uint32) if len(faces) else faces,
+        None if shape.uvs is None else shape.uvs[kept],
+        None if shape.normals is None else shape.normals[kept],
+    )
