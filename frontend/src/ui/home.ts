@@ -15,8 +15,8 @@ const FORMATS = ['JPG', 'PNG', 'WEBP', 'BMP', 'TIFF', 'MP4', 'MOV', 'WEBM'];
 const MAKES: ReadonlyArray<readonly [string, string, string, string]> = [
   ['depth', 'Depth of pictures and video', '8-bit, 16-bit, float TIFF and EXR depth from Depth Anything 3 and V2, and steady video depth from Video Depth Anything, toned and coloured through 170 colour maps.', ''],
   ['image', 'Masks', 'Click or drag on a picture and SAM 2.1 cuts out what you meant, follows it through a video, and writes the subject or the background alone.', ''],
-  ['cube', '3D', 'Relief meshes and point clouds of the whole picture or the masked subject, written as GLB, PLY or OBJ, in metres from the metric models.', ''],
-  ['agent', 'Your apps and agents', 'FormVFX both ways now; Blender, FormSculpt and FormVis next, and agents doing the work over MCP.', '0.6.0 and 0.7.0'],
+  ['cube', '3D', 'Relief meshes and point clouds with the picture as their texture, normals and the camera, in metres from MoGe-2 and the metric models, and normal maps from any depth.', ''],
+  ['agent', 'Your apps and agents', 'Blender through the FormDepth Link add-on, FormSculpt through its GoF folder, FormVis as layers and FormVFX both ways; agents doing it all over MCP next.', '0.7.0'],
 ];
 
 const nav = (page: Page, ic: string, label: string, count = false): string =>
@@ -46,7 +46,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-hero">
 <span class="ui-home-hero-icon">${icon('depth')}</span>
 <div class="ui-home-hero-text"><div class="ui-home-hero-title">Start from your pictures or video</div>
-<div class="ui-home-hero-sub">Drop pictures, videos or a folder anywhere on the window. FormDepth keeps them in its project and makes their depth on this computer, with the model you choose, cuts out what you click with SAM 2.1, then raises it into 3D or sends it to FormVFX. Your agent can take it from there.</div>
+<div class="ui-home-hero-sub">Drop pictures, videos or a folder anywhere on the window. FormDepth keeps them in its project and makes their depth on this computer, with the model you choose, cuts out what you click with SAM 2.1, then raises it into 3D and sends it to Blender, FormSculpt, FormVis or FormVFX. Your agent can take it from there.</div>
 <div class="ui-home-formats">${FORMATS.map((f) => `<span class="ui-home-format">${f}</span>`).join('')}</div></div>
 <div class="ui-home-hero-actions"><button class="ui-btn ui-btn-primary" type="button" data-cmd="project.choose">${icon('upload')}<span>Choose files</span></button><button class="ui-btn" type="button" data-cmd="project.chooseFolder">${icon('folder')}<span>Open a folder</span></button><button class="ui-btn" type="button" data-cmd="prefs.open">${icon('settings')}<span>Preferences</span></button></div>
 </div>

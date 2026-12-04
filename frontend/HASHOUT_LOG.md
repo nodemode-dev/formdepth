@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Model cards and Home speak of geometry and the bridges · 0.6.0 (src/ui/models-page.ts, src/ui/home.ts)
+
+A model whose listing says `geometry` (MoGe-2) adds "normals and camera" to its card's family line, after metres, so a person choosing a model for Blender or a mesh sees which ones give a camera of their own. Home's 3D card now describes what an export carries (the picture as texture, normals, the camera, metres from MoGe-2 and the metric models, normal maps from any depth), the apps card lists the four bridges as here with agents over MCP as the next version, and the hero sentence names the four places a result can go. Text only: no node is added or removed.
+
 ## The 3D module's Export gains texture, camera, normals and decimation · 0.6.0 (src/ui/depth3d-panels.ts, src/ui/dom.ts)
 
 Four more choices under Place in metres, each kept in the window's storage like the format and folder: Picture as a texture (a GLB mesh carries the picture embedded; off for points and for PLY and OBJ, which take vertex colours), Camera in the file, Normals (the model's when it has them, else from the depth; from the depth always; or none) and Triangles, a short list of targets for the engine's decimation (every triangle, 500,000, 200,000, 50,000, 10,000), off for points. Selects rather than segments because the side column is narrow, and `setDisabled` now takes a select as well. Under 4x CPU, exporting MoGe-2's cat at 50,000 triangles in metres wrote 49,950 triangles to a GLB with no layout shift and no console error.
