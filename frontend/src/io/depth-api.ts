@@ -6,8 +6,11 @@ export interface ModelEntry {
   group: 'free' | 'choice'; licence: string; licenceUrl: string; card: string; size: number;
   files: ModelFile[]; summary: string; inputSize: number; metric: boolean; note: string;
   installed: boolean; have: number; folder: string; accepted: boolean; downloading: boolean;
-  task?: 'depth' | 'mask'; videoOnly?: boolean;
+  task?: 'depth' | 'mask'; videoOnly?: boolean; geometry?: boolean;
 }
+export interface Camera { fx: number; fy: number; cx: number; cy: number; focalPx: number; fovX: number; fovY: number; width: number; height: number; source: string }
+export interface NormalMapRecord { file: string; style: string; bits: number; source: 'model' | 'depth'; at: string }
+export interface LinkStatus { running: boolean; url?: string | null; version?: string; allowed?: boolean; live?: boolean; folder?: string; source?: string; objects?: number }
 export interface MaskTrack { first: number; last: number; start: number; how: string; model: string; seconds: number }
 export interface MaskRecord {
   id: string; name: string; model: string; frame: number; points: Array<[number, number, boolean]>; box: [number, number, number, number] | null;
@@ -22,6 +25,7 @@ export interface DepthResultEntry {
   id: string; model: string; files: Record<string, string>; kind: string; unit: string; low: number; high: number;
   filled: number; seconds: number; inputSize: number; size: number[]; preview: string; nearWhite: boolean; at: string;
   video?: boolean; first?: number; last?: number; fps?: number; temporal?: number;
+  normals?: string; normalMap?: NormalMapRecord; extra?: { camera?: Camera; focalGuessed?: boolean; valid?: number };
 }
 export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; masks?: Record<string, MaskRecord[]>; folder: string }
 export interface ColourMap { name: string; group: 'default' | 'full'; stops: string[] }
@@ -95,6 +99,15 @@ export const depthApi = {
   develop: (params: Record<string, unknown>): Promise<{ developed: { files: Record<string, string>; seconds: number } }> => run('depth.develop', params),
   formvfxStatus: (): Promise<{ running: boolean; url: string | null; version: string }> => run('bridge.formvfx_status'),
   sendFormvfx: (item: string, result: string, what: string, mask = ''): Promise<{ status: string }> => run('bridge.send_formvfx', mask ? { item, result, what, mask } : { item, result, what }),
+  depthCamera: async (item: string, result: string): Promise<{ camera: Camera; lensMm: number; metric: boolean }> => run('depth.camera', { item, result }),
+  depthNormals: async (params: Record<string, unknown>): Promise<{ normalMap: NormalMapRecord }> => run('depth.normals', params),
+  normalsView: (item: string, result: string): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/results/${encodeURIComponent(result)}/normals`),
+  sendBlender: (params: Record<string, unknown>): Promise<{ what: string; key: string; stamp: string }> => run('bridge.send_blender', params),
+  blenderAddon: (): Promise<Blob> => blob('/api/integrations/blender'),
+  formsculptStatus: (): Promise<LinkStatus> => run('bridge.formsculpt_status'),
+  sendFormsculpt: (params: Record<string, unknown>): Promise<{ folder: string; path: string; formsurface?: { loaded?: boolean; note?: string } }> => run('bridge.send_formsculpt', params),
+  formvisStatus: (): Promise<LinkStatus> => run('bridge.formvis_status'),
+  sendFormvis: (params: Record<string, unknown>): Promise<{ status: string; file: string; note: string }> => run('bridge.send_formvis', params),
   maskPrepare: async (item: string, frame = -1, model = ''): Promise<{ model: string; size: number[]; seconds: number }> => (await post(`/api/project/items/${encodeURIComponent(item)}/segment/prepare`, { frame, model })).json(),
   maskPreview,
   maskFile: (item: string, mask: string, which: 'mask' | 'alpha'): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/masks/${encodeURIComponent(mask)}/${which}`),
