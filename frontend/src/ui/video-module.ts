@@ -7,9 +7,9 @@ import { currentModule, onModule, registerModule, showModule } from './modules';
 import { projectStore } from './project-store';
 import { parseTimecode, timecode } from './timecode';
 import { toneTable } from './tone';
-import { GREY, type ViewMode } from './viewer';
+import { GREY, type MaskMarks, type ViewMode } from './viewer';
 import {
-  depthKey, fps, frames, hasDepth, lastFrame, onVideo, pictureKey, setVideo, shownVideoResult, video, videoResults, wantDepth, wantPicture,
+  depthKey, fps, frames, hasDepth, lastFrame, onVideo, pictureKey, setVideo, shownVideoResult, video, videoLayer, videoResults, videoTool, wantDepth, wantPicture,
 } from './video-state';
 import { onSelect, selectedItem, viewer } from './workspace';
 
@@ -118,6 +118,52 @@ onShellMounted(() => {
     return p && d;
   };
 
+  const areas = (iw: number, ih: number): Array<{ x: number; y: number; w: number; h: number }> => {
+    const W = canvas.width;
+    const H = canvas.height;
+    if (video.mode !== 'side') return [fit(iw, ih, W, H)];
+    const gap = Math.round(8 * dpr);
+    const half = (W - gap) / 2;
+    const a = fit(iw, ih, half, H);
+    return [a, { ...a, x: a.x + half + gap }];
+  };
+
+  const drawLayer = (over: ImageBitmap | null, marks: MaskMarks, iw: number, ih: number): void => {
+    const accent = getComputedStyle(stage).getPropertyValue('--accent-color').trim() || '#f97316';
+    const off = getComputedStyle(stage).getPropertyValue('--danger').trim() || '#e5484d';
+    for (const a of areas(iw, ih)) {
+      if (over) g.drawImage(over, a.x, a.y, a.w, a.h);
+      const s = a.w / iw;
+      if (marks.box) {
+        g.strokeStyle = accent;
+        g.lineWidth = 1.5 * dpr;
+        g.setLineDash([5 * dpr, 4 * dpr]);
+        g.strokeRect(a.x + marks.box[0] * s, a.y + marks.box[1] * s, (marks.box[2] - marks.box[0]) * s, (marks.box[3] - marks.box[1]) * s);
+        g.setLineDash([]);
+      }
+      for (const [x, y, keep] of marks.points) {
+        g.beginPath();
+        g.arc(a.x + x * s, a.y + y * s, 5 * dpr, 0, Math.PI * 2);
+        g.fillStyle = keep ? accent : off;
+        g.fill();
+        g.lineWidth = 1.5 * dpr;
+        g.strokeStyle = '#fff';
+        g.stroke();
+      }
+    }
+  };
+
+  const toImage = (e: PointerEvent): [number, number] | null => {
+    const item = video.item;
+    if (!item) return null;
+    const r = canvas.getBoundingClientRect();
+    const px = (e.clientX - r.left) * dpr;
+    const py = (e.clientY - r.top) * dpr;
+    const all = areas(item.width, item.height);
+    const a = all.find((b) => px >= b.x && px <= b.x + b.w) ?? all[0];
+    return [((px - a.x) / a.w) * item.width, ((py - a.y) / a.h) * item.height];
+  };
+
   let painting = 0;
   const paint = async (): Promise<void> => {
     const item = video.item;
@@ -133,6 +179,8 @@ onShellMounted(() => {
     ]);
     if (ticket !== painting) return;
     const depthImg = dep && r ? await colour(depthKey(item.id, r.id, n), dep) : null;
+    const layer = videoLayer();
+    const over = layer ? await layer.frame(n).catch(() => null) : null;
     if (ticket !== painting) return;
     const W = canvas.width;
     const H = canvas.height;
@@ -164,6 +212,7 @@ onShellMounted(() => {
         g.fillRect(Math.round(cut) - dpr, a.y, 2 * dpr, a.h);
       }
     }
+    if (layer) drawLayer(over, layer.marks(), iw, ih);
     drawn = `${item.id}:${n}`;
     const missing = needsDepth(mode) && !depthHere;
     setText(note, !r ? 'No depth yet: run depth over a range in the Depth run section' : 'No depth for this frame: it is outside the range that was run');
@@ -261,7 +310,7 @@ onShellMounted(() => {
     if (changed.has('loop')) store(LOOP_KEY, video.loop ? '1' : '0');
     if (changed.has('item') || changed.has('result')) paintResults();
     paintTransport();
-    if (changed.has('frame') || changed.has('mode') || changed.has('result') || changed.has('item') || changed.has('wipe') || changed.has('stamp')) {
+    if (changed.has('frame') || changed.has('mode') || changed.has('result') || changed.has('item') || changed.has('wipe') || changed.has('stamp') || changed.has('layer')) {
       if (!video.playing || drawn !== `${video.item?.id}:${video.frame}`) void paint();
       if (!video.playing) prefetch(video.frame);
     }
@@ -300,9 +349,32 @@ onShellMounted(() => {
     const a = fit(item.width, item.height, rect.width, rect.height);
     setVideo({ wipe: Math.max(0, Math.min(1, (e.clientX - rect.left - a.x) / a.w)) });
   };
-  stage.addEventListener('pointerdown', (e) => { if (video.mode !== 'wipe') return; wiping = true; stage.setPointerCapture(e.pointerId); wipeAt(e); });
-  stage.addEventListener('pointermove', (e) => { if (wiping) wipeAt(e); });
-  stage.addEventListener('pointerup', () => { wiping = false; });
+  let tooling = false;
+  stage.addEventListener('pointerdown', (e) => {
+    const tool = videoTool();
+    const at = toImage(e);
+    if (tool && at && e.button === 0) {
+      tooling = true;
+      stage.setPointerCapture(e.pointerId);
+      if (video.playing) setVideo({ playing: false });
+      tool.down(at[0], at[1], e);
+      return;
+    }
+    if (video.mode !== 'wipe') return;
+    wiping = true;
+    stage.setPointerCapture(e.pointerId);
+    wipeAt(e);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    const at = toImage(e);
+    if (tooling && at) { videoTool()?.move(at[0], at[1], e); return; }
+    if (wiping) wipeAt(e);
+  });
+  stage.addEventListener('pointerup', (e) => {
+    const at = toImage(e);
+    if (tooling) { tooling = false; if (at) videoTool()?.up(at[0], at[1], e); return; }
+    wiping = false;
+  });
 
   const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName));
   window.addEventListener('keydown', (e) => {

@@ -75,6 +75,8 @@
 .st-mask-name:focus { border-color: var(--accent-color); outline: none; background: var(--bg-input); }
 .st-mask-area { text-align: right; font-variant-numeric: tabular-nums; }
 .st-mask-score { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-vmask-list .st-mask-row { grid-template-columns: 10px minmax(0, 1fr) auto var(--ctl-sm); }
+.st-vmask-span { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .st-renders { display: flex; flex-direction: column; gap: var(--space-1); }
 .st-render { display: grid; grid-template-columns: var(--icon) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); min-height: var(--ctl-sm); color: var(--text-secondary); font-size: var(--fs-12); }
 .st-render-icon { display: inline-flex; color: var(--text-muted); }

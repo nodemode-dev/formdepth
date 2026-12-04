@@ -18,6 +18,7 @@ import './ui/run-bar';
 import './ui/video-module';
 import './ui/video-timeline';
 import './ui/video-panels';
+import './ui/video-masks';
 import './ui/video-export';
 import './ui/depth3d';
 import './ui/depth3d-panels';

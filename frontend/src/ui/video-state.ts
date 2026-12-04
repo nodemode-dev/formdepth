@@ -2,7 +2,7 @@ import type { DepthResultEntry, ProjectItem } from '../io/depth-api';
 import { depthApi } from '../io/depth-api';
 import { FrameCache } from './frame-cache';
 import { projectStore } from './project-store';
-import type { ViewMode } from './viewer';
+import type { MaskMarks, StageTool, ViewMode } from './viewer';
 
 export interface VideoState {
   item: ProjectItem | null;
@@ -15,13 +15,28 @@ export interface VideoState {
   mode: ViewMode;
   wipe: number;
   stamp: string;
+  layer: number;
 }
+
+export interface VideoLayer {
+  frame(n: number): Promise<ImageBitmap | null>;
+  marks(): MaskMarks;
+}
+
+let layer: VideoLayer | null = null;
+let tool: StageTool | null = null;
+
+export const videoLayer = (): VideoLayer | null => layer;
+export const videoTool = (): StageTool | null => tool;
+export function setVideoLayer(next: VideoLayer | null): void { layer = next; setVideo({ layer: video.layer + 1 }); }
+export function setVideoTool(next: StageTool | null): void { tool = next; }
+export function bumpLayer(): void { setVideo({ layer: video.layer + 1 }); }
 
 type Listener = (s: VideoState, changed: Set<keyof VideoState>) => void;
 
 const listeners = new Set<Listener>();
 
-export const video: VideoState = { item: null, result: '', frame: 0, inPoint: 0, outPoint: 0, playing: false, loop: true, mode: 'side', wipe: 0.5, stamp: '' };
+export const video: VideoState = { item: null, result: '', frame: 0, inPoint: 0, outPoint: 0, playing: false, loop: true, mode: 'side', wipe: 0.5, stamp: '', layer: 0 };
 
 export const frames = new FrameCache();
 
