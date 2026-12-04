@@ -5,7 +5,7 @@ description: Makes metric geometry with MoGe-2, reads a result's camera, writes 
 
 # Geometry and bridges
 
-Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Take every argument from `formdepth_list_commands`; this page gives the order and the traps.
+Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Take every argument from `formdepth_list_commands`; this page gives the order and the traps. For the Blender and FormSculpt hand-offs in depth (the add-on, choosing plane, mesh or points, GoF targets, and what to do when something arrives wrong) use the `formdepth-blender` pack.
 
 ## MoGe-2: metres, a camera and normals
 
