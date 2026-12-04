@@ -4,6 +4,7 @@ import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, s
 import { icon } from './icons';
 import { modelStore } from './model-store';
 import { noticeError } from './notice';
+import { arrange, Panel } from './panel';
 import { projectStore } from './project-store';
 import { GREY, rampFrom, type ViewMode } from './viewer';
 import { chooseResult, onSelect, selectedItem, shownResult, viewer } from './workspace';
@@ -50,6 +51,16 @@ onShellMounted(({ hosts }) => {
   const view = viewer();
   if (!side || !view) return;
   side.innerHTML = VIEW;
+  side.classList.add('st-column');
+  side.dataset.column = 'depth-right';
+  for (const sec of Array.from(side.querySelectorAll<HTMLElement>('.ui-side-sec'))) {
+    const title = sec.querySelector('.ui-side-title');
+    const panel = new Panel(`depth-${sec.dataset.sec}`, title?.textContent ?? '');
+    title?.remove();
+    panel.body.append(...Array.from(sec.childNodes));
+    sec.replaceWith(panel.root);
+  }
+  arrange(side);
   const modes = q(side, '.ui-side-modes');
   const zoom = q(side, '.ui-side-zoom');
   const list = q(side, '.ui-side-results');

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The results column is made of panel sections · 0.4.0 (src/ui/results-side.ts, src/styles/workspace.css)
+
+Each block of the right column (View, Colour map, Histogram, Export, Depth maps) becomes a panel section with its band: it folds, Alt-click keeps it alone open, and it can be dragged into the order the person likes, kept as `depth-right`. The blocks are still written as before and moved into their sections once at mount, so their wiring did not change; the column lost its own padding and gaps, which the sections now give. Later sections (model, adjustments, output) join the same column.
+
 ## The pictures move to a filmstrip under the viewer, videos show their first frame · 0.4.0 (src/ui/workspace.ts, src/styles/workspace.css, src/io/depth-api.ts)
 
 FormLit keeps its photos in a filmstrip across the foot of the window, which leaves the full height to the picture and the panels. The Depth module's grid is now named areas: the run bar across the top, the stage and the 300-pixel results column, and a 112-pixel filmstrip across the bottom with a label and count on its left. Each cell is a fixed 126 by 96 (a 116 by 70 thumbnail and the name), so a long name or a new picture never changes any height; the remove button sits over the thumbnail's corner. Left and right arrows move along the strip as up and down did. A video's thumbnail is its first frame, from the new frame route, since its copy is a video the page cannot decode as a picture. The window's API module gained `frame`, `depthFrame` and a `smooth` radius on `preview`, and the item type its video fields.
