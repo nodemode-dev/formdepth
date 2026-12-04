@@ -5,7 +5,7 @@ import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './d
 import { icon } from './icons';
 import { projectStore } from './project-store';
 
-type Page = 'start' | 'recent' | 'models';
+type Page = 'start' | 'recent' | 'models' | 'manual';
 
 const NAV_W_KEY = 'formdepth.homeNav';
 const NAV_HIDDEN_KEY = 'formdepth.homeNavHidden';
@@ -16,7 +16,7 @@ const MAKES: ReadonlyArray<readonly [string, string, string, string]> = [
   ['depth', 'Depth of pictures and video', '8-bit, 16-bit, float TIFF and EXR depth from Depth Anything 3 and V2, and steady video depth from Video Depth Anything, toned and coloured through 170 colour maps.', ''],
   ['image', 'Masks', 'Click or drag on a picture and SAM 2.1 cuts out what you meant, follows it through a video, and writes the subject or the background alone.', ''],
   ['cube', '3D', 'Relief meshes and point clouds with the picture as their texture, normals and the camera, in metres from MoGe-2 and the metric models, and normal maps from any depth.', ''],
-  ['agent', 'Your apps and agents', 'Blender through the FormDepth Link add-on, FormSculpt through its GoF folder, FormVis as layers and FormVFX both ways; agents doing it all over MCP next.', '0.7.0'],
+  ['agent', 'Your apps and agents', 'Blender through the FormDepth Link add-on, FormSculpt through its GoF folder, FormVis as layers and FormVFX both ways, and Claude Code, Codex, Cursor or Antigravity doing all of it over MCP, asking you first.', ''],
 ];
 
 const nav = (page: Page, ic: string, label: string, count = false): string =>
@@ -25,7 +25,7 @@ const nav = (page: Page, ic: string, label: string, count = false): string =>
 const VIEW = `<section class="ui-home" aria-label="Home">
 <nav class="ui-home-nav" aria-label="Home sections">
 <div class="ui-home-brand"><img class="ui-home-mark" src="/formdepth-mark.svg" alt="" width="28" height="28"><span>FormDepth</span><span class="ui-home-by">by nodemode.ai</span></div>
-${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', true)}${nav('models', 'depth', 'Models')}
+${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', true)}${nav('models', 'depth', 'Models')}${nav('manual', 'book', 'Manual')}
 <div class="ui-home-nav-sep"></div>
 <button class="ui-home-nav-item" type="button" data-go="workspace">${icon('command')}<span class="ui-home-nav-label">Workspace</span></button>
 <div class="ui-home-nav-title">Agents</div>
@@ -39,7 +39,7 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <button class="ui-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft')}</button>
 <button class="ui-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight')}</button>
 <div class="ui-home-main">
-<div class="ui-home-narrow">${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent')}${nav('models', 'depth', 'Models')}</div>
+<div class="ui-home-narrow">${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent')}${nav('models', 'depth', 'Models')}${nav('manual', 'book', 'Manual')}</div>
 <div class="ui-home-page" data-view="start">
 <div class="ui-home-head"><div><h1 class="ui-home-title">Welcome to FormDepth</h1><p class="ui-home-sub">Depth maps, masks and 3D from your pictures and video, made on this computer.</p></div>
 <div class="ui-home-head-actions"><button class="ui-btn" type="button" data-go="workspace">${icon('command')}<span>Open the workspace</span></button></div></div>
@@ -63,6 +63,10 @@ ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', tru
 <div class="ui-home-page" data-view="models" hidden>
 <div class="ui-home-head"><div><h1 class="ui-home-title">Models</h1><p class="ui-home-sub">No model comes with FormDepth. You download each one from its publisher on Hugging Face when you want it.</p></div></div>
 <div class="ui-models" aria-live="polite"></div>
+</div>
+<div class="ui-home-page" data-view="manual" hidden>
+<div class="ui-home-head"><div><h1 class="ui-home-title">Manual</h1><p class="ui-home-sub">How to use FormDepth, what changed in each version, and how it is released.</p></div></div>
+<div class="ui-docs"></div>
 </div>
 </div>
 </section>`;
@@ -160,6 +164,7 @@ onShellMounted(({ hosts }) => {
     { id: 'view.home', title: 'Home', summary: 'Show or leave the Home page: start a project, recent projects and the models.', icon: 'home', group: 'Window', run: () => show(!shown) },
     { id: 'view.workspace', title: 'Workspace', summary: 'Leave Home for the workspace.', icon: 'command', group: 'Window', run: () => show(false) },
     { id: 'models.open', title: 'Models', summary: 'Open the Models page: download models and accept your-choice licences.', icon: 'depth', group: 'Window', run: () => { show(true); page('models'); } },
+    { id: 'manual.open', title: 'Manual', summary: "Open FormDepth's manual on Home, with what changed in each version and how it is released.", icon: 'book', group: 'Window', keys: 'F1', run: () => { show(true); page('manual'); } },
   );
 
   page('start');

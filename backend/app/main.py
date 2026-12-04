@@ -26,6 +26,7 @@ ROUTERS = [
     ("app.routers.project", "/api"),
     ("app.routers.masks", "/api"),
     ("app.routers.integrations", "/api"),
+    ("app.routers.docs", "/api"),
     ("app.routers.terminal", "/api"),
     ("app.routers.agents", "/api"),
     ("app.routers.chat", "/api/agent/claude"),

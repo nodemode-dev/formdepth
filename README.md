@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-eef0f4?style=flat-square">
+  <img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -40,9 +40,13 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-## What works in 0.6.0
+## What works in 0.7.0
 
-0.6.0 adds geometry and the bridges. **MoGe-2** (Small, Base and Large, all MIT) gives depth in metres together with the camera's field of view and a normal for every pixel; any other depth map gets a camera from the picture's focal length (or a 26 mm guess) and normals worked out from its depth. The new **Geometry and links** section of the Depth module shows the shown map's camera, makes OpenGL or DirectX **normal maps** (and the stage gets a Normals view), and sends the result on. **Blender**: the FormDepth Link add-on (its Add-on button saves it; Install from Disk in Blender) brings a send in as a plane of the picture's shape displaced by the depth, a textured relief mesh or a point cloud, with a camera matched to the picture, by Import Latest, by Import Project Item from Blender itself, or live as you send. **FormSculpt**: Send with GoF writes the mesh into FormSculpt's GoF folder and lists it in `gof.json`, so FormSculpt's Blender and Unreal receivers and FormSurface pick it up. **FormVis**: Send as a layer hands a depth map, colour depth, normal map, matte or the picture to FormVis's open document (FormVis asks you first), or leaves the file in FormDepth's hand-off folder when FormVis is closed. Meshes and point clouds now carry the picture as their texture, normals and the camera in GLB, PLY and OBJ, and a mesh can be decimated to a triangle target.
+0.7.0 hands the whole app to agents, with you in charge. Every operation is an MCP tool named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), for Claude Code, Codex, Cursor and Antigravity in the agent dock, from `./formdepth claude` and the others, or registered once with `./formdepth agents install`. Reads go through; every change waits for your answer in the window; a model download and a send to Blender, FormSculpt, FormVis or FormVFX are asked every time, even after you allowed an agent. Agents can look at what they make with `formdepth_view` (a picture, depth map, normal map, mask or overlay as an image, also `./formdepth cli view`), read the manual and the skill packs as MCP resources, and start from three prompts (Picture to Blender, Mask the subject, Check a depth map). A third skill pack, `formdepth-blender`, covers the Blender and FormSculpt hand-offs, and all three pass god-tier-skill-creator's gates, which `agents check` now enforces. The manual is inside the window too: Home's Manual page (F1), with What changed and Releasing beside it.
+
+## 0.6.0
+
+0.6.0 added geometry and the bridges. **MoGe-2** (Small, Base and Large, all MIT) gives depth in metres together with the camera's field of view and a normal for every pixel; any other depth map gets a camera from the picture's focal length (or a 26 mm guess) and normals worked out from its depth. The new **Geometry and links** section of the Depth module shows the shown map's camera, makes OpenGL or DirectX **normal maps** (and the stage gets a Normals view), and sends the result on. **Blender**: the FormDepth Link add-on (its Add-on button saves it; Install from Disk in Blender) brings a send in as a plane of the picture's shape displaced by the depth, a textured relief mesh or a point cloud, with a camera matched to the picture, by Import Latest, by Import Project Item from Blender itself, or live as you send. **FormSculpt**: Send with GoF writes the mesh into FormSculpt's GoF folder and lists it in `gof.json`, so FormSculpt's Blender and Unreal receivers and FormSurface pick it up. **FormVis**: Send as a layer hands a depth map, colour depth, normal map, matte or the picture to FormVis's open document (FormVis asks you first), or leaves the file in FormDepth's hand-off folder when FormVis is closed. Meshes and point clouds now carry the picture as their texture, normals and the camera in GLB, PLY and OBJ, and a mesh can be decimated to a triangle target.
 
 ## 0.5.0
 
@@ -69,8 +73,8 @@ Masks, geometry and the other apps arrive in the versions that follow:
 | 0.3.0 | the model catalogue and depth on pictures: Depth Anything V2 and 3, 8-bit, 16-bit, float TIFF and EXR output, 170 colour maps |
 | 0.4.0 | the studio: Depth, Library, Video and 3D modules, adjustments and developing, video depth and export, relief meshes and point clouds, FormVFX both ways |
 | 0.5.0 | SAM 2.1 masks on pictures and through video, masked depth, video and 3D, mattes for FormVFX, Video Depth Anything |
-| 0.6.0 | MoGe-2 geometry and normals, cameras and normal maps, textured meshes, the Blender add-on, the FormSculpt and FormVis hand-offs (this version) |
-| 0.7.0 | every operation as an MCP tool, and FormDepth's own agents |
+| 0.6.0 | MoGe-2 geometry and normals, cameras and normal maps, textured meshes, the Blender add-on, the FormSculpt and FormVis hand-offs |
+| 0.7.0 | every operation as a `formdepth_` MCP tool with consent, asked every time for downloads and sends, `formdepth_view`, resources and prompts, three skill packs, the manual inside the window (this version) |
 
 ## Quick start
 
@@ -101,11 +105,13 @@ The desktop app: `./formdepth install-desktop`, then `./formdepth desktop dev` t
 ./formdepth mcp                       # the MCP server on stdio
 ./formdepth cli help                  # the command line over the same catalogue
 ./formdepth cli depth run PICTURE...  # depth maps beside the pictures, no window needed
+./formdepth cli view ITEM --kind depth --result ID   # a project picture, map or mask as an image file
+./formdepth claude | codex | cursor | antigravity    # start an agent here with the server attached
 ./formdepth agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
 ./formdepth agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)) and Codex ([`.codex/config.toml`](.codex/config.toml)). Two skill packs live in [`skills/`](skills): `formdepth-harness`, for changing this code, and `formdepth-driving`, for using the running app; its `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The agent dock in the window runs a terminal and the agent programs beside the workspace, each tab connected to this engine. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `ffmpeg_missing`, `formvfx_not_running`. While it runs, the engine says where it is in `engine.json` in its data folder, which is how FormVFX and agents find it.
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formdepth-harness`, for changing this code, `formdepth-driving`, for using the running app, and `formdepth-blender`, for the Blender and FormSculpt hand-offs; the driving pack's `references/command-catalogue.md` lists every tool and command and is written by `agents sync`. The server offers the manual, the changelog and the operating packs as `formdepth://` resources and three prompts. The agent dock in the window runs a terminal and the agent programs beside the workspace, each tab connected to this engine. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `ffmpeg_missing`, `formvfx_not_running`. While it runs, the engine says where it is in `engine.json` in its data folder, which is how FormVFX and agents find it.
 
 ## What FormDepth sends over the network
 
@@ -135,7 +141,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.6.0, pre-release and in development. It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
+0.7.0, pre-release and in development. It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
 
 ## Licensing
 

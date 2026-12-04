@@ -2,6 +2,54 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## view on the command line · 0.7.0 (app/automation/cli.py)
+
+The plan's rule is one operation on every surface. Looking had a route for the window and `formdepth_view` for agents but nothing for a script, so `./formdepth cli view ITEM` writes the same image `formdepth_view` returns (same kinds, frame and side, through `views.render`) to `--out`, or to `ITEM_KIND.png` or `.jpg` in the caller's folder, and prints what it wrote. A refusal (no such result, no normal map yet) exits 1 with the sentence; bad usage exits 2, like every CLI command. It reads the data folder directly, so it works with or without the engine.
+
+## openWorldHint on the tools that reach outside FormDepth · 0.7.0 (app/automation/forms.py)
+
+MCP's `openWorldHint` tells a client a tool talks to things beyond the server's own world, and every tool said false. It is now true for the model download (Hugging Face), the four sends and the status reads of FormVFX, FormSculpt and FormVis, and the list of FormVFX's renders, all of which reach another app or the network; `bridge.blender_latest` stays false, as it only reads FormDepth's own hand-off folder. Clients that weigh this hint (some ask again, some show it) now see the same line FormDepth draws with its every-time asks.
+
+## The Chat tab's note is about the project, not the notes · 0.7.0 (app/services/chat.py)
+
+The note the dock's Chat tab hands Claude was the template's: read and change the notes, every change can be undone. It also had lost a space between its two sentences. It now sends the agent to the project (status, project list, view, one tool per command, the sends) and says plainly that downloads and sends are asked every time and only note changes can be undone, which is true of FormDepth.
+
+## formdepth_status says what will be asked and what the project holds · 0.7.0 (app/automation/mcp.py)
+
+An agent plans from its first call. `formdepth_status` adds `asks_every_time` (the tools that will put a question to the person whatever the standing choice) and `project` (counts of pictures, videos, depth results and masks), so an agent can say up front that a download or a send will need the person, and knows whether there is anything to work on before listing the project. A project that cannot be read gives an empty object rather than failing the status.
+
+## MCP prompts: three ready-made jobs · 0.7.0 (app/automation/prompts.py, app/automation/mcp.py)
+
+Claude Code shows a server's prompts as slash commands (`/mcp__formdepth__picture_to_blender`), and other clients list them, so the three jobs people ask for most are offered whole: `picture_to_blender` (add, make depth, look, send to Blender as plane, mesh or points), `mask_subject` (look, click, check the overlay, redo at most three times, report) and `check_depth` (look at a result and its camera and judge it, changing nothing). Each is a user message that names the exact tools in order and says to stop if the person declines; arguments are filled into the text (`what` defaults to plane, `subject` to the main subject), and a missing required one is an invalid-params error. Prompts change nothing by themselves: every write they lead to is still a tool call the person answers in the window.
+
+## MCP resources: the docs and the operating skill packs · 0.7.0 (app/automation/resources.py, app/automation/mcp.py)
+
+The server answered `resources/list` with nothing. An agent connected to FormDepth but started in another folder (or by `agents install` for the user) has no checkout to read the skill packs or the manual from, so the server now offers them: `formdepth://docs/manual`, `formdepth://docs/changelog` and `formdepth://docs/release`, and every `SKILL.md` and `SUB-SKILL.md` of the two operating packs (`formdepth-driving`, `formdepth-blender`), sixteen in all, as markdown with a title and one line each. `resources/read` serves only a URI that `resources/list` gives (a lookup in that table, never a path built from the request), so `formdepth://../..` and the like are an invalid-params error; the capability is declared in `initialize`. In a frozen engine the docs come from `docs_bundle` and the packs from `skills`, both packed. Reading is not gated, like every read.
+
+## The window can read the manual, the release notes and the changelog · 0.7.0 (app/routers/docs.py, app/main.py)
+
+The plan puts the docs inside the window. `GET /api/docs/{name}` serves three named documents as markdown (`manual` is `docs/MANUAL.md`, `release` is `docs/RELEASE.md`, `changelog` is `CHANGELOG.md`), from the checkout or from `docs_bundle/` inside a frozen engine, which both freeze scripts now pack. Names, not paths, so no request can read any other file; the route sits behind the window key like every `/api` route (401 without it). The window renders the markdown itself, so the engine adds no markdown package.
+
+## formdepth_view: an agent can see the pictures, maps and masks · 0.7.0 (app/automation/views.py, app/automation/mcp.py)
+
+Every operation was reachable as a tool except looking: the window shows pictures, depth maps, normal maps and masks, and an agent over MCP could only read their file paths. `formdepth_view` is a read-only fixed tool that returns an MCP image content block (with a text block and structured content giving what was shown and its sizes): the picture or a video's frame, a depth map's grey preview or the same in Spectral colour, the normal map made with `depth.normals`, a mask's matte, or the mask tinted over the picture. It reads only files inside the project (the same check the window's file routes make), shrinks to 768 pixels on the longer side by default (64 to 1536 on request) so an image costs an agent a bounded number of tokens, and sends PNG for maps and mattes (exact greys) and JPEG at 88 for pictures and overlays. A fixed tool rather than a command because commands answer JSON and this answers an image. Its problems come back as an error result with the reason, as commands' do.
+
+## An every-time question is not answered by a standing choice · 0.7.0 (app/services/consent.py)
+
+A question asked every time carries `everyTime` to the window. Two paths could still have let a standing allow through: answering it with "always" recorded the client (or everyone) as allowed, and turning the standing choice to allowed while it waited answered every waiting question yes. Neither applies to an every-time question now: "always" on one allows that one call and records nothing, and a change to allowed leaves it waiting for the person; a change to blocked still refuses it at once. Checked by asking with the choice already allowed: the question waited, survived a second change to allowed, and went through only when answered.
+
+## Downloads and the four sends ask every time · 0.7.0 (app/cmd/commands/models.py, bridges.py, blender.py, formsculpt.py, formvis.py)
+
+`model.download` and `bridge.send_formvfx`, `send_blender`, `send_formsculpt` and `send_formvis` are declared `asks=True`. `model.accept_licence` needs nothing: it is window-only, so no agent reaches it at all. Removing a model, removing a project item and the exports stay ordinary writes: they act inside FormDepth's own data or a folder the person named, which a standing allow covers. This is only for agents over MCP: the window's own buttons and the Blender add-on (which posts with the window key to `/api/commands/run`) are the person acting, and are not gated.
+
+## Commands that ask every time · 0.7.0 (app/cmd/registry.py, app/services/consent.py, app/automation/mcp.py, app/automation/forms.py)
+
+The plan asks for consent on writes, downloads and bridges. Writes already wait for the person unless they have chosen to allow an agent (for all agents, or one client) or the agent runs in the window's own dock. Downloads and bridges are different in kind: a download fetches gigabytes and may carry a licence, and a bridge hands the person's pictures to another app, so a standing allow given for making depth maps should not stretch to them. A command can now be declared `asks=True` (never for a read-only one): its tool is asked in the window every time, through the same question, whatever the standing choice and whether the agent is outside or in a dock tab; a block still refuses at once, and a headless engine (no window to ask) refuses with that reason instead of letting a standing allow through. The catalogue entry says `asksEveryTime`, and the tool description tells the agent before it calls. The next step marks the commands.
+
+## MCP tools are named formdepth_ and the operation · 0.7.0 (app/automation/forms.py, app/automation/mcp.py, app/services/chat.py)
+
+The plan of record names every tool `formdepth_<operation>`, and the template's `cmd_` prefix says nothing about which app a tool belongs to: an agent with FormDepth, FormVis and FormVFX attached saw three servers' worth of `cmd_` tools. A command's tool is now `formdepth_` and its name with dots and hyphens as underscores (`depth.run` is `formdepth_depth_run`, `bridge.send_blender` is `formdepth_bridge_send_blender`), the same prefix the six fixed tools already had. No command name meets a fixed tool's name (`formdepth_status` is fixed; `depth.status` is `formdepth_depth_status`), and the fixed tools are looked up first anyway. The instructions, the list-commands description and the chat tab's prompt say the rule; `./formdepth agents sync` regenerated the command reference and the manifest from it. The Form App Contract leaves tool names to the app (its manifest records whatever `tools` the server offers).
+
 ## The MCP server's instructions name the geometry and the bridges · 0.6.0 (app/automation/mcp.py)
 
 An agent reads the instructions once, before any tool, so they now say what 0.6.0 adds and where it leads: MoGe-2 for metres with a camera and normals, `depth.camera` and `depth.normals` for any result, `geometry.export`'s texture, normals and camera, and the four bridges with what finishes each one (the add-on's Import Latest or Live for Blender, FormSculpt's GoF folder, FormVis asking the person). The tools themselves are generated from the commands, so the new commands were already tools; only this paragraph needed writing. Consent is unchanged: every bridge and export writes, so each waits for the person in the window when an outside agent calls it.

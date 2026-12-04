@@ -1,6 +1,6 @@
 from app.cmd import registry
 
-PREFIX = "cmd_"
+PREFIX = "formdepth_"
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
 
 
@@ -17,21 +17,22 @@ def command_of(tool: str) -> str | None:
     return None
 
 
-def annotations(read_only: bool, destructive: bool = False, idempotent: bool = False) -> dict:
-    return {"readOnlyHint": read_only, "destructiveHint": destructive and not read_only, "idempotentHint": idempotent or read_only, "openWorldHint": False}
+def annotations(read_only: bool, destructive: bool = False, idempotent: bool = False, open_world: bool = False) -> dict:
+    return {"readOnlyHint": read_only, "destructiveHint": destructive and not read_only, "idempotentHint": idempotent or read_only, "openWorldHint": open_world}
 
 
 def command_tools() -> list[dict]:
     out = []
     for entry in registry.commands():
         changes = " Changes the notes; one undo step." if entry.name.startswith("note.") else " Changes the project, models or files; not an undo step."
-        note = " Only reads." if entry.read_only else changes + " An outside agent waits for the person to allow it in the window."
+        asked = " The person is asked in the window every time, even when agents are allowed." if entry.asks else " An outside agent waits for the person to allow it in the window."
+        note = " Only reads." if entry.read_only else changes + asked
         out.append({
             "name": tool_name(entry.name),
             "title": entry.title,
             "description": entry.summary + note,
             "inputSchema": entry.schema(),
-            "annotations": annotations(entry.read_only, destructive=not entry.read_only),
+            "annotations": annotations(entry.read_only, destructive=not entry.read_only, open_world=entry.asks or (entry.name.startswith("bridge.") and entry.name != "bridge.blender_latest")),
         })
     return out
 

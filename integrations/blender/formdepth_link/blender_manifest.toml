@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "formdepth_link"
-version = "0.6.0"
+version = "0.7.0"
 name = "FormDepth Link"
 tagline = "Bring FormDepth's depth as a displaced plane, mesh or points"
 maintainer = "nodemode-ai"

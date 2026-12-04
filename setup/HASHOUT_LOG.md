@@ -2,6 +2,26 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## CI drives the MCP server · 0.7.0 (.github/workflows/ci.yml)
+
+The agents job checked the catalogue and the mirrors but never started the server. It now runs the harness's `mcp_smoke.py` after `agents check`, with the engine's own Python (installed by the step before): `./formdepth mcp --headless` on a throwaway data folder, initialize, tools/list with all seven fixed tools, status, a note added and undone. A tool renamed or dropped, or a server that will not start, fails the pull request. It ran clean here.
+
+## The freeze packs the docs the window shows · 0.7.0 (freeze_backend, freeze_backend.bat)
+
+`docs/` and `CHANGELOG.md` go into the frozen engine under `docs_bundle/`, keeping their repository layout (`docs_bundle/docs/MANUAL.md`, `docs_bundle/CHANGELOG.md`), so `/api/docs` finds them the same way in a checkout and in a desktop build. Not run here, as before.
+
+## The Blender pack goes wherever the driving pack goes · 0.7.0 (agents.py, agent_launch.py)
+
+`USE_SKILLS` lists the packs an operating agent needs, which `agents install` copies into the user's skill folders, `agents check` requires in both mirrors, and `agents status` reports per agent. `formdepth-blender` joins `formdepth-driving` there; the harness pack stays out, as it is for working on the repository, where the mirrors already carry it. The note `./formdepth claude` (and the others) hands the agent at start names the Blender pack beside the driving pack for hand-offs. `agents install claude --dry-run` on a throwaway home showed both packs copied.
+
+## agents check holds the packs to the skill creator's gates · 0.7.0 (agents.py)
+
+The plan asks for skill packs checked against god-tier-skill-creator's format gates. Its validator is not in the repository (it is the author's own skill), so `agents check`, which `ci.yml` already runs, takes over the two gates the packs were failing: no tag-shaped text on any markdown line of a pack (the creator's C2, with its own pattern; placeholders are written `[name]`), and a `use` or `trigger` cue within a description's first 200 characters (its D8, which it warns on and this fails, since a description cut at 200 characters by a surface must still say when to load the pack). The gates it already had (name, length, reserved words, XML in name or description, 500 lines, 200 files, 30 MB, archives, dashes and pictographs) stay. With the two packs fixed in the steps before, the creator's validator and this check both pass.
+
+## The agent launcher's note names the formdepth_ tools and what they do · 0.7.0 (agent_launch.py)
+
+The note `./formdepth claude` (and codex, cursor, antigravity) hands the agent at start said the tools were `formdepth_*` and `cmd_*` and acted on the notes, which was the template's wording. The tools are now all `formdepth_*`, and what they act on is the project: depth maps, masks, exports and hand-offs. The person still answers in the window before a change.
+
 ## install-ml names MoGe-2 among what --torch is for · 0.6.0 (install_ml, install_ml.bat, formdepth)
 
 MoGe-2 runs on the torch path, and SciPy, which it needs, is now in `requirements-torch.txt`, so `--torch` installs both. The skipped-PyTorch line of both install scripts and the launcher's help name MoGe-2 with the other torch models, so a person who wants metres, a camera and normals knows which switch gives them.

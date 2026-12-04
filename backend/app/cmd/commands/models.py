@@ -45,6 +45,7 @@ def get(doc, id: str) -> dict:
     "Download Model",
     "Download a model's files from its publisher's Hugging Face repository at the pinned revision, checking each file's SHA-256. Runs in the background; model events report progress. A your-choice model is refused with licence_not_accepted until the person accepts its licence.",
     params=(ID,),
+    asks=True,
 )
 def download_model(doc, id: str) -> dict:
     model = _model(id)

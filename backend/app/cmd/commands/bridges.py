@@ -88,6 +88,7 @@ def _send_mask(item: str, mask: str) -> dict:
         Param("what", "string", "depth (the developed 16-bit map when there is one), colour, picture, or mask. For a video result, depth sends the whole 16-bit sequence; a followed video mask goes as its sequence. Default depth.", False, 10),
         Param("mask", "string", "With what mask: the mask's id from project.list; its shaped alpha is sent as a grey matte.", False, 20),
     ),
+    asks=True,
 )
 def send_formvfx(doc, item: str, result: str = "", what: str = "depth", mask: str = "") -> dict:
     import shutil

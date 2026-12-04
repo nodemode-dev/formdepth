@@ -104,6 +104,7 @@ export const depthApi = {
   normalsView: (item: string, result: string): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/results/${encodeURIComponent(result)}/normals`),
   sendBlender: (params: Record<string, unknown>): Promise<{ what: string; key: string; stamp: string }> => run('bridge.send_blender', params),
   blenderAddon: (): Promise<Blob> => blob('/api/integrations/blender'),
+  docText: (name: string): Promise<string> => blob(`/api/docs/${encodeURIComponent(name)}`).then((b) => b.text()),
   formsculptStatus: (): Promise<LinkStatus> => run('bridge.formsculpt_status'),
   sendFormsculpt: (params: Record<string, unknown>): Promise<{ folder: string; path: string; formsurface?: { loaded?: boolean; note?: string } }> => run('bridge.send_formsculpt', params),
   formvisStatus: (): Promise<LinkStatus> => run('bridge.formvis_status'),

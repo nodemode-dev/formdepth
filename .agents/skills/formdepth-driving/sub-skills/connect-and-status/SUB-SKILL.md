@@ -7,14 +7,14 @@ description: Connects an agent program to FormDepth's MCP server, makes the firs
 
 ## Registering the server
 
-The server is the launcher's `mcp` command: `<checkout>/formdepth mcp` on stdio (`formdepth.bat mcp` on Windows). The checkout already carries the registration for agent programs started inside it: `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` name the server `formdepth`. To register it for an agent program everywhere, the person runs `./formdepth agents install` (with `--dry-run` first to see what would change); it writes the same entry into each program's own settings.
+The server is the launcher's `mcp` command: `[checkout]/formdepth mcp` on stdio (`formdepth.bat mcp` on Windows). The checkout already carries the registration for agent programs started inside it: `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` name the server `formdepth`. To register it for an agent program everywhere, the person runs `./formdepth agents install` (with `--dry-run` first to see what would change); it writes the same entry into each program's own settings.
 
 `./formdepth mcp` is a bridge to the running engine when one answers on this computer, so the window shows every change; when none answers it works alone on the same data folder (headless). `--connect HOST:PORT` (or `auto`) insists on a running engine and never falls back; `--headless` never looks for one; `--settings-dir ''` gives a throwaway data folder for a trial. A program started from a tab of the window's agent dock is already connected over HTTP; see `sub-skills/agent-dock/SUB-SKILL.md`.
 
 ## The first calls
 
-1. `formdepth_status`: `app`, `version`, `revision`, `notes` (the count), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), and `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`.
-2. `formdepth_list_commands`: every command with its name, title, summary, parameters, read-only flag and its `cmd_` tool. This is the catalogue the window's palette shows.
+1. `formdepth_status`: `app`, `version`, `revision`, `notes` (the count), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`, `asks_every_time`, the tools the person is asked about on every call whatever that choice, and `project`, the counts of pictures, videos, depth results and masks. Say before you start which of your steps will be asked every time.
+2. `formdepth_list_commands`: every command with its name, title, summary, parameters, read-only flag, whether it asks every time, and its `formdepth_` tool. This is the catalogue the window's palette shows.
 3. `formdepth_get_doc`: `{notes: [{id, text}], revision}`. The revision rises by one with every change, undo and redo included, whoever made it.
 
 ## When a change waits

@@ -251,10 +251,15 @@ def build_file(context, record: dict):
     return obj
 
 
+_last = {"text": ""}
+KINDS = {"plane": "plane", "mesh": "mesh", "points": "point cloud"}
+
+
 def bring(context, record: dict):
-    if record.get("what") == "plane":
-        return build_plane(context, record)
-    return build_file(context, record)
+    made = build_plane(context, record) if record.get("what") == "plane" else build_file(context, record)
+    units = "metres" if record.get("units") == "m" else "relief"
+    _last["text"] = "%s, %s as a %s (%s)" % (record.get("name", ""), record.get("result", ""), KINDS.get(record.get("what"), record.get("what")), units)
+    return made
 
 
 class FORMDEPTH_OT_import_latest(bpy.types.Operator):
@@ -395,6 +400,8 @@ class FORMDEPTH_PT_panel(bpy.types.Panel):
         column = self.layout.column(align=True)
         column.operator("formdepth.import_latest", icon="IMPORT")
         column.operator("formdepth.import_item", icon="FILE_IMAGE")
+        if _last["text"]:
+            self.layout.label(text="Last: " + _last["text"], icon="INFO")
         prefs = _prefs()
         if prefs is not None:
             self.layout.prop(prefs, "live", toggle=True, icon="LINKED")

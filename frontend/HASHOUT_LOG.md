@@ -2,6 +2,30 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Find a section in the manual · 0.7.0 (src/ui/manual-page.ts, src/styles/docs.css)
+
+The manual has a dozen sections and the changelog more; a search field above the contents keeps only the sections whose title holds the typed word, and Enter jumps to the first one left. Only `hidden` on list items changes, and the filter is applied again when the document is switched. The list shortening as the person types is the answer to their keystrokes: the browser marks that layout shift as following input (checked with real key presses under 4x CPU); opening the page and jumping moved nothing.
+
+## Home's apps and agents card is in this version · 0.7.0 (src/ui/home.ts)
+
+The card said agents doing the work over MCP would arrive in 0.7.0; they have, so its line names the four agent programs and that they ask first, and its tag reads In this version like the others. Text only.
+
+## Manual from the palette and F1 · 0.7.0 (src/ui/home.ts)
+
+A window command, `manual.open`, opens Home on its Manual page from anywhere, so the palette finds it as Manual and F1 opens it, the key most programs give to help. F1 was free: no other command binds it, and the key matcher reads function keys by their name. Pressing F1 in the workspace showed the Manual page.
+
+## Home's Manual page · 0.7.0 (src/ui/manual-page.ts, src/ui/home.ts, src/ui/icons.ts, src/io/depth-api.ts, src/styles/docs.css, src/main.ts, index.html)
+
+Home gains a fourth page, Manual, with a hand-drawn book icon, beside Start, Recent projects and Models (in the narrow row too). It shows three documents from `/api/docs`, chosen with a segment kept in the window's storage: the manual, the changelog as What changed, and the release steps as Releasing. All three are fetched once when the window starts, rendered by `markdown.ts` and kept as fragments, so opening the page or switching documents swaps one finished body and one contents list, never a half-built page; until the first arrives the body holds one line of text, and if the engine cannot give it that line says so. The contents column lists the document's second- and third-level headings, stays in place as the page scrolls (sticky), and jumps without changing the address; under 860 pixels it folds away and the picker sits above the text. Every colour, space and size is a token. Under 4x CPU and slow network: no layout shift loading the window, opening Manual, jumping from the contents or switching to What changed; no console error.
+
+## A small markdown renderer for the docs in the window · 0.7.0 (src/ui/markdown.ts)
+
+FormDepth's own docs use a narrow slice of markdown: headings to four levels, paragraphs, bullet and numbered lists, pipe tables, fenced code, inline code, bold and links. `render` turns exactly that into DOM nodes built with `createElement` and `textContent`, never `innerHTML`, so nothing in a document can become markup or script; a link becomes a link only to an `https:` address (opened in a new window with `noopener`), anything else stays plain text. Headings get stable ids (`doc-` and a slug, numbered when repeated) and come back as a list for a contents column. No markdown package: the docs are FormDepth's, their shape is known, and a parser would add a dependency to licence for features the docs never use.
+
+## An every-time question offers only Deny and Allow once · 0.7.0 (src/io/outside-agents.ts)
+
+A question the engine marks `everyTime` (a model download, or a send to another app) has no Always offer, since FormDepth will ask again next time anyway, and its notes end with a line saying FormDepth asks every time for downloads and for sending to other apps, so the person is not surprised to be asked once more after allowing an agent.
+
 ## Model cards and Home speak of geometry and the bridges · 0.6.0 (src/ui/models-page.ts, src/ui/home.ts)
 
 A model whose listing says `geometry` (MoGe-2) adds "normals and camera" to its card's family line, after metres, so a person choosing a model for Blender or a mesh sees which ones give a camera of their own. Home's 3D card now describes what an export carries (the picture as texture, normals, the camera, metres from MoGe-2 and the metric models, normal maps from any depth), the apps card lists the four bridges as here with agents over MCP as the next version, and the hero sentence names the four places a result can go. Text only: no node is added or removed.

@@ -42,8 +42,9 @@ def plain_arguments(params: dict) -> tuple:
 
 
 class Question:
-    def __init__(self, client: str, tool: str, what: str = "", lines: tuple = ()) -> None:
+    def __init__(self, client: str, tool: str, what: str = "", lines: tuple = (), every_time: bool = False) -> None:
         self.id = uuid.uuid4().hex[:16]
+        self.every_time = every_time
         self.client = client
         self.tool = tool
         self.what = what
@@ -54,7 +55,7 @@ class Question:
 
     def view(self) -> dict:
         left = max(0, int(self.asked + WAIT - time.time()))
-        return {"id": self.id, "tool": self.tool, "what": self.what, "lines": self.lines, "client": self.client, "wait": left}
+        return {"id": self.id, "tool": self.tool, "what": self.what, "lines": self.lines, "client": self.client, "wait": left, "everyTime": self.every_time}
 
 
 _lock = threading.Lock()
@@ -142,13 +143,13 @@ def _finish(question: Question, allowed: bool, reason: str) -> None:
     events.publish({"type": "consent_done", "id": question.id, "allowed": allowed, "reason": reason})
 
 
-def ask(client: str, tool: str, what: str = "", lines: tuple = ()) -> None:
+def ask(client: str, tool: str, what: str = "", lines: tuple = (), always: bool = False) -> None:
     standing = allowed_without_asking(client)
-    if standing is True:
+    if standing is True and not always:
         return
     if standing is False:
         raise Refused("The person has blocked outside agents in FormDepth. Nothing was changed.")
-    question = Question(client[:NAME_MAX], tool, what, lines)
+    question = Question(client[:NAME_MAX], tool, what, lines, always)
     with _lock:
         _waiting[question.id] = question
     events.publish({"type": "consent", **question.view()})
@@ -167,7 +168,7 @@ def answer(qid: str, allowed: bool, always: bool = False) -> bool:
         question = _waiting.pop(qid, None)
         if question is None:
             return False
-        if allowed and always:
+        if allowed and always and not question.every_time:
             _load()
             if question.client:
                 _state["clients"] = sorted(set(_state["clients"]) | {question.client})
@@ -192,7 +193,7 @@ def set_choice(value: str) -> dict:
         if value == "ask":
             _state["clients"] = []
         _save()
-        held = list(_waiting.values()) if value != "ask" else []
+        held = [q for q in _waiting.values() if value == "blocked" or (value == "allowed" and not q.every_time)]
         for question in held:
             _waiting.pop(question.id, None)
     for question in held:
