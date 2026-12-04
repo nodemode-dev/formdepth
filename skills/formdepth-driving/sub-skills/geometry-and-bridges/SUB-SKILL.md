@@ -9,7 +9,7 @@ Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Ta
 
 ## MoGe-2: metres, a camera and normals
 
-`cmd_model_list` marks MoGe-2 with `geometry: true`. All three are free to use (MIT) and need the torch runtime.
+`formdepth_model_list` marks MoGe-2 with `geometry: true`. All three are free to use (MIT) and need the torch runtime.
 
 | Model | For |
 | --- | --- |
@@ -21,28 +21,28 @@ A MoGe-2 result is in metres (`unit: metres`), carries its camera in `extra.came
 
 ## The camera and normal maps
 
-- `cmd_depth_camera {item, result}` (read only): the focal length in pixels and on 36 mm film (`lensMm`), both fields of view, the intrinsics as shares of the picture, the 3 by 3 matrix in pixels, and `source` (moge, exif or guess). Say which source when you report it.
-- `cmd_depth_normals {item, result, source, style, bits}` writes `<stem>_normal_<style>.png` into the result's developed folder and records it as `normalMap`. `source` auto uses the model's normals when present; model refuses a result without them. `style` opengl (Blender, glTF) or directx (green flipped). 16 bits by default.
+- `formdepth_depth_camera {item, result}` (read only): the focal length in pixels and on 36 mm film (`lensMm`), both fields of view, the intrinsics as shares of the picture, the 3 by 3 matrix in pixels, and `source` (moge, exif or guess). Say which source when you report it.
+- `formdepth_depth_normals {item, result, source, style, bits}` writes `[stem]_normal_[style].png` into the result's developed folder and records it as `normalMap`. `source` auto uses the model's normals when present; model refuses a result without them. `style` opengl (Blender, glTF) or directx (green flipped). 16 bits by default.
 
 ## Meshes and points
 
-`cmd_geometry_export` gains four options: `decimate` (a triangle target, at least 100; meshes only), `normals` (auto, model, depth or none), `texture` (the picture inside a GLB mesh, default on) and `camera` (a glTF camera, or intrinsics in PLY and OBJ comments, default on). With `metric` on, a metric result is placed in metres through its own camera.
+`formdepth_geometry_export` gains four options: `decimate` (a triangle target, at least 100; meshes only), `normals` (auto, model, depth or none), `texture` (the picture inside a GLB mesh, default on) and `camera` (a glTF camera, or intrinsics in PLY and OBJ comments, default on). With `metric` on, a metric result is placed in metres through its own camera.
 
 ## Blender
 
 1. The person installs the FormDepth Link add-on once (the window's Add-on button, or `GET /api/integrations/blender`): Blender, Preferences, Extensions, Install from Disk.
-2. `cmd_bridge_send_blender {item, result, what}`: `what` plane (the picture's shape displaced by the depth map, built in Blender), mesh or points (GLB). Optional `scale`, `metric` (default true), `decimate` (default 400,000), and for mesh and points `mask` and `mask_mode`. It writes into FormDepth's hand-off folder and becomes the latest send.
+2. `formdepth_bridge_send_blender {item, result, what}`, asked of the person every time: `what` plane (the picture's shape displaced by the depth map, built in Blender), mesh or points (GLB). Optional `scale`, `metric` (default true), `decimate` (default 400,000), and for mesh and points `mask` and `mask_mode`. It writes into FormDepth's hand-off folder and becomes the latest send.
 3. In Blender the person presses Import Latest, or has Live on, which brings each new send in by itself. Tell them which.
 
-`cmd_bridge_blender_latest` (read only) shows the last send: item, result, kind, files, camera and a `stamp`.
+`formdepth_bridge_blender_latest` (read only) shows the last send: item, result, kind, files, camera and a `stamp`.
 
 ## FormSculpt
 
-`cmd_bridge_formsculpt_status` (read only) gives the GoF folder, how it was found (FORMSCULPT_GOF, the running FormSculpt, or `Formsculpt/GoF` in the home folder) and whether FormSculpt runs. `cmd_bridge_send_formsculpt {item, result, target}` writes `formdepth_<stem>.glb` (or `.obj` for target `any`) into that folder and lists it in `gof.json`. Targets: blender and unreal (FormSculpt's receivers there import it), formsurface (handed to FormSurface at once when FormSculpt and FormSurface run), any. Unity is refused: FormSculpt sends Unity FBX, which FormDepth does not write; use any for an OBJ.
+`formdepth_bridge_formsculpt_status` (read only) gives the GoF folder, how it was found (FORMSCULPT_GOF, the running FormSculpt, or `Formsculpt/GoF` in the home folder) and whether FormSculpt runs. `formdepth_bridge_send_formsculpt {item, result, target}`, asked of the person every time, writes `formdepth_[stem].glb` (or `.obj` for target `any`) into that folder and lists it in `gof.json`. Targets: blender and unreal (FormSculpt's receivers there import it), formsurface (handed to FormSurface at once when FormSculpt and FormSurface run), any. Unity is refused: FormSculpt sends Unity FBX, which FormDepth does not write; use any for an OBJ.
 
 ## FormVis
 
-`cmd_bridge_formvis_status` (read only) says whether FormVis runs and allows outside agents. `cmd_bridge_send_formvis {item, what, result, mask, into}` sends depth, colour, normals (make them first), mask or picture. The file always lands in FormDepth's hand-off folder; when FormVis runs and allows outside agents, FormVis is asked to open it as a layer (`into: layer`, default) or a new document, and asks the person. The outcome is a bridge event, not the answer.
+`formdepth_bridge_formvis_status` (read only) says whether FormVis runs and allows outside agents. `formdepth_bridge_send_formvis {item, what, result, mask, into}`, asked of the person every time, sends depth, colour, normals (make them first), mask or picture. The file always lands in FormDepth's hand-off folder; when FormVis runs and allows outside agents, FormVis is asked to open it as a layer (`into: layer`, default) or a new document, and asks the person. The outcome is a bridge event, not the answer.
 
 ## Traps
 

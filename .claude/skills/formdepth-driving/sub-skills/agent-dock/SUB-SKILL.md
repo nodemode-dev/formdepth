@@ -10,7 +10,7 @@ The agent dock is a panel of the FormDepth window with a terminal tab and one ta
 ## What a tab is
 
 - Live, not headless. Every change lands in the document the window shows, and the person sees it as it lands. There is nothing to register and nothing to start.
-- The same tools as any other client: the six `formdepth_*` tools and the `cmd_` tools. Start with `formdepth_status`, then `formdepth_get_doc`.
+- The same tools as any other client, all `formdepth_*`: the seven fixed tools and one per command. Start with `formdepth_status`, then `formdepth_project_list`. Downloads and sends to other apps are asked in the window even from a dock tab.
 - Trusted as the person's own tab: a change runs without a question, unless the person has blocked agents, which refuses it and says so.
 - The tab's token opens the MCP route and nothing else. Any other route of the engine refuses it; do not try other routes, report the refusal.
 - The token ends when the tab closes; a new tab gets a new one.
