@@ -18,6 +18,7 @@ import './ui/video-module';
 import './ui/video-timeline';
 import './ui/video-panels';
 import './ui/video-export';
+import './ui/depth3d';
 import './ui/status';
 import './dock-adapter';
 

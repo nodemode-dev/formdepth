@@ -40,6 +40,7 @@ const resultListeners = new Set<() => void>();
 export const selectedItem = (): string => selected;
 export const onSelect = (fn: (id: string) => void): void => { selectListeners.add(fn); };
 export const viewer = (): Viewer | null => viewerRef;
+export const onResult = (fn: () => void): void => { resultListeners.add(fn); };
 export const shownResult = (): string => {
   const made = projectStore.results(selected);
   return (made.find((r) => r.id === chosenResult) ?? made[made.length - 1])?.id ?? '';

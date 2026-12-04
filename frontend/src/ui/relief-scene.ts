@@ -24,6 +24,9 @@ export interface ReliefOptions {
 
 export interface ReliefStats { vertices: number; triangles: number }
 
+const LINEAR = new Float32Array(256);
+for (let i = 0; i < 256; i++) { const c = i / 255; LINEAR[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+
 export class ReliefScene {
   readonly canvas: HTMLCanvasElement;
   private readonly renderer: WebGLRenderer;
@@ -98,11 +101,11 @@ export class ReliefScene {
         pos[k * 3 + 1] = 0.5 - y / (h - 1);
         pos[k * 3 + 2] = u * o.scale;
         if (o.tint === 'picture' && rgb) {
-          col[k * 3] = rgb[i * 4] / 255; col[k * 3 + 1] = rgb[i * 4 + 1] / 255; col[k * 3 + 2] = rgb[i * 4 + 2] / 255;
+          col[k * 3] = LINEAR[rgb[i * 4]]; col[k * 3 + 1] = LINEAR[rgb[i * 4 + 1]]; col[k * 3 + 2] = LINEAR[rgb[i * 4 + 2]];
         } else if (o.tint === 'depth') {
-          col[k * 3] = o.ramp[v * 3] / 255; col[k * 3 + 1] = o.ramp[v * 3 + 1] / 255; col[k * 3 + 2] = o.ramp[v * 3 + 2] / 255;
+          col[k * 3] = LINEAR[o.ramp[v * 3]]; col[k * 3 + 1] = LINEAR[o.ramp[v * 3 + 1]]; col[k * 3 + 2] = LINEAR[o.ramp[v * 3 + 2]];
         } else {
-          col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = u;
+          col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = LINEAR[v];
         }
       }
     }
