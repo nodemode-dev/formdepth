@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The run bar makes depth maps with an installed model, and follows the job · 0.3.0 (src/ui/run-bar.ts, src/ui/home.ts, src/styles/workspace.css, src/main.ts)
+
+The bar across the workspace offers only models that can run now: installed, and free or accepted. With none it shows Get models instead, which opens Home on the Models page (`models.open`). The size field's placeholder is the chosen model's own size; empty sends none, so the engine uses it. Five chips choose the files (16-bit PNG and float TIFF by default, as the exit test asks), each titled with what it holds; Colour PNG sends the map chosen in the side column. Make depth (Mod+Enter) runs the selected picture and All pictures the project, both through `depth.run`, so they meet the same refusals an agent does. The status has a fixed width and says Queued, Picture n of m, Done, Stopped after n or Failed from the `depth` events, which is also how a run started by an agent shows here. Stop is enabled only while something runs. Model, size and formats are kept in local storage. Checked in Chrome: with V2 Small, 16-bit PNG, float TIFF and EXR on the picture named in Japanese, the status went Queued, then Done: 1 of 1, and the stage swapped to the new map with four files listed.
+
 ## A histogram of the shown map, in the shown colours · 0.3.0 (src/ui/results-side.ts, src/ui/viewer.ts, src/styles/side.css)
 
 Sixty-four bins of the grey preview the viewer holds, far on the left and near on the right, each bar filled with the colour the current map gives its middle, drawn on a canvas whose box is fixed (64 px high, full width), so a new map never moves the list below it. Heights are the square root of the share, which keeps a sky or a floor from flattening the rest. The mean, as a share of the range, sits between the ends. It redraws only when the preview or the ramp changes (the viewer now also tells its listeners after a recolour), not on zoom or pan. Checked in Chrome: the cat's DA3 map showed the far wall at the left, the cat and the snow piled at the right, and a mean of 57%.

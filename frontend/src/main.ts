@@ -9,6 +9,7 @@ import './ui/side-panel';
 import './ui/workspace';
 import './ui/drop';
 import './ui/results-side';
+import './ui/run-bar';
 import './ui/status';
 import './dock-adapter';
 
