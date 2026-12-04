@@ -17,6 +17,7 @@ MAX_ITEMS = 500
 MAX_BYTES = 200 * 1024 * 1024
 MAX_VIDEO_BYTES = 8 * 1024 * 1024 * 1024
 NAME_MAX = 120
+MARK = "/project/items/"
 
 
 class ProjectError(ValueError):
@@ -44,12 +45,22 @@ class Project:
             return
         self.items = [i for i in data.get("items", []) if isinstance(i, dict) and "id" in i and "file" in i]
         results = data.get("results")
-        self.results = results if isinstance(results, dict) else {}
+        self.results = self._rebase(results) if isinstance(results, dict) else {}
         masks = data.get("masks")
-        self.masks = masks if isinstance(masks, dict) else {}
+        self.masks = self._rebase(masks) if isinstance(masks, dict) else {}
         self.revision = int(data.get("revision") or 0)
         self.next_id = max(int(data.get("next") or 1), 1)
         self.next_mask = max(int(data.get("nextMask") or 1), 1)
+
+    def _rebase(self, value):
+        if isinstance(value, dict):
+            return {k: self._rebase(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self._rebase(v) for v in value]
+        if isinstance(value, str) and MARK in value.replace("\\", "/"):
+            tail = value.replace("\\", "/").rsplit(MARK, 1)[1]
+            return str(self.folder / "items" / Path(*tail.split("/")))
+        return value
 
     def _save(self) -> None:
         self.revision += 1
