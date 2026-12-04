@@ -17,7 +17,7 @@ def list_items(doc) -> dict:
 @command(
     "project.add",
     "Add Picture",
-    "Copy a picture from a path on this computer into the project. PNG, JPEG, WebP, BMP and TIFF are read.",
+    "Copy a picture or a video from a path on this computer into the project. Pictures: PNG, JPEG, WebP, BMP, TIFF. Videos (MP4, MOV, M4V, WebM, MKV, AVI) need FFmpeg; their frames are read once on adding, which takes a few seconds per minute of video.",
     params=(Param("path", "string", "The picture's path; ~ is the home folder.", True, 1024),),
 )
 def add(doc, path: str) -> dict:

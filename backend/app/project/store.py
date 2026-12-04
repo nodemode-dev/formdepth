@@ -8,11 +8,14 @@ from pathlib import Path
 
 from app.core import config
 from app.doc import events
+from app.video import ffmpeg
+from app.video.frames import EXTENSIONS as VIDEO
 
 FORMAT = "formdepth-project"
 FILE_NAME = "project.json"
 MAX_ITEMS = 500
 MAX_BYTES = 200 * 1024 * 1024
+MAX_VIDEO_BYTES = 8 * 1024 * 1024 * 1024
 NAME_MAX = 120
 
 
@@ -80,9 +83,20 @@ class Project:
             folder = self.item_dir(item_id)
             folder.mkdir(parents=True, exist_ok=True)
             target = folder / ("source" + suffix)
+            extra: dict = {"kind": "picture"}
             try:
                 write(target)
-                picture = images.read(target)
+                if suffix in VIDEO:
+                    from app.video import frames
+
+                    meta = frames.extract(target, folder)
+                    width, height = meta["width"], meta["height"]
+                    extra = {"kind": "video", "fps": meta["fps"], "rate": meta["rate"], "frames": meta["frames"], "duration": meta["duration"], "codec": meta["codec"]}
+                else:
+                    width, height = images.read(target).size
+            except ffmpeg.Missing as exc:
+                shutil.rmtree(folder, ignore_errors=True)
+                raise ProjectError(str(exc))
             except ImportError:
                 from app.depth import runtime
 
@@ -90,9 +104,10 @@ class Project:
                 raise ProjectError(runtime.missing("onnx"))
             except (OSError, ValueError) as exc:
                 shutil.rmtree(folder, ignore_errors=True)
+                if suffix in VIDEO:
+                    raise ProjectError("%s was not added: %s" % (name, str(exc).replace(target.name, "it")))
                 raise ProjectError("%s could not be read as a picture, so it was not added (%s)." % (name, type(exc).__name__))
-            width, height = picture.size
-            entry = {"id": item_id, "name": name[:NAME_MAX], "file": target.name, "width": width, "height": height, "added": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+            entry = {"id": item_id, "name": name[:NAME_MAX], "file": target.name, "width": width, "height": height, "added": time.strftime("%Y-%m-%dT%H:%M:%S%z"), **extra}
             self.next_id += 1
             self.items.append(entry)
             self._save()
@@ -104,18 +119,20 @@ class Project:
         source = Path(path).expanduser()
         if not source.is_file():
             raise ProjectError("There is no file %s." % source)
-        if source.suffix.lower() not in EXTENSIONS:
-            raise ProjectError("%s is not a picture FormDepth reads (%s)." % (source.name, ", ".join(EXTENSIONS)))
-        if source.stat().st_size > MAX_BYTES:
-            raise ProjectError("%s is larger than %d MB." % (source.name, MAX_BYTES >> 20))
+        suffix = source.suffix.lower()
+        if suffix not in EXTENSIONS and suffix not in VIDEO:
+            raise ProjectError("%s is not a picture or video FormDepth reads (%s)." % (source.name, ", ".join(EXTENSIONS + VIDEO)))
+        cap = MAX_VIDEO_BYTES if suffix in VIDEO else MAX_BYTES
+        if source.stat().st_size > cap:
+            raise ProjectError("%s is larger than %d MB." % (source.name, cap >> 20))
         return self._new(source.name, source.suffix.lower(), lambda target: shutil.copyfile(source, target))
 
     def add_bytes(self, name: str, data: bytes) -> dict:
         from app.depth.images import EXTENSIONS
 
         suffix = Path(name).suffix.lower()
-        if suffix not in EXTENSIONS:
-            raise ProjectError("%s is not a picture FormDepth reads (%s)." % (name, ", ".join(EXTENSIONS)))
+        if suffix not in EXTENSIONS and suffix not in VIDEO:
+            raise ProjectError("%s is not a picture or video FormDepth reads (%s)." % (name, ", ".join(EXTENSIONS + VIDEO)))
         if len(data) > MAX_BYTES:
             raise ProjectError("%s is larger than %d MB." % (name, MAX_BYTES >> 20))
         return self._new(Path(name).name, suffix, lambda target: target.write_bytes(data))

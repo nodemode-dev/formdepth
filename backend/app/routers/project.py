@@ -49,6 +49,21 @@ def source(item: str) -> FileResponse:
         raise HTTPException(status_code=404, detail=str(exc))
 
 
+@router.get("/project/items/{item}/frames/{index}")
+def frame(item: str, index: int) -> FileResponse:
+    from app.video import frames
+
+    try:
+        entry = project().item(item)
+    except ProjectError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    if entry.get("kind") != "video":
+        raise HTTPException(status_code=404, detail="%s is not a video." % entry["name"])
+    if not 0 <= index < int(entry.get("frames") or 0):
+        raise HTTPException(status_code=404, detail="%s has frames 0 to %d." % (entry["name"], int(entry.get("frames") or 1) - 1))
+    return _file(frames.frame_path(project().item_dir(item), index))
+
+
 @router.get("/project/items/{item}/results/{result}/preview")
 async def preview(item: str, result: str, smooth: float = 0.0):
     made = project().snapshot()["results"].get(item, [])
