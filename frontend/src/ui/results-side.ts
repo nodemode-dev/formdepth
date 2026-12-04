@@ -26,13 +26,13 @@ const VIEW = `<section class="ui-side-sec" data-sec="view"><h3 class="ui-side-ti
 <canvas class="ui-side-histogram" width="248" height="64" aria-label="How the depth values spread, near on the right"></canvas>
 <div class="ui-side-row ui-side-hist-ends"><span>far</span><span class="ui-side-hist-mid"></span><span>near</span></div>
 </section>
-<section class="ui-side-sec" data-sec="results"><h3 class="ui-side-title">Depth maps</h3>
-<div class="ui-side-results" role="listbox" aria-label="Depth maps of this picture"></div>
-<p class="ui-side-note ui-side-results-empty">No depth map yet. Pick a model in the bar above and press Make depth.</p>
-</section>
 <section class="ui-side-sec" data-sec="export"><h3 class="ui-side-title">Export</h3>
 <input class="ui-input ui-side-folder" type="text" aria-label="Folder to export to" autocomplete="off" spellcheck="false">
 <div class="ui-side-row"><span class="ui-side-note ui-side-export-note">Copies the shown map's files.</span><button class="ui-btn ui-btn-sm" type="button" data-export>${icon('upload')}<span>Export</span></button></div>
+</section>
+<section class="ui-side-sec" data-sec="results"><h3 class="ui-side-title">Depth maps</h3>
+<div class="ui-side-results" role="listbox" aria-label="Depth maps of this picture"></div>
+<p class="ui-side-note ui-side-results-empty">No depth map yet. Pick a model in the bar above and press Make depth.</p>
 </section>`;
 
 const ROW = `<button class="ui-side-result" type="button" role="option" aria-selected="false"><span class="ui-side-result-name"></span><span class="ui-side-result-meta"></span></button>`;
@@ -61,7 +61,7 @@ onShellMounted(({ hosts }) => {
   };
 
   const paintResults = (): void => {
-    const made = projectStore.results(selectedItem()).slice().reverse();
+    const made = projectStore.results(selectedItem());
     const shown = shownResult();
     patchList(list, made, { key: (r) => r.id, create: () => el(ROW), update: (node, r) => fill(node, r, r.id === shown) });
     setHidden(empty, made.length > 0);

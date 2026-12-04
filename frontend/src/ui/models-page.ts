@@ -22,9 +22,9 @@ const CARD = `<article class="ui-model">
 <label class="ui-model-accept"><input type="checkbox"><span></span></label>
 <div class="ui-model-progress" aria-hidden="true"><span class="ui-model-bar"></span></div>
 <div class="ui-model-foot"><span class="ui-model-state"></span><div class="ui-model-actions">
+<button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-act="remove">${icon('delete')}<span>Remove</span></button>
 <button class="ui-btn ui-btn-sm ui-btn-primary" type="button" data-act="download">${icon('upload')}<span>Download</span></button>
 <button class="ui-btn ui-btn-sm" type="button" data-act="cancel">${icon('close')}<span>Cancel</span></button>
-<button class="ui-btn ui-btn-sm ui-btn-ghost" type="button" data-act="remove">${icon('delete')}<span>Remove</span></button>
 </div></div></article>`;
 
 const progress = new Map<string, ModelProgress>();
@@ -84,7 +84,11 @@ function fill(card: HTMLElement, m: ModelEntry): void {
   setDisabled(download, locked);
   setAttr(download, 'title', locked ? 'Accept the licence first' : `Download ${megabytes(m.size - m.have)} from Hugging Face`);
   setHidden(q(card, '[data-act="cancel"]'), !busy);
-  setHidden(q(card, '[data-act="remove"]'), busy || (!m.installed && m.have === 0));
+  const remove = q<HTMLButtonElement>(card, '[data-act="remove"]');
+  const gone = busy || (!m.installed && m.have === 0);
+  setClass(remove, 'is-gone', gone);
+  setDisabled(remove, gone);
+  setAttr(remove, 'aria-hidden', String(gone));
   paintProgress(card, m);
 }
 

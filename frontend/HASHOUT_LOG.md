@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Three shifts found under 4x throttling, and how each was closed · 0.3.0 (src/ui/models-page.ts, src/styles/models.css, src/ui/results-side.ts, src/styles/side.css)
+
+A throttled run (4x CPU, 150 ms latency, 1.6 Mb/s) over Home, four picture switches, a depth run and a model download recorded layout shifts with no input behind them. The run's new map was put at the top of the list and pushed the rows and the Export section down: maps are now listed oldest first, so a new one is appended, and Depth maps is the last section, so nothing sits below it. A download swapped Download for Cancel, of other widths, and the right-aligned actions slid: the actions are now a grid of a Remove slot kept by `visibility` (never removed from the layout) and one 104 px slot that Download and Cancel take in turn. The histogram's mean, a centred word between two ends, moved its neighbours by its width: it now has a fixed width. Checked again under the same throttling: no shift without input on Home's load, the switches, the run or the download and its cancel, and no console error.
+
 ## Home says what this version does: the project card, the formats it reads, depth in this version · 0.3.0 (src/ui/home.ts, src/styles/home.css)
 
 Home was written before depth existed and promised things in the future tense. The hero's formats are now the five FormDepth reads (JPG, PNG, WEBP, BMP, TIFF; EXR, HEIC and video were listed and are not read), its sentence says pictures can be dropped anywhere and that masks and 3D come later, and the depth card says "In this version" with the real outputs and 170 maps. Recent projects shows the one project this version keeps, with its picture and map counts from the project store, as a card that opens the workspace; the empty sentence and the card are both 66 px high, so the section below does not move when the project arrives after first paint (measured at 60 and 64 before). The side panel's count says 1 when the project has pictures. The template's `.ui-home-empty` sets `display`, so `[hidden]` is restated for it.
