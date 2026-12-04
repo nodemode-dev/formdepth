@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Decimation by vertex clustering · 0.6.0 (app/geometry/decimate.py)
+
+A full relief is a vertex per pixel step: 326,000 triangles for the cat at step 2, too heavy for a scene that only needs the shape. `decimate` brings a mesh down to a triangle target by clustering vertices in a cubic grid over the mesh's bounds: each cell's vertices become one (positions, UVs and colours averaged, normals averaged and made unit again), triangles that collapse are dropped and duplicates kept once in their first winding, so faces keep facing the way they did. The grid's resolution is found by bisection (at most 14 rounds) for the finest grid that stays at or under the target. Clustering rather than quadric edge collapse because it needs nothing but numpy, has no failure cases, and keeps a relief's even spread; its cost is that detail is spent evenly rather than where the surface bends. On the cat's MoGe-2 relief: 99,574, 19,928 and 1,915 triangles for targets of 100,000, 20,000 and 2,000, each in under half a second. Points cannot be decimated (no triangles) and the target is at least 100.
+
 ## Vertex normals from the normal map · 0.6.0 (app/geometry/relief.py)
 
 A relief takes its vertex normals from a full-size normal map in camera axes (the model's, or ones worked out from the depth), sampled at the same grid points as the positions, rather than from its own triangles: a decimated or edge-cut mesh would otherwise shade by its coarse faces, and a point cloud has no faces at all. Positions are in glTF's axes (x right, y up, the camera looking down negative z), which is OpenCV's with y and z turned, so the normals turn the same way, (x, -y, -z). Sampling before a mask's cut keeps normals with their points.
