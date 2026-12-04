@@ -4,7 +4,7 @@ FormDepth is a Form family desktop app: a Python and FastAPI engine in `backend/
 
 What it is for, in one line: Depth maps, masks and 3D from pictures and video, made on your own computer.
 
-It began as the Form family's app template, so every law below holds from its first commit. The list of notes it can keep (`backend/app/cmd/commands/notes.py`, `frontend/src/ui/notes-view.ts`) is the template's example: replace it with the app's own work as `docs/NEW_APP.md` says, and do not read it as what the app is for.
+It began as the Form family's app template, so every law below holds from its first commit. The template's notes commands (`backend/app/cmd/commands/notes.py`) remain in the engine with its undo document, but their view is gone: the main area is the depth workspace. Do not read the notes as what the app is for.
 
 ## Laws for every change
 
@@ -34,6 +34,7 @@ It began as the Form family's app template, so every law below holds from its fi
 - `README.md` follows the Form family layout; keep it honest about what the current version does.
 - Versions are `x.yy.z` (one digit, 0 to 99, one digit), bumped together by hand at every version site: `frontend/src/version.ts`, `frontend/package.json`, `backend/app/__init__.py`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`.
 - Themes: the sixteen profiles live in `frontend/src/ui/theme-profiles.ts` and again, as short arrays in the same order, in the first script of `frontend/index.html`, which sets them before the first paint. Change a profile in both or neither. The storage key `nodemode_ui_settings` and its `appearance: 3` shape are the family's; do not rename them.
+- The workspace (`frontend/src/ui/workspace.ts`, `viewer.ts`, `results-side.ts`, `run-bar.ts`, `drop.ts`) is a fixed grid of run bar, picture strip, stage and side column. Pictures reach the window as blobs fetched with the window key and decoded off screen before they replace what is shown; the depth preview is coloured in the window through a ramp, so changing a colour map never fetches. New rows are appended where nothing sits below them.
 - Home (`frontend/src/ui/home.ts`) sits in the app's grid beside the top bar, the dock and the status bar and is shown or hidden, never rebuilt. Preferences (`frontend/src/ui/preferences.ts`) is made once; a new setting is a group in an existing section, or a new entry in `ORDER`, `ICONS` and `BODY`, and it repaints through `sync()`.
 - Menus keep FORM-MENU-OVERLAP-FIX 1.2.0: under the bar, capped at three quarters of the window before they are measured, the rows in their own scrolling list, the fade and pill while rows remain. A new menu opened at a point gets the same floor, cap and hint.
 - Icons: `assets/formdepth_mark.svg` is the source of the stand-in icon; `assets/formdepth_icon.png`, `assets/app-icon/formdepth-256.png`, `src-tauri/icons/` and the window's `frontend/public/formdepth-mark.svg` (tab icon, Home, splash) are made from it. Replace all of them together when the owner's own icon arrives.
@@ -43,6 +44,11 @@ It began as the Form family's app template, so every law below holds from its fi
 - No model weights are ever committed, bundled in an installer or frozen into the engine. Each model is downloaded from its publisher's Hugging Face repository only when the person asks, pinned by revision and SHA-256.
 - The catalogue has two groups. Free to use: weights that allow commercial use (Apache-2.0, MIT, BSD). Your choice: weights under CC BY-NC 4.0 or another restricted licence (research-only, Open RAIL, Meta's SAM License). A your-choice model shows its licence and badge, is never the default and never part of a preset, and is not fetched until the person has accepted its licence in the window; the engine refuses the download otherwise. An agent may name such a model but never accepts its licence or starts its download.
 - Every model gets a `NOTICE.md` row before it is added to the catalogue, saying where it comes from, its licence and its group.
+- The catalogue is `backend/app/models/catalogue.py`: repository, revision, and each file's path, byte count and SHA-256, read from the Hub at that revision. The group follows from the licence the repository declares at that revision. A new revision is a new entry, never an edit of the hash alone.
+- `model.accept_licence` and `model.withdraw_licence` are `window_only`; keep them so. Download and depth both call `licences.require` before any work, and refusals start with their code (`licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`) so agents can act on them.
+- `backend/vendor/` holds other projects' network code (Depth Anything 3 0.1.1, Depth Anything V2) copied unchanged with their licence files. Never edit a vendored file; put what FormDepth needs in its own runner in `backend/app/depth/`. Never install a model package whose dependencies bring GPL code (the `depth_anything_3` package brings `evo`).
+- The model runtime is optional: `backend/requirements.txt` stays what the engine needs to start; numpy, Pillow, OpenCV, matplotlib and ONNX Runtime are in `requirements-ml.txt`, PyTorch and the DA3 helpers in `requirements-torch.txt`, installed by `./formdepth install-ml [--torch]`. Import them inside functions, never at a module's top, so the self-check and CI run without them.
+- Long work never runs inside a command: a command holds the document's lock. Downloads run on a thread per model, depth on one job worker; the command answers at once and live events (`model`, `depth`, `project`) carry the rest.
 
 ## Commits
 
