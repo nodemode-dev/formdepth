@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window can ask for the runtime and install PyTorch · 0.8.0 (src/io/depth-api.ts)
+
+`RuntimeReport` types what `depth.runtime` answers, with the 0.8.0 fields (`how`, `frozen`, `python`, and `installing` on the torch tier), and `runtime`, `runtimeInstall` and `runtimeCancel` go through `/api/commands/run` like every other command, so the window's install is the same operation an agent asks for. Separate from the Model runtime card so the run bar and the colour maps can ask the same report.
+
 ## Find a section in the manual · 0.7.0 (src/ui/manual-page.ts, src/styles/docs.css)
 
 The manual has a dozen sections and the changelog more; a search field above the contents keeps only the sections whose title holds the typed word, and Enter jumps to the first one left. Only `hidden` on list items changes, and the filter is applied again when the document is switched. The list shortening as the person types is the answer to their keystrokes: the browser marks that layout shift as following input (checked with real key presses under 4x CPU); opening the page and jumping moved nothing.
