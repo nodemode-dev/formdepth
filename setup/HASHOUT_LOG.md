@@ -30,6 +30,10 @@ A developer adding a model reads `add-model`, and before 0.8.0 nothing there sai
 
 The depth sub-skill told an agent that a missing runtime is installed by the person from a terminal and that it does not install it. With `runtime.install` that is wrong in both halves: an installed app has no terminal step, and the agent may ask for the install, which the person answers in the window every time. The sub-skill now names `needs` and `runtimeReady`, says to give the size and ask for the build before calling, how often to poll and what a missing Python means, and the `runtime_missing` row points at the tool. `agents sync` regenerated the command reference and the manifest for the two new commands; the mirrors follow.
 
+## The pins leave PyInstaller's toolchain out · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+`constraints.txt` is meant to hold the engine's own packages at the engine's versions, but `pip freeze` of the build venv also listed what `install-desktop` put there to build it: PyInstaller, its hooks, altgraph, macholib or pefile and pywin32-ctypes by system, and setuptools, which PyInstaller pulls in on Python 3.12 and newer. None of them is inside the engine, and pinning setuptools made Install PyTorch with CPU only impossible to resolve (the exit run of 5 December 2026; the install job's own fix is in the engine's log). They are left out by name with `pip freeze --exclude`, so the pins hold only what the person's runtime folder must agree with.
+
 ## The freeze reads FormDepth's own hook folder · 0.8.0 (freeze_backend, freeze_backend.bat)
 
 `--additional-hooks-dir backend/freeze_hooks` gives PyInstaller `hook-app.py`, which makes the bundle whole for whatever the runtime folder brings in (the standard library, and the engine's packages complete); why is in the engine's HASHOUT_LOG. A hook rather than a list on the command line, because the list runs to two thousand modules, past what `cmd` takes on one line, and because the hook works the list out from the venv being frozen, so both scripts stay one line each.

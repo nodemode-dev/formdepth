@@ -14,7 +14,7 @@ if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist dist-engine rmdir /s /q dist-engine
 if exist build\runtime rmdir /s /q build\runtime
 mkdir build\runtime
-python -m pip freeze --exclude-editable > build\runtime\constraints.txt || exit /b 1
+python -m pip freeze --exclude-editable --exclude pyinstaller --exclude pyinstaller-hooks-contrib --exclude altgraph --exclude macholib --exclude pefile --exclude pywin32-ctypes --exclude setuptools > build\runtime\constraints.txt || exit /b 1
 copy /y requirements-torch.txt build\runtime\requirements-torch.txt >nul || exit /b 1
 set "PYTHONPATH=%ROOT%\backend;%PYTHONPATH%"
 pyinstaller --noconfirm --clean --onedir --name formdepth-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --add-data "%ROOT%\frontend\dist;frontend_dist" --add-data "%ROOT%\skills;skills" --add-data "%ROOT%\backend\vendor;vendor" --add-data "%ROOT%\backend\app\video\shims;app\video\shims" --add-data "%ROOT%\backend\app\geometry\shims;app\geometry\shims" --add-data "%ROOT%\integrations;integrations" --add-data "%ROOT%\backend\build\runtime;runtime"--add-data "%ROOT%\docs;docs_bundle\docs" --add-data "%ROOT%\CHANGELOG.md;docs_bundle" --paths "%ROOT%\backend" --collect-submodules app --collect-submodules uvicorn --exclude-module torch --exclude-module torchvision --exclude-module scipy --additional-hooks-dir "%ROOT%\backend\freeze_hooks" %EXTRA% "%ROOT%\backend\formdepth_engine.py" || exit /b 1
