@@ -2,6 +2,30 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.8.0
+
+FormDepth is ready to install: every installer makes a depth map on its own, and adds PyTorch when you ask.
+
+For the person using it:
+
+- Every installer carries ONNX Runtime and the imaging packages, so a first depth map needs only Depth Anything V2 Small's download (99 MB). Before this, an installed FormDepth could not make any depth map.
+- The Models page starts with Model runtime: ONNX Runtime, PyTorch and FFmpeg, each saying whether it is ready.
+- Install PyTorch from that page, Standard or CPU only (smaller, for computers without an NVIDIA card). It goes in FormDepth's data folder with a Python of the version the card names, and FormDepth uses it at once, with no restart. Cancel keeps what arrived.
+- FFmpeg's card shows where it was found, or the line that installs it, and Look again finds a copy installed while FormDepth runs, including through winget, Scoop, Chocolatey, MacPorts and snap.
+- A model waiting for PyTorch says so on its card and in the run bar and Video's run panel, and running it opens the Models page instead of failing.
+- Every message about a missing runtime now says what to do in an installed app, not a terminal command.
+
+For developers:
+
+- `install-desktop` installs `requirements-ml.txt`; the freeze excludes `torch`, `torchvision` and `scipy` and packs the whole standard library and the engine's packages whole (`backend/freeze_hooks/hook-app.py`), plus `requirements-torch.txt` and the engine's pins; the frozen `--selfcheck` fails without the ONNX tier.
+- `runtime.install` (asked every time, `openWorldHint`) and `runtime.cancel`; `runtime` events; `depth.runtime` adds `how`, `frozen` and `python`; `model.list` adds `needs` and `runtimeReady`; `formdepth_status` adds `ready`.
+- An installed engine appends `runtime/py3NN/.../site-packages` in its data folder to `sys.path`.
+- ONNX Runtime 1.31.0, the version formcompiler carries an Intel Mac wheel of.
+- `app_python` takes the machine's `python3` first, so a release is frozen with the registry's Python; `install_backend.bat` matches.
+- `doctor` and `doctor.bat` check the model runtime, PyTorch and FFmpeg.
+- `apps/formdepth.json` builds OpenCV without FFmpeg on macOS as FormVis does, and is proposed to formcompiler; `docs/RELEASE.md` says what a release carries; the icons note is corrected.
+- The driving pack installs PyTorch with `formdepth_runtime_install` and reads `ready`; the harness pack says where each requirement list ends up.
+
 ## 0.7.0
 
 Agents can do everything FormDepth does, and you stay in charge.
