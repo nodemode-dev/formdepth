@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0..\backend"
 if not exist venv\Scripts\activate.bat (
-  where py >nul 2>nul && ( py -3.12 -m venv venv ) || ( python -m venv venv )
+  python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)" >nul 2>nul && ( python -m venv venv ) || ( where py >nul 2>nul && py -3 -m venv venv )
 )
 if not exist venv\Scripts\activate.bat ( echo [formdepth] could not create the venv, Python 3.12 or newer is required & exit /b 1 )
 call venv\Scripts\activate.bat
