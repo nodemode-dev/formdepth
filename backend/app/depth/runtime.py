@@ -13,7 +13,43 @@ _lock = threading.Lock()
 _seen: dict = {}
 
 
+def frozen() -> bool:
+    return bool(getattr(sys, "frozen", False))
+
+
+def python_wanted() -> str:
+    return "%d.%d" % sys.version_info[:2]
+
+
+def folder():
+    return config.data_dir() / "runtime" / ("py" + python_wanted().replace(".", ""))
+
+
+def site_packages(base=None):
+    base = base or folder()
+    if sys.platform.startswith("win"):
+        return base / "Lib" / "site-packages"
+    return base / "lib" / ("python" + python_wanted()) / "site-packages"
+
+
+def extend() -> bool:
+    if not frozen():
+        return False
+    try:
+        found = site_packages()
+    except OSError:
+        return False
+    if not found.is_dir():
+        return False
+    entry = str(found)
+    if entry not in sys.path:
+        sys.path.append(entry)
+        importlib.invalidate_caches()
+    return True
+
+
 def vendor_path() -> None:
+    extend()
     base = getattr(sys, "_MEIPASS", None)
     folder = os.path.join(base, "vendor") if base else str(config.BACKEND_DIR / "vendor")
     if folder not in sys.path:
@@ -36,6 +72,10 @@ def _version(name: str) -> str:
 
 
 def _torch() -> dict:
+    from app.depth import torch_install
+
+    if torch_install.running():
+        return {"present": False, "installing": True}
     if not _has("torch"):
         return {"present": False}
     try:
@@ -66,6 +106,7 @@ def _onnx() -> dict:
 def report(fresh: bool = False) -> dict:
     with _lock:
         if fresh or not _seen:
+            extend()
             _seen.clear()
             _seen.update(
                 {
@@ -74,7 +115,10 @@ def report(fresh: bool = False) -> dict:
                     "imaging": {name: _has(name) for name in ("numpy", "PIL", "cv2", "matplotlib")},
                     "video_masks": {name: _has(name) for name in SAM_TORCH},
                     "geometry": {name: _has(name) for name in GEOMETRY},
-                    "install": INSTALL,
+                    "install": INSTALL if not frozen() else "",
+                    "how": how(True),
+                    "frozen": frozen(),
+                    "python": python_wanted(),
                 }
             )
         return dict(_seen)
@@ -91,11 +135,19 @@ def ready(runner: str) -> bool:
     return bool(seen[RUNNERS[runner]]["present"])
 
 
+def how(torch: bool) -> str:
+    if not frozen():
+        return "Run %s%s, then restart FormDepth." % (INSTALL, " --torch" if torch else "")
+    if torch:
+        return "Install it from the Models page (Model runtime, Install PyTorch), or with the runtime.install command; FormDepth uses it as soon as it is in, with no restart."
+    return "This copy of FormDepth was built without its model runtime, which every release carries; install FormDepth again from its release."
+
+
 def missing(runner: str) -> str:
     if RUNNERS[runner] == "onnx":
-        return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. Run %s, then restart FormDepth." % INSTALL
+        return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. " + how(False)
     if runner == "sam-torch":
-        return "runtime_missing: video masks need PyTorch, Hydra and iopath, which are not all installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
+        return "runtime_missing: video masks need PyTorch, Hydra and iopath, which are not all installed in FormDepth's engine. " + how(True)
     if runner == "moge":
-        return "runtime_missing: MoGe-2 needs PyTorch and SciPy, which are not both installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
-    return "runtime_missing: this model needs PyTorch and the imaging packages, which are not installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
+        return "runtime_missing: MoGe-2 needs PyTorch and SciPy, which are not both installed in FormDepth's engine. " + how(True)
+    return "runtime_missing: this model needs PyTorch and the imaging packages, which are not installed in FormDepth's engine. " + how(True)

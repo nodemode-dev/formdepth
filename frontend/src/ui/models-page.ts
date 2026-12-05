@@ -36,7 +36,7 @@ export function megabytes(bytes: number): string {
 function stateText(m: ModelEntry, p: ModelProgress | undefined): string {
   if (p?.status === 'failed') return p.error ? `Failed: ${p.error}` : 'Failed';
   if (m.downloading || p?.status === 'downloading') return `Downloading ${megabytes(p?.have ?? m.have)} of ${megabytes(m.size)}`;
-  if (m.installed) return 'Installed';
+  if (m.installed) return m.runtimeReady === false ? 'Installed; needs PyTorch (Model runtime above)' : 'Installed';
   if (m.have > 0) return `${megabytes(m.have)} of ${megabytes(m.size)} kept; Download continues`;
   return 'Not downloaded';
 }

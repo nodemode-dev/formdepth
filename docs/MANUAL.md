@@ -34,11 +34,17 @@ No model comes with FormDepth. Each card names the model, its family, a badge fo
 
 Download shows a bar and how much has arrived. Cancel keeps what arrived, and the next Download continues from there. Every file is checked against its SHA-256 before it counts; a file that does not match is deleted and the card says so. Remove deletes the model's files from this computer.
 
-V2 Small runs on ONNX Runtime; every other model needs PyTorch. Install them once from a terminal: `./formdepth install-ml` for ONNX Runtime and the imaging packages, `./formdepth install-ml --torch` for PyTorch as well. The run bar offers only models that are installed, accepted when they need to be, and can run.
+The page starts with **Model runtime**, three cards for what runs the models and reads video:
+
+- **ONNX Runtime** comes with FormDepth and runs Depth Anything V2 Small and SAM 2.1's picture masks, so a first depth map needs only V2 Small's download (99 MB).
+- **PyTorch** runs every other model: V2 Base and Large, Depth Anything 3, Video Depth Anything, MoGe-2 and following a mask through video. It is about 1 GB on CPU and more with CUDA, so it is a separate install: pick Standard build or CPU only (smaller; the right one on a computer without an NVIDIA card) and press Install. The card shows pip's progress on one line, and Cancel keeps what arrived. In an installed FormDepth it goes in a runtime folder in FormDepth's data, made with a Python of the engine's own version, which the card names; install that Python from python.org first if you do not have it. FormDepth uses PyTorch as soon as it is in, with no restart. In a checkout it goes in `backend/venv`, as `./formdepth install-ml --torch` does.
+- **FFmpeg** reads and writes video. It is a separate program FormDepth never bundles: the card gives the line that installs it on this computer (Homebrew on a Mac, winget on Windows, your package manager on Linux). Press Look again once it is in; no restart is needed.
+
+A model whose runtime is missing still downloads; its card says it needs PyTorch, and the run bar and Video's run panel mark it "(needs PyTorch)" and open this page when you try to run it. The run bar offers only models that are installed and accepted when they need to be.
 
 ## Workspace
 
-Drop pictures (PNG, JPEG, WebP, BMP, TIFF) or videos (MP4, MOV, M4V, WebM, MKV, AVI) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps. A video's frames are read once as it is added, which takes a few seconds per minute; video needs FFmpeg on your computer (see the README's quick start).
+Drop pictures (PNG, JPEG, WebP, BMP, TIFF) or videos (MP4, MOV, M4V, WebM, MKV, AVI) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps. A video's frames are read once as it is added, which takes a few seconds per minute; video needs FFmpeg on your computer (the FFmpeg card on the Models page says whether it is found and how to install it).
 
 Every module's side columns are made of sections. Click a section's heading to fold it, Alt-click to keep only that one open, and drag a heading to put the sections in another order; FormDepth remembers both. A slider takes a drag (hold Shift for fine steps), the arrow keys, or a typed number in its box; double-click its track to put it back.
 

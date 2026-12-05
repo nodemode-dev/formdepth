@@ -1,5 +1,6 @@
 import { depthApi, type ModelEntry } from '../io/depth-api';
 import { live } from '../io/live';
+import { commands } from './commands';
 import { el, q, setAttr, setDisabled, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { modelStore } from './model-store';
@@ -66,10 +67,10 @@ onVideoMounted(({ side }) => {
 
   const paintModels = (): void => {
     const list = usable();
-    const key = list.map((m) => m.id).join(',');
+    const key = list.map((m) => `${m.id}${m.runtimeReady === false ? '!' : ''}`).join(',');
     if (model.dataset.key !== key) {
       model.dataset.key = key;
-      model.replaceChildren(...list.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.title}${m.metric ? ' (metres)' : ''}${m.videoOnly ? ' (steady)' : ''}`; return o; }));
+      model.replaceChildren(...list.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.title}${m.metric ? ' (metres)' : ''}${m.videoOnly ? ' (steady)' : ''}${m.runtimeReady === false ? ' (needs PyTorch)' : ''}`; return o; }));
     }
     const want = stored(MODEL_KEY) ?? stored('formdepth.runModel') ?? '';
     if (list.some((m) => m.id === want)) model.value = want;
@@ -100,6 +101,11 @@ onVideoMounted(({ side }) => {
   go.addEventListener('click', () => {
     const item = video.item;
     if (!item || !model.value) return;
+    if (modelStore.find(model.value)?.runtimeReady === false) {
+      noticeError(new Error(`${modelStore.find(model.value)?.title ?? model.value} needs PyTorch. Install it under Model runtime on the Models page.`));
+      commands.run('models.open');
+      return;
+    }
     const params: Record<string, unknown> = { model: model.value, items: item.id, temporal, first: video.inPoint, last: video.outPoint };
     const n = Number(size.value);
     if (size.value && Number.isFinite(n)) params.input_size = Math.round(n);

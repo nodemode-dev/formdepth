@@ -26,6 +26,13 @@ def selfcheck() -> int:
         info["window"] = "ok" if info["dist_bundled"] else "missing: the window (frontend_dist) was not packed"
         pack = os.path.join(resource_dir(), "skills", "formdepth-driving", "SKILL.md")
         info["packs"] = "ok" if os.path.isfile(pack) else "missing: the skill packs were not packed"
+        absent = []
+        for name in ("numpy", "PIL", "cv2", "matplotlib", "onnxruntime"):
+            try:
+                __import__(name)
+            except Exception as exc:
+                absent.append(f"{name} ({exc})")
+        info["runtime"] = "missing: the model runtime was not packed: " + ", ".join(absent) if absent else "ok"
     try:
         import importlib
 

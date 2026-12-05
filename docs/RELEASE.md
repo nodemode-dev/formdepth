@@ -32,7 +32,13 @@ Nothing in this repository pushes, signs or publishes a release. The family's co
 
 This repository holds no signing key, certificate or release token, and its workflows must never be given one. `setup/freeze_backend` signs the frozen engine on macOS with `APPLE_SIGNING_IDENTITY` when formcompiler sets it, and ad hoc otherwise; that is the only signing step here.
 
+## What a release's engine carries
+
+`install-desktop` installs the model runtime's ONNX tier (numpy, Pillow, OpenCV, matplotlib, ONNX Runtime) into the venv the freeze reads, so every release makes a Depth Anything V2 Small depth map and SAM 2.1 picture masks with nothing more than the model's download. The freeze leaves PyTorch, torchvision and SciPy out by name, whatever the venv holds, and packs the whole standard library and the engine's own packages whole, so the PyTorch a person adds later finds everything it imports. It also packs `requirements-torch.txt` and the venv's pins as `constraints.txt`. The frozen engine's `--selfcheck` fails when the ONNX tier is missing, so a build that lost it stops at the freeze.
+
+The person adds PyTorch from the Models page (Model runtime, Install PyTorch) or an agent asks for it with `runtime.install`. It goes in `runtime/py3NN` in FormDepth's data folder, a venv made from a Python of the engine's own version, which must be on the person's computer; the card names the version. The engine's Python is the one the build machine puts first as `python3` (the registry's `toolchain.python`), so keep that at the version people are likely to have.
+
 ## Before the first release
 
-- The desktop bundle needs the app's icons in `src-tauri/icons`; there are none yet.
-- The app installs and starts on macOS, Windows and Linux from the installers of the family's candidate build.
+- The icons are in `src-tauri/icons` (the stand-in made from the depth mark at 0.1.0); replace them there, all sizes together, when the owner's own icon is drawn.
+- The app installs and starts on macOS, Windows and Linux from the installers of the family's candidate build. Linux was built and run here at 0.8.0 (AppImage under Xvfb); macOS and Windows have not been.

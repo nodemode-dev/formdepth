@@ -6,7 +6,11 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-PLACES = ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "C:\\ffmpeg\\bin", "C:\\Program Files\\ffmpeg\\bin")
+PLACES = (
+    "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/usr/bin", "/snap/bin",
+    "C:\\ffmpeg\\bin", "C:\\Program Files\\ffmpeg\\bin", "C:\\ProgramData\\chocolatey\\bin",
+    "%LOCALAPPDATA%\\Microsoft\\WinGet\\Links", "%USERPROFILE%\\scoop\\shims",
+)
 INSTALL = {
     "darwin": "brew install ffmpeg",
     "win32": "winget install Gyan.FFmpeg",
@@ -30,6 +34,9 @@ def find(name: str) -> str | None:
     if found:
         return found
     for place in PLACES:
+        place = os.path.expandvars(place)
+        if "%" in place:
+            continue
         candidate = Path(place) / _exe(name)
         if candidate.is_file():
             return str(candidate)

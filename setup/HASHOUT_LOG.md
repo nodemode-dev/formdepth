@@ -2,6 +2,58 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## doctor.bat checks them too · 0.8.0 (doctor.bat)
+
+The same three warnings in the twin, with the same `find_spec` check passed to the venv's Python as one `-c` string held in a variable, so the module names follow as arguments and `cmd` never has to quote Python's brackets. Parentheses in the echoed text are escaped with `^`, as `cmd` ends an `( ... )` block at the first bare `)`. The FFmpeg hint is winget's line, the one the engine gives on Windows. Not run here (no Windows in the sandbox); read against `doctor` line by line.
+
+## doctor checks the model runtime, PyTorch and FFmpeg · 0.8.0 (doctor)
+
+`doctor` checked the toolchain and the installs but not the three things a first depth map or video needs, so it said ready on a checkout that could not run a model. It now looks for the ONNX tier and PyTorch in the engine venv with `find_spec` (fast, and nothing is imported, so a broken PyTorch does not stall the check) and for FFmpeg and FFprobe on the PATH; each is a warning naming its step, since a checkout may choose to go without any of them.
+
+## install_backend.bat takes the same Python · 0.8.0 (install_backend.bat)
+
+The twin asked the launcher for `py -3.12` by name and fell back to `python` only when that failed, the opposite of the bash script, so `cmd` and Git Bash on one machine could make venvs of two versions, and a machine with 3.13 alone always took the fallback. It now takes `python` when it is 3.12 or newer, as `app_python` takes `python3`, and otherwise `py -3`, the launcher's newest Python 3; the version check after it is unchanged and stops on anything older than 3.12. `python` on a Windows PATH may be the Store's stub, which fails the check silently and falls through to the launcher.
+
+## The harness pack knows what a release carries · 0.8.0 (../skills/formdepth-harness/sub-skills/install-and-boot, add-model, the mirrors)
+
+A developer adding a model reads `add-model`, and before 0.8.0 nothing there said that the two requirement lists now end up in different places: the ONNX tier in every installer, the torch tier never. The sub-skill says so and how to check a torch-tier model the way an installed app runs it, and `install-and-boot` says what `install-desktop` installs.
+
+## The engine's Python is the one the machine puts first · 0.8.0 (lib.sh)
+
+`app_python` tried `python3.14`, `python3.13` and `python3.12` before `python3`, so on a build runner where `actions/setup-python` puts the registry's Python (3.12 in `apps/formdepth.json`) first on the PATH as `python3`, any newer Python the image also carries (Homebrew's on macOS runners) won, and the release's engine was frozen with a Python nobody chose. Since 0.8.0 that version matters to the person: an installed app's PyTorch folder must be made with the engine's own Python, and the Model runtime card names it. `python3` now comes first when it is 3.12 or newer, then the newest versioned name, so a runner gets the toolchain's Python and a Mac whose `python3` is the system's 3.9 still finds a newer one. The venv is made once, so an existing checkout keeps its venv.
+
+## The driving pack reads ready from the first call · 0.8.0 (../skills/formdepth-driving/sub-skills/connect-and-status and the mirrors)
+
+`formdepth_status` carries `ready` from 0.8.0, so the connect sub-skill says what each field means and what to do on a fresh install: offer V2 Small, which runs on what every FormDepth carries; a model installed but not runnable waits for PyTorch; video waits for FFmpeg. That keeps an agent from starting a run it will see refused.
+
+## The driving pack installs PyTorch the way the window does · 0.8.0 (../skills/formdepth-driving/sub-skills/depth-and-models, the mirrors, the command reference, ../agents/manifest.json)
+
+The depth sub-skill told an agent that a missing runtime is installed by the person from a terminal and that it does not install it. With `runtime.install` that is wrong in both halves: an installed app has no terminal step, and the agent may ask for the install, which the person answers in the window every time. The sub-skill now names `needs` and `runtimeReady`, says to give the size and ask for the build before calling, how often to poll and what a missing Python means, and the `runtime_missing` row points at the tool. `agents sync` regenerated the command reference and the manifest for the two new commands; the mirrors follow.
+
+## The pins leave PyInstaller's toolchain out · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+`constraints.txt` is meant to hold the engine's own packages at the engine's versions, but `pip freeze` of the build venv also listed what `install-desktop` put there to build it: PyInstaller, its hooks, altgraph, macholib or pefile and pywin32-ctypes by system, and setuptools, which PyInstaller pulls in on Python 3.12 and newer. None of them is inside the engine, and pinning setuptools made Install PyTorch with CPU only impossible to resolve (the exit run of 5 December 2026; the install job's own fix is in the engine's log). They are left out by name with `pip freeze --exclude`, so the pins hold only what the person's runtime folder must agree with.
+
+## The freeze reads FormDepth's own hook folder · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+`--additional-hooks-dir backend/freeze_hooks` gives PyInstaller `hook-app.py`, which makes the bundle whole for whatever the runtime folder brings in (the standard library, and the engine's packages complete); why is in the engine's HASHOUT_LOG. A hook rather than a list on the command line, because the list runs to two thousand modules, past what `cmd` takes on one line, and because the hook works the list out from the venv being frozen, so both scripts stay one line each.
+
+## The freeze packs what the PyTorch install needs · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+An installed app's Install PyTorch reads two files from the bundle's `runtime` folder: `requirements-torch.txt`, the same list `install-ml --torch` installs, and `constraints.txt`, `pip freeze` of the venv the engine is frozen from, so pip installs every package the engine already carries at the engine's own version. The freeze writes both into `backend/build/runtime` (ignored by git with the rest of `build/`) on every run, from the venv it is about to freeze, so the pins can never fall behind the engine. `--exclude-editable` keeps a developer's editable installs out of a file that only means anything as version pins; pip, setuptools and wheel are left out by `pip freeze` itself.
+
+## The freeze leaves PyTorch out, whatever the venv holds · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+With the ONNX tier installed, PyInstaller follows the engine's imports into numpy, Pillow, OpenCV, matplotlib and ONNX Runtime by itself (checked: the frozen engine of a fresh clone made a V2 Small depth map, an EXR and a viridis colour map). It would follow them into PyTorch too on a developer's machine where `install-ml --torch` ran, and the bundle would carry a gigabyte or more and a CUDA build that fits only that machine. `torch`, `torchvision` and `scipy` (the torch tier's three large packages) are excluded by name, so a release built anywhere carries the same engine; an installed app gets them from its runtime folder. Every module of `app` still imports with them absent, because the runners import PyTorch inside their functions, which the selfcheck's module walk proves on each freeze. The engine grows from 73 MB to 337 MB, 152 MB of it OpenCV and its libraries, as FormVis's does.
+
+## install-desktop.bat installs it too · 0.8.0 (install_desktop.bat)
+
+The Windows twin had the same gap. formcompiler's entry runs the bash launcher in Git Bash (`windows_shell: "bash"`), but an owner may switch it to `cmd`, and the two must make the same engine, so the twin installs `requirements-ml.txt` at the same point and stops at a failure as the rest of the script does.
+
+## install-desktop installs the model runtime the desktop engine carries · 0.8.0 (install_desktop)
+
+formcompiler builds a release with `install --lite`, `install-desktop` and `desktop build`, and none of the three installed `requirements-ml.txt`, so the frozen engine of a release had no numpy, OpenCV or ONNX Runtime and refused every depth run: found by building a fresh clone that way on 5 December 2026. The plan has always said ONNX Runtime ships in the base install, so a first run needs only the model. `install-desktop` is the step that prepares the freeze, and it is the right place: a checkout that only runs `./formdepth` still chooses the runtime with `install-ml`, as before, while every desktop build carries the ONNX tier. PyTorch stays out of the freeze (about 1 GB, and CUDA builds differ by machine); an installed app adds it from the Models page.
+
 ## CI drives the MCP server · 0.7.0 (.github/workflows/ci.yml)
 
 The agents job checked the catalogue and the mirrors but never started the server. It now runs the harness's `mcp_smoke.py` after `agents check`, with the engine's own Python (installed by the step before): `./formdepth mcp --headless` on a throwaway data folder, initialize, tools/list with all seven fixed tools, status, a note added and undone. A tool renamed or dropped, or a server that will not start, fails the pull request. It ran clean here.

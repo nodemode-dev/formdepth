@@ -18,7 +18,8 @@
     "rust_cache": ["src-tauri"],
     "go": "",
     "linux_packages": "",
-    "windows_msvc": false
+    "windows_msvc": false,
+    "pip_cache_macos": true
   },
   "build": {
     "mode": "contract",
@@ -32,7 +33,11 @@
     "windows": "",
     "tauri_config": ""
   },
-  "setup": {"macos": "", "linux": "", "windows": ""},
+  "setup": {
+    "macos": "echo \"PIP_NO_BINARY=opencv-python,opencv-python-headless\" >> \"$GITHUB_ENV\"\necho \"CMAKE_ARGS=-DWITH_FFMPEG=OFF -DWITH_GSTREAMER=OFF -DWITH_OPENEXR=OFF -DWITH_VTK=OFF -DWITH_QT=OFF -DWITH_GTK=OFF -DWITH_EIGEN=OFF\" >> \"$GITHUB_ENV\"\necho \"CMAKE_BUILD_PARALLEL_LEVEL=4\" >> \"$GITHUB_ENV\"",
+    "linux": "",
+    "windows": ""
+  },
   "post_build": {"macos": "", "linux": "", "windows": ""},
   "artifacts": [],
   "extras": [],
@@ -66,5 +71,5 @@
       "linux": "glibc 2.35"
     }
   },
-  "notes_for_owner": "Made from FormAnything's template. Windows runs ./formdepth in Git Bash; if that fails on its first run, set windows_shell to cmd (formdepth.bat passes --config on). install_args --lite installs everything, as the app has no optional part. The bundle needs the app's icons in src-tauri/icons. minimum_os repeats FormCAD's, built by the same pipeline."
+  "notes_for_owner": "Made from FormAnything's template. Windows runs ./formdepth in Git Bash; if that fails on its first run, set windows_shell to cmd (formdepth.bat passes --config on). install_args --lite installs the same as install; install-desktop adds the ONNX model runtime the frozen engine carries. setup.macos builds OpenCV from source without FFmpeg, GStreamer or OpenEXR, as FormVis does (FormDepth writes EXR itself and reads video through FFmpeg as a separate program), and pip_cache_macos keeps that wheel between builds; the first macOS build takes longer. PyTorch is not in any installer: the person adds it from the Models page, and it needs a Python of the engine's version (toolchain.python) on their computer. The icons in src-tauri/icons are the stand-in. minimum_os repeats FormCAD's, built by the same pipeline. Linux was built and run from a fresh clone at 0.8.0; macOS and Windows not yet."
 }

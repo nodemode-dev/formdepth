@@ -2,6 +2,38 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The video run knows a model that needs PyTorch too · 0.8.0 (src/ui/video-panels.ts)
+
+Video's Run depth panel keeps its own model list (Video Depth Anything included), so it gets the run bar's two changes: "(needs PyTorch)" on a model whose runtime is missing, with the mark in the list's key, and a start with such a model that says so and opens the Models page rather than queueing a run the engine refuses. Video is where it matters most, since Video Depth Anything always needs PyTorch.
+
+## The run bar's list is rebuilt when a model's runtime changes · 0.8.0 (src/ui/run-bar.ts)
+
+The list is rebuilt only when its key changes, so no option is replaced while the person looks at it, and the key was the model ids alone: after PyTorch went in, "(needs PyTorch)" stayed on every name until a model was added or removed. The key now carries a mark for each model waiting on its runtime, so the list is rebuilt exactly when a label would change, and still never otherwise.
+
+## A model card says when it waits for PyTorch · 0.8.0 (src/ui/models-page.ts)
+
+An installed model whose runtime is missing read plain Installed, the same as one ready to run. Its state line now says it needs PyTorch and where that is installed, on the one line the state already takes, so the card keeps its height.
+
+## FFmpeg has a card beside the runtimes · 0.8.0 (src/ui/runtime-card.ts, src/io/depth-api.ts, src/styles/models.css)
+
+The window said nothing about FFmpeg until a video failed to open, and then only in the status line for six seconds. It is the third thing a first run may lack, so it gets a card in the Model runtime group: its version and path when `video.ffmpeg` finds it with FFprobe, otherwise this system's install line (from the engine, so it matches the refusal's) and Look again, which asks the engine afresh; since the finder runs on every ask and knows the package managers' folders, no restart is needed. The button sits in the cell the PyTorch card's Install takes, so the three foots line up. The group counts three. Checked under 4x CPU and a slow network: the three cards share one row at 1440 wide, and nothing shifts.
+
+## The run bar knows a model that needs PyTorch · 0.8.0 (src/ui/run-bar.ts, src/ui/model-store.ts, src/io/depth-api.ts)
+
+A downloaded Depth Anything 3 in an installed app without PyTorch used to be offered in the run bar like any other, and Make depth ended in a refusal in the status line that clears after six seconds. The entry's `runtimeReady` (0.8.0, from the engine) now adds "(needs PyTorch)" to the model's name in the list, and starting a run with it says so and opens the Models page, where the Model runtime group installs it, instead of sending a run the engine will refuse. The model is still listed and chosen as before, so a person who installs PyTorch next does not have to pick it again. The store reloads the list when a `runtime` event ends (installed, failed or cancelled), so the label goes away the moment PyTorch is in.
+
+## The colour map filter points at the Models page · 0.8.0 (src/ui/results-side.ts)
+
+When `depth.colour_maps` fails the filter's placeholder named `./formdepth install-ml`, a terminal command an installed app does not have. It now points at the Models page, whose Model runtime group says what is missing and the step that fits where FormDepth runs. A placeholder holds one short line, so the step itself stays on the card.
+
+## The Model runtime cards on the Models page · 0.8.0 (src/ui/runtime-card.ts, src/styles/models.css, src/main.ts)
+
+An installed FormDepth had no way to add PyTorch, so the Models page starts with a Model runtime group of two cards built from the model card's own markup and classes (head, badge, summary, note, foot), so they read as part of the page rather than a settings panel. ONNX Runtime says it comes with FormDepth and what it runs on; when missing (only a broken build or a checkout before `install-ml`) it names the missing packages and the one step that helps. PyTorch says where it will go (the runtime folder and the Python version it needs in an installed app, `backend/venv` in a checkout), offers Standard or CPU only (the small build on Linux and Windows) in the slot the Remove button takes on a model card, and Install, which turns into Cancel in the same grid cell while it runs. pip's current line is the state, one line with an ellipsis, so the card never grows while packages arrive; a failure wraps, as a model's does. The group is put in place by `prepend` when the shell mounts, with every node and its space present before the first report, so nothing moves when the report arrives; the report is fetched fresh when the live socket opens and replaced by the one each `runtime` event carries. Checked under 4x CPU and a slow network: no layout shift loading the window or opening the page.
+
+## The window can ask for the runtime and install PyTorch · 0.8.0 (src/io/depth-api.ts)
+
+`RuntimeReport` types what `depth.runtime` answers, with the 0.8.0 fields (`how`, `frozen`, `python`, and `installing` on the torch tier), and `runtime`, `runtimeInstall` and `runtimeCancel` go through `/api/commands/run` like every other command, so the window's install is the same operation an agent asks for. Separate from the Model runtime card so the run bar and the colour maps can ask the same report.
+
 ## Find a section in the manual · 0.7.0 (src/ui/manual-page.ts, src/styles/docs.css)
 
 The manual has a dozen sections and the changelog more; a search field above the contents keeps only the sections whose title holds the typed word, and Enter jumps to the first one left. Only `hidden` on list items changes, and the filter is applied again when the document is switched. The list shortening as the person types is the answer to their keystrokes: the browser marks that layout shift as following input (checked with real key presses under 4x CPU); opening the page and jumping moved nothing.

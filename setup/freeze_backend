@@ -50,14 +50,20 @@ python -c "import winpty" 2>/dev/null && extra+=(--hidden-import winpty --collec
 python -c "import ptyprocess" 2>/dev/null && extra+=(--hidden-import ptyprocess)
 [ -z "${FORMDEPTH_PYI_ARCH:-}" ] || extra+=(--target-arch "$FORMDEPTH_PYI_ARCH")
 [ ! -d "$FORMDEPTH_ROOT/backend/app/data" ] || extra+=(--add-data "$src/backend/app/data${sep}app/data")
-rm -rf build/pyinstaller dist-engine
+rm -rf build/pyinstaller dist-engine build/runtime
+mkdir -p build/runtime
+python -m pip freeze --exclude-editable --exclude pyinstaller --exclude pyinstaller-hooks-contrib --exclude altgraph --exclude macholib --exclude pefile --exclude pywin32-ctypes --exclude setuptools > build/runtime/constraints.txt
+cp requirements-torch.txt build/runtime/requirements-torch.txt
 PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm --clean --onedir --name formdepth-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
   --add-data "$src/frontend/dist${sep}frontend_dist" --add-data "$src/skills${sep}skills" --add-data "$src/backend/vendor${sep}vendor" \
   --add-data "$src/backend/app/video/shims${sep}app/video/shims" \
   --add-data "$src/backend/app/geometry/shims${sep}app/geometry/shims" --add-data "$src/integrations${sep}integrations" \
+  --add-data "$src/backend/build/runtime${sep}runtime" \
   --add-data "$src/docs${sep}docs_bundle/docs" --add-data "$src/CHANGELOG.md${sep}docs_bundle" \
   --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn \
+  --exclude-module torch --exclude-module torchvision --exclude-module scipy \
+  --additional-hooks-dir "$src/backend/freeze_hooks" \
   ${extra[@]+"${extra[@]}"} \
   "$src/backend/formdepth_engine.py"
 out="$FORMDEPTH_ROOT/src-tauri/engine"

@@ -52,6 +52,8 @@
       "formdepth_project_clear",
       "formdepth_project_list",
       "formdepth_project_remove",
+      "formdepth_runtime_cancel",
+      "formdepth_runtime_install",
       "formdepth_video_export",
       "formdepth_video_ffmpeg",
       "formdepth_video_probe"
@@ -109,6 +111,8 @@
       "formdepth_project_add",
       "formdepth_project_clear",
       "formdepth_project_remove",
+      "formdepth_runtime_cancel",
+      "formdepth_runtime_install",
       "formdepth_video_export"
     ],
     "transports": [

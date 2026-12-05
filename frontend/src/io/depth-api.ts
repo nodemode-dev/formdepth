@@ -7,6 +7,7 @@ export interface ModelEntry {
   files: ModelFile[]; summary: string; inputSize: number; metric: boolean; note: string;
   installed: boolean; have: number; folder: string; accepted: boolean; downloading: boolean;
   task?: 'depth' | 'mask'; videoOnly?: boolean; geometry?: boolean;
+  needs?: 'onnx' | 'torch'; runtimeReady?: boolean;
 }
 export interface Camera { fx: number; fy: number; cx: number; cy: number; focalPx: number; fovX: number; fovY: number; width: number; height: number; source: string }
 export interface NormalMapRecord { file: string; style: string; bits: number; source: 'model' | 'depth'; at: string }
@@ -29,6 +30,12 @@ export interface DepthResultEntry {
 }
 export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; masks?: Record<string, MaskRecord[]>; folder: string }
 export interface ColourMap { name: string; group: 'default' | 'full'; stops: string[] }
+export interface RuntimeReport {
+  onnx: { present: boolean; version?: string; providers?: string[]; error?: string };
+  torch: { present: boolean; version?: string; device?: string; gpu?: string; error?: string; installing?: boolean };
+  imaging: Record<string, boolean>; video_masks: Record<string, boolean>; geometry: Record<string, boolean>;
+  install: string; how: string; frozen: boolean; python: string;
+}
 
 interface RunReply<T> { ok: boolean; result: T }
 
@@ -93,6 +100,10 @@ export const depthApi = {
   preview: (item: string, result: string, smooth = 0): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/results/${encodeURIComponent(result)}/preview${smooth > 0 ? `?smooth=${smooth}` : ''}`),
   frame: (item: string, index: number): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/frames/${index}`),
   depthFrame: (item: string, result: string, index: number): Promise<Blob> => blob(`/api/project/items/${encodeURIComponent(item)}/results/${encodeURIComponent(result)}/frames/${index}`),
+  runtime: (fresh = false): Promise<RuntimeReport> => run('depth.runtime', { fresh }),
+  runtimeInstall: (build: 'default' | 'cpu'): Promise<{ status: string }> => run('runtime.install', { build }),
+  runtimeCancel: (): Promise<unknown> => run('runtime.cancel'),
+  ffmpeg: (): Promise<{ ffmpeg: { path: string | null; version: string }; ffprobe: { path: string | null; version: string }; install: string }> => run('video.ffmpeg'),
   colourMaps: async (): Promise<ColourMap[]> => (await run<{ maps: ColourMap[] }>('depth.colour_maps')).maps,
   depthRun: (params: Record<string, unknown>): Promise<{ job: string }> => run('depth.run', params),
   depthStop: (): Promise<unknown> => run('depth.stop'),

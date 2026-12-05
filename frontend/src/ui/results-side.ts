@@ -164,7 +164,7 @@ onShellMounted(({ hosts }) => {
     paintMaps();
     applyMap();
     maps.querySelector<HTMLElement>('.is-selected')?.scrollIntoView({ block: 'nearest' });
-  }).catch(() => { setAttr(filter, 'placeholder', 'Colour maps need ./formdepth install-ml'); filter.disabled = true; });
+  }).catch(() => { setAttr(filter, 'placeholder', 'Colour maps need the model runtime: see Models'); filter.disabled = true; });
 
   const hist = q<HTMLCanvasElement>(side, '.ui-side-histogram');
   const histMid = q(side, '.ui-side-hist-mid');

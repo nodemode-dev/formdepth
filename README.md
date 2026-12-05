@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-eef0f4?style=flat-square">
+  <img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -40,9 +40,11 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-## What works in 0.7.0
+## What works in 0.8.0
 
-0.7.0 hands the whole app to agents, with you in charge. Every operation is an MCP tool named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), for Claude Code, Codex, Cursor and Antigravity in the agent dock, from `./formdepth claude` and the others, or registered once with `./formdepth agents install`. Reads go through; every change waits for your answer in the window; a model download and a send to Blender, FormSculpt, FormVis or FormVFX are asked every time, even after you allowed an agent. Agents can look at what they make with `formdepth_view` (a picture, depth map, normal map, mask or overlay as an image, also `./formdepth cli view`), read the manual and the skill packs as MCP resources, and start from three prompts (Picture to Blender, Mask the subject, Check a depth map). A third skill pack, `formdepth-blender`, covers the Blender and FormSculpt hand-offs, and all three pass god-tier-skill-creator's gates, which `agents check` now enforces. The manual is inside the window too: Home's Manual page (F1), with What changed and Releasing beside it.
+0.8.0 makes FormDepth ready to install. Every installer now carries ONNX Runtime, so a first depth map needs only Depth Anything V2 Small's download, and the Models page opens with Model runtime: ONNX Runtime, PyTorch, which you install from there (Standard or CPU only) with no restart, and FFmpeg, with the line that installs it and Look again. A model waiting for PyTorch says so, and agents see it all in `formdepth_status` and install PyTorch with `formdepth_runtime_install`, asked every time. Its registry entry is proposed to formcompiler.
+
+0.7.0 handed the whole app to agents, with you in charge. Every operation is an MCP tool named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), for Claude Code, Codex, Cursor and Antigravity in the agent dock, from `./formdepth claude` and the others, or registered once with `./formdepth agents install`. Reads go through; every change waits for your answer in the window; a model download and a send to Blender, FormSculpt, FormVis or FormVFX are asked every time, even after you allowed an agent. Agents can look at what they make with `formdepth_view` (a picture, depth map, normal map, mask or overlay as an image, also `./formdepth cli view`), read the manual and the skill packs as MCP resources, and start from three prompts (Picture to Blender, Mask the subject, Check a depth map). A third skill pack, `formdepth-blender`, covers the Blender and FormSculpt hand-offs, and all three pass god-tier-skill-creator's gates, which `agents check` now enforces. The manual is inside the window too: Home's Manual page (F1), with What changed and Releasing beside it.
 
 ## 0.6.0
 
@@ -74,11 +76,14 @@ Masks, geometry and the other apps arrive in the versions that follow:
 | 0.4.0 | the studio: Depth, Library, Video and 3D modules, adjustments and developing, video depth and export, relief meshes and point clouds, FormVFX both ways |
 | 0.5.0 | SAM 2.1 masks on pictures and through video, masked depth, video and 3D, mattes for FormVFX, Video Depth Anything |
 | 0.6.0 | MoGe-2 geometry and normals, cameras and normal maps, textured meshes, the Blender add-on, the FormSculpt and FormVis hand-offs |
-| 0.7.0 | every operation as a `formdepth_` MCP tool with consent, asked every time for downloads and sends, `formdepth_view`, resources and prompts, three skill packs, the manual inside the window (this version) |
+| 0.7.0 | every operation as a `formdepth_` MCP tool with consent, asked every time for downloads and sends, `formdepth_view`, resources and prompts, three skill packs, the manual inside the window |
+| 0.8.0 | release readiness: every installer carries ONNX Runtime, PyTorch installed from the Models page, the Model runtime and FFmpeg cards, the formcompiler entry (this version) |
 
 ## Quick start
 
-**Requires:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
+**From a release:** install FormDepth from its macOS disk image, Windows installer, AppImage, deb or rpm, open it, and download Depth Anything V2 Small on the Models page: every installer carries ONNX Runtime, so that is all a first depth map needs. The other models need PyTorch, which the Models page installs (Model runtime, Install PyTorch) with a Python of the version its card names; video needs FFmpeg, whose card says how to install it.
+
+**From a checkout:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
 
 ```sh
 git clone https://github.com/nodemode-dev/formdepth.git
@@ -89,7 +94,7 @@ cd formdepth
 ./formdepth               # the window at http://localhost:5294
 ```
 
-`install-ml --index-url <PyTorch index>` picks PyTorch's CUDA or CPU build. Video needs FFmpeg on your PATH (`brew install ffmpeg`, `sudo apt install ffmpeg`, or `winget install ffmpeg`); `FORMDEPTH_FFMPEG` and `FORMDEPTH_FFPROBE` point at other copies. On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
+`install-ml --index-url <PyTorch index>` picks PyTorch's CUDA or CPU build. Video needs FFmpeg on your PATH (`brew install ffmpeg`, `sudo apt install ffmpeg`, or `winget install Gyan.FFmpeg`); `FORMDEPTH_FFMPEG` and `FORMDEPTH_FFPROBE` point at other copies. On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
 
 | Service | Address | Notes |
 | --- | --- | --- |
@@ -97,7 +102,7 @@ cd formdepth
 | Window preview | http://localhost:5295 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8294 | `FORMDEPTH_PORT` moves it; `./formdepth backend` alone |
 
-The desktop app: `./formdepth install-desktop`, then `./formdepth desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are a stand-in made from `assets/formdepth_mark.svg`.
+The desktop app: `./formdepth install-desktop` (PyInstaller, the Rust and Tauri check, and the ONNX model runtime the frozen engine carries), then `./formdepth desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are a stand-in made from `assets/formdepth_mark.svg`.
 
 ## Built for agents
 
@@ -141,7 +146,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.7.0, pre-release and in development. It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
+0.8.0, pre-release and ready for its first build. It runs from source on macOS, Linux and Windows; desktop builds come from formcompiler once the entry proposed there is merged (the Linux bundles were built and run here from a fresh clone; macOS and Windows not yet). Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
 
 ## Licensing
 
