@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The colour map filter points at the Models page · 0.8.0 (src/ui/results-side.ts)
+
+When `depth.colour_maps` fails the filter's placeholder named `./formdepth install-ml`, a terminal command an installed app does not have. It now points at the Models page, whose Model runtime group says what is missing and the step that fits where FormDepth runs. A placeholder holds one short line, so the step itself stays on the card.
+
 ## The Model runtime cards on the Models page · 0.8.0 (src/ui/runtime-card.ts, src/styles/models.css, src/main.ts)
 
 An installed FormDepth had no way to add PyTorch, so the Models page starts with a Model runtime group of two cards built from the model card's own markup and classes (head, badge, summary, note, foot), so they read as part of the page rather than a settings panel. ONNX Runtime says it comes with FormDepth and what it runs on; when missing (only a broken build or a checkout before `install-ml`) it names the missing packages and the one step that helps. PyTorch says where it will go (the runtime folder and the Python version it needs in an installed app, `backend/venv` in a checkout), offers Standard or CPU only (the small build on Linux and Windows) in the slot the Remove button takes on a model card, and Install, which turns into Cancel in the same grid cell while it runs. pip's current line is the state, one line with an ellipsis, so the card never grows while packages arrive; a failure wraps, as a model's does. The group is put in place by `prepend` when the shell mounts, with every node and its space present before the first report, so nothing moves when the report arrives; the report is fetched fresh when the live socket opens and replaced by the one each `runtime` event carries. Checked under 4x CPU and a slow network: no layout shift loading the window or opening the page.
