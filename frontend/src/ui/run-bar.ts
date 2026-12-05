@@ -54,7 +54,7 @@ onShellMounted(({ hosts }) => {
   const paintModels = (): void => {
     const list = usable();
     const want = stored(MODEL_KEY) ?? select.value;
-    const key = list.map((m) => m.id).join(',');
+    const key = list.map((m) => `${m.id}${m.runtimeReady === false ? '!' : ''}`).join(',');
     if (select.dataset.key !== key) {
       select.dataset.key = key;
       select.replaceChildren(...list.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.title}${m.metric ? ' (metres)' : ''}${m.runtimeReady === false ? ' (needs PyTorch)' : ''}`; return o; }));

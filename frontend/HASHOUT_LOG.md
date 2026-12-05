@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The run bar's list is rebuilt when a model's runtime changes · 0.8.0 (src/ui/run-bar.ts)
+
+The list is rebuilt only when its key changes, so no option is replaced while the person looks at it, and the key was the model ids alone: after PyTorch went in, "(needs PyTorch)" stayed on every name until a model was added or removed. The key now carries a mark for each model waiting on its runtime, so the list is rebuilt exactly when a label would change, and still never otherwise.
+
 ## A model card says when it waits for PyTorch · 0.8.0 (src/ui/models-page.ts)
 
 An installed model whose runtime is missing read plain Installed, the same as one ready to run. Its state line now says it needs PyTorch and where that is installed, on the one line the state already takes, so the card keeps its height.
