@@ -79,7 +79,24 @@ def t_status(server, a):
         "outside_agents": consent.state()["choice"],
         "asks_every_time": [forms.tool_name(c.name) for c in registry.commands() if c.asks],
         "project": _project_counts(),
+        "ready": _ready(),
     })
+
+
+def _ready() -> dict:
+    from app.depth import runtime
+    from app.models import catalogue, store
+    from app.video import ffmpeg
+
+    seen = runtime.report()
+    installed = [m for m in catalogue.MODELS if store.installed(m)]
+    return {
+        "onnx": bool(seen["onnx"].get("present")),
+        "torch": bool(seen["torch"].get("present")),
+        "ffmpeg": bool(ffmpeg.find("ffmpeg") and ffmpeg.find("ffprobe")),
+        "models_installed": [m.id for m in installed],
+        "models_runnable": [m.id for m in installed if runtime.ready(m.runner)],
+    }
 
 
 def _project_counts() -> dict:
@@ -148,7 +165,7 @@ VIEW = {
 
 
 FIXED = [
-    ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, the person's standing choice for outside agents (ask, allowed or blocked), the tools asked of the person every time, and how many pictures, videos, depth results and masks the project holds. Call it first.", _obj({}), forms.annotations(True), t_status),
+    ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, the person's standing choice for outside agents (ask, allowed or blocked), the tools asked of the person every time, how many pictures, videos, depth results and masks the project holds, and what is ready for a first run (ready: onnx, torch, ffmpeg, the models installed and those that can run now). Call it first.", _obj({}), forms.annotations(True), t_status),
     ("formdepth_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the formdepth_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
     ("formdepth_get_doc", "Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
     ("formdepth_execute",
