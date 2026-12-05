@@ -35,6 +35,10 @@ if [ -x "$FORMDEPTH_ROOT/frontend/node_modules/.bin/tauri" ]; then ok "tauri com
 venv_py="$FORMDEPTH_ROOT/backend/venv/bin/python"
 [ -x "$venv_py" ] || venv_py="$FORMDEPTH_ROOT/backend/venv/Scripts/python.exe"
 if [ -x "$venv_py" ] && "$venv_py" -c "import PyInstaller" 2>/dev/null; then ok "pyinstaller in the engine venv"; else warn "pyinstaller" "freezing the engine for a desktop build needs ./formdepth install-desktop"; fi
+has() { [ -x "$venv_py" ] && "$venv_py" -I -c "import importlib.util as u, sys; sys.exit(0 if all(u.find_spec(n) for n in sys.argv[1:]) else 1)" "$@" 2>/dev/null; }
+if has numpy cv2 PIL matplotlib onnxruntime; then ok "model runtime (ONNX) in the engine venv"; else warn "model runtime" "depth maps need ./formdepth install-ml (install-desktop installs it for a desktop build)"; fi
+if has torch; then ok "pytorch in the engine venv"; else warn "pytorch" "V2 Base and Large, Depth Anything 3, Video Depth Anything, MoGe-2 and video masks need ./formdepth install-ml --torch"; fi
+if command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; then ok "ffmpeg and ffprobe"; else warn "ffmpeg" "video needs FFmpeg and FFprobe on the PATH (brew install ffmpeg, sudo apt install ffmpeg)"; fi
 if [ -n "$(ls "$FORMDEPTH_ROOT/src-tauri/icons" 2>/dev/null)" ]; then ok "desktop icons"; else warn "desktop icons" "src-tauri/icons is empty; the desktop bundle needs the app's icons"; fi
 for port in "$FORMDEPTH_WINDOW_PORT" "$FORMDEPTH_PREVIEW_PORT" "$FORMDEPTH_PORT"; do
   if ! app_port_busy "$port"; then ok "port $port free"; else warn "port $port" "already in use"; fi

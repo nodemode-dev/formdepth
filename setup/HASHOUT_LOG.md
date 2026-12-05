@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## doctor checks the model runtime, PyTorch and FFmpeg · 0.8.0 (doctor)
+
+`doctor` checked the toolchain and the installs but not the three things a first depth map or video needs, so it said ready on a checkout that could not run a model. It now looks for the ONNX tier and PyTorch in the engine venv with `find_spec` (fast, and nothing is imported, so a broken PyTorch does not stall the check) and for FFmpeg and FFprobe on the PATH; each is a warning naming its step, since a checkout may choose to go without any of them.
+
 ## install_backend.bat takes the same Python · 0.8.0 (install_backend.bat)
 
 The twin asked the launcher for `py -3.12` by name and fell back to `python` only when that failed, the opposite of the bash script, so `cmd` and Git Bash on one machine could make venvs of two versions, and a machine with 3.13 alone always took the fallback. It now takes `python` when it is 3.12 or newer, as `app_python` takes `python3`, and otherwise `py -3`, the launcher's newest Python 3; the version check after it is unchanged and stops on anything older than 3.12. `python` on a Windows PATH may be the Store's stub, which fails the check silently and falls through to the launcher.
