@@ -129,19 +129,20 @@ def _work(build: str, stop: threading.Event) -> None:
         if constraints:
             pip += ["-c", str(constraints)]
         if BUILDS[build]:
-            _run([*pip, "torch", "torchvision", "--index-url", BUILDS[build]], stop, "PyTorch")
+            _run([str(python), "-m", "pip", "install", "--progress-bar", "off", "--no-deps", "torch", "torchvision", "--index-url", BUILDS[build]], stop, "PyTorch")
         _run([*pip, "-r", str(requirements)], stop, "The PyTorch models' packages")
-        found = runtime.report(fresh=True)
-        if not found["torch"].get("present"):
-            raise RuntimeError("the packages installed but PyTorch does not load in the engine: %s" % (found["torch"].get("error") or "not found"))
-        _publish("installed", runtime=found)
+        outcome: dict = {"status": "installed"}
     except InterruptedError:
-        _publish("cancelled", runtime=runtime.report(fresh=True))
-    except (OSError, RuntimeError) as exc:
-        _publish("failed", error=str(exc), runtime=runtime.report(fresh=True))
-    finally:
-        with _lock:
-            _job.clear()
+        outcome = {"status": "cancelled"}
+    except Exception as exc:
+        outcome = {"status": "failed", "error": str(exc) or type(exc).__name__}
+    with _lock:
+        _job.clear()
+    found = runtime.report(fresh=True)
+    if outcome["status"] == "installed" and not found["torch"].get("present"):
+        outcome = {"status": "failed", "error": "the packages installed but PyTorch does not load in the engine: %s" % (found["torch"].get("error") or "not found")}
+    status = outcome.pop("status")
+    _publish(status, runtime=found, **outcome)
 
 
 def running() -> bool:
