@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The freeze reads FormDepth's own hook folder · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+`--additional-hooks-dir backend/freeze_hooks` gives PyInstaller `hook-app.py`, which makes the bundle whole for whatever the runtime folder brings in (the standard library, and the engine's packages complete); why is in the engine's HASHOUT_LOG. A hook rather than a list on the command line, because the list runs to two thousand modules, past what `cmd` takes on one line, and because the hook works the list out from the venv being frozen, so both scripts stay one line each.
+
 ## The freeze packs what the PyTorch install needs · 0.8.0 (freeze_backend, freeze_backend.bat)
 
 An installed app's Install PyTorch reads two files from the bundle's `runtime` folder: `requirements-torch.txt`, the same list `install-ml --torch` installs, and `constraints.txt`, `pip freeze` of the venv the engine is frozen from, so pip installs every package the engine already carries at the engine's own version. The freeze writes both into `backend/build/runtime` (ignored by git with the rest of `build/`) on every run, from the venv it is about to freeze, so the pins can never fall behind the engine. `--exclude-editable` keeps a developer's editable installs out of a file that only means anything as version pins; pip, setuptools and wheel are left out by `pip freeze` itself.
