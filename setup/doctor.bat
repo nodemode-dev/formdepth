@@ -11,6 +11,11 @@ if exist frontend\node_modules ( echo   ok     frontend node_modules ) else ( ec
 where cargo >nul 2>nul && ( echo   ok     rust for desktop builds ) || ( echo   warn   rust, desktop builds need https://rustup.rs )
 if exist frontend\node_modules\.bin\tauri.cmd ( echo   ok     tauri command line ) else ( echo   warn   tauri command line, desktop builds need formdepth.bat install-desktop )
 if not exist backend\venv\Scripts\python.exe ( echo   warn   pyinstaller, freezing the engine needs formdepth.bat install-desktop ) else ( "backend\venv\Scripts\python.exe" -m PyInstaller --version >nul 2>nul && ( echo   ok     pyinstaller in the engine venv ) || ( echo   warn   pyinstaller, freezing the engine needs formdepth.bat install-desktop ) )
+set "VPY=backend\venv\Scripts\python.exe"
+set "HAS=import importlib.util as u, sys; sys.exit(0 if all(u.find_spec(n) for n in sys.argv[1:]) else 1)"
+if exist %VPY% ( "%VPY%" -I -c "%HAS%" numpy cv2 PIL matplotlib onnxruntime >nul 2>nul && ( echo   ok     model runtime ^(ONNX^) in the engine venv ) || ( echo   warn   model runtime, depth maps need formdepth.bat install-ml ^(install-desktop installs it for a desktop build^) ) )
+if exist %VPY% ( "%VPY%" -I -c "%HAS%" torch >nul 2>nul && ( echo   ok     pytorch in the engine venv ) || ( echo   warn   pytorch, the larger models and video masks need formdepth.bat install-ml --torch ) )
+where ffmpeg >nul 2>nul && where ffprobe >nul 2>nul && ( echo   ok     ffmpeg and ffprobe ) || ( echo   warn   ffmpeg, video needs FFmpeg and FFprobe on the PATH ^(winget install Gyan.FFmpeg^) )
 if exist src-tauri\icons\icon.ico ( echo   ok     desktop icons ) else ( echo   warn   desktop icons, src-tauri\icons has no icon.ico )
 for %%p in (5294 5295 %FORMDEPTH_PORT%) do (
   netstat -an | findstr /r /c:"127.0.0.1:%%p .*LISTENING" >nul && ( echo   warn   port %%p already in use ) || ( echo   ok     port %%p free )

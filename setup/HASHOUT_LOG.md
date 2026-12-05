@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## doctor.bat checks them too · 0.8.0 (doctor.bat)
+
+The same three warnings in the twin, with the same `find_spec` check passed to the venv's Python as one `-c` string held in a variable, so the module names follow as arguments and `cmd` never has to quote Python's brackets. Parentheses in the echoed text are escaped with `^`, as `cmd` ends an `( ... )` block at the first bare `)`. The FFmpeg hint is winget's line, the one the engine gives on Windows. Not run here (no Windows in the sandbox); read against `doctor` line by line.
+
 ## doctor checks the model runtime, PyTorch and FFmpeg · 0.8.0 (doctor)
 
 `doctor` checked the toolchain and the installs but not the three things a first depth map or video needs, so it said ready on a checkout that could not run a model. It now looks for the ONNX tier and PyTorch in the engine venv with `find_spec` (fast, and nothing is imported, so a broken PyTorch does not stall the check) and for FFmpeg and FFprobe on the PATH; each is a warning naming its step, since a checkout may choose to go without any of them.
