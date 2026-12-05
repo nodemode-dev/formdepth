@@ -16,7 +16,7 @@ description: Installs, boots and diagnoses a FormDepth checkout through the ./fo
 | `chmod +x formdepth formdepth_oc_install build_app` | One time, on macOS and Linux, if the checkout lost the bits. |
 | `./formdepth install` | Same as `./formdepth_oc_install`: the engine venv in `backend/venv` from `backend/requirements.txt`, then the window's packages with `npm ci`. Asks nothing; stops at the first error. |
 | `./formdepth install --lite` | Accepted for formcompiler's sake and installs the same: FormDepth has no optional heavy part. |
-| `./formdepth install-desktop` | Installs PyInstaller into the engine venv and checks the Rust and Tauri toolchain. |
+| `./formdepth install-desktop` | Installs the ONNX model runtime (`requirements-ml.txt`, which every release's engine carries) and PyInstaller into the engine venv, and checks the Rust and Tauri toolchain. |
 
 Windows uses the `.bat` twins: `formdepth_oc_install.bat`, `formdepth.bat`, `build_app.bat`.
 

@@ -14,6 +14,10 @@ The same three warnings in the twin, with the same `find_spec` check passed to t
 
 The twin asked the launcher for `py -3.12` by name and fell back to `python` only when that failed, the opposite of the bash script, so `cmd` and Git Bash on one machine could make venvs of two versions, and a machine with 3.13 alone always took the fallback. It now takes `python` when it is 3.12 or newer, as `app_python` takes `python3`, and otherwise `py -3`, the launcher's newest Python 3; the version check after it is unchanged and stops on anything older than 3.12. `python` on a Windows PATH may be the Store's stub, which fails the check silently and falls through to the launcher.
 
+## The harness pack knows what a release carries · 0.8.0 (../skills/formdepth-harness/sub-skills/install-and-boot, add-model, the mirrors)
+
+A developer adding a model reads `add-model`, and before 0.8.0 nothing there said that the two requirement lists now end up in different places: the ONNX tier in every installer, the torch tier never. The sub-skill says so and how to check a torch-tier model the way an installed app runs it, and `install-and-boot` says what `install-desktop` installs.
+
 ## The engine's Python is the one the machine puts first · 0.8.0 (lib.sh)
 
 `app_python` tried `python3.14`, `python3.13` and `python3.12` before `python3`, so on a build runner where `actions/setup-python` puts the registry's Python (3.12 in `apps/formdepth.json`) first on the PATH as `python3`, any newer Python the image also carries (Homebrew's on macOS runners) won, and the release's engine was frozen with a Python nobody chose. Since 0.8.0 that version matters to the person: an installed app's PyTorch folder must be made with the engine's own Python, and the Model runtime card names it. `python3` now comes first when it is 3.12 or newer, then the newest versioned name, so a runner gets the toolchain's Python and a Mac whose `python3` is the system's 3.9 still finds a newer one. The venv is made once, so an existing checkout keeps its venv.
