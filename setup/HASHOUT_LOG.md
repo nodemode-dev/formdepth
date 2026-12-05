@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## install-desktop.bat installs it too · 0.8.0 (install_desktop.bat)
+
+The Windows twin had the same gap. formcompiler's entry runs the bash launcher in Git Bash (`windows_shell: "bash"`), but an owner may switch it to `cmd`, and the two must make the same engine, so the twin installs `requirements-ml.txt` at the same point and stops at a failure as the rest of the script does.
+
 ## install-desktop installs the model runtime the desktop engine carries · 0.8.0 (install_desktop)
 
 formcompiler builds a release with `install --lite`, `install-desktop` and `desktop build`, and none of the three installed `requirements-ml.txt`, so the frozen engine of a release had no numpy, OpenCV or ONNX Runtime and refused every depth run: found by building a fresh clone that way on 5 December 2026. The plan has always said ONNX Runtime ships in the base install, so a first run needs only the model. `install-desktop` is the step that prepares the freeze, and it is the right place: a checkout that only runs `./formdepth` still chooses the runtime with `install-ml`, as before, while every desktop build carries the ONNX tier. PyTorch stays out of the freeze (about 1 GB, and CUDA builds differ by machine); an installed app adds it from the Models page.
