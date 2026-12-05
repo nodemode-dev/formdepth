@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The freeze packs what the PyTorch install needs · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+An installed app's Install PyTorch reads two files from the bundle's `runtime` folder: `requirements-torch.txt`, the same list `install-ml --torch` installs, and `constraints.txt`, `pip freeze` of the venv the engine is frozen from, so pip installs every package the engine already carries at the engine's own version. The freeze writes both into `backend/build/runtime` (ignored by git with the rest of `build/`) on every run, from the venv it is about to freeze, so the pins can never fall behind the engine. `--exclude-editable` keeps a developer's editable installs out of a file that only means anything as version pins; pip, setuptools and wheel are left out by `pip freeze` itself.
+
 ## The freeze leaves PyTorch out, whatever the venv holds · 0.8.0 (freeze_backend, freeze_backend.bat)
 
 With the ONNX tier installed, PyInstaller follows the engine's imports into numpy, Pillow, OpenCV, matplotlib and ONNX Runtime by itself (checked: the frozen engine of a fresh clone made a V2 Small depth map, an EXR and a viridis colour map). It would follow them into PyTorch too on a developer's machine where `install-ml --torch` ran, and the bundle would carry a gigabyte or more and a CUDA build that fits only that machine. `torch`, `torchvision` and `scipy` (the torch tier's three large packages) are excluded by name, so a release built anywhere carries the same engine; an installed app gets them from its runtime folder. Every module of `app` still imports with them absent, because the runners import PyTorch inside their functions, which the selfcheck's module walk proves on each freeze. The engine grows from 73 MB to 337 MB, 152 MB of it OpenCV and its libraries, as FormVis's does.
