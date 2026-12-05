@@ -74,11 +74,14 @@ Masks, geometry and the other apps arrive in the versions that follow:
 | 0.4.0 | the studio: Depth, Library, Video and 3D modules, adjustments and developing, video depth and export, relief meshes and point clouds, FormVFX both ways |
 | 0.5.0 | SAM 2.1 masks on pictures and through video, masked depth, video and 3D, mattes for FormVFX, Video Depth Anything |
 | 0.6.0 | MoGe-2 geometry and normals, cameras and normal maps, textured meshes, the Blender add-on, the FormSculpt and FormVis hand-offs |
-| 0.7.0 | every operation as a `formdepth_` MCP tool with consent, asked every time for downloads and sends, `formdepth_view`, resources and prompts, three skill packs, the manual inside the window (this version) |
+| 0.7.0 | every operation as a `formdepth_` MCP tool with consent, asked every time for downloads and sends, `formdepth_view`, resources and prompts, three skill packs, the manual inside the window |
+| 0.8.0 | release readiness: every installer carries ONNX Runtime, PyTorch installed from the Models page, the Model runtime and FFmpeg cards, the formcompiler entry (this version) |
 
 ## Quick start
 
-**Requires:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
+**From a release:** install FormDepth from its macOS disk image, Windows installer, AppImage, deb or rpm, open it, and download Depth Anything V2 Small on the Models page: every installer carries ONNX Runtime, so that is all a first depth map needs. The other models need PyTorch, which the Models page installs (Model runtime, Install PyTorch) with a Python of the version its card names; video needs FFmpeg, whose card says how to install it.
+
+**From a checkout:** Node 22.12 or newer and Python 3.12 or newer; Rust only for the desktop app.
 
 ```sh
 git clone https://github.com/nodemode-dev/formdepth.git
@@ -89,7 +92,7 @@ cd formdepth
 ./formdepth               # the window at http://localhost:5294
 ```
 
-`install-ml --index-url <PyTorch index>` picks PyTorch's CUDA or CPU build. Video needs FFmpeg on your PATH (`brew install ffmpeg`, `sudo apt install ffmpeg`, or `winget install ffmpeg`); `FORMDEPTH_FFMPEG` and `FORMDEPTH_FFPROBE` point at other copies. On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
+`install-ml --index-url <PyTorch index>` picks PyTorch's CUDA or CPU build. Video needs FFmpeg on your PATH (`brew install ffmpeg`, `sudo apt install ffmpeg`, or `winget install Gyan.FFmpeg`); `FORMDEPTH_FFMPEG` and `FORMDEPTH_FFPROBE` point at other copies. On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. `./formdepth doctor` checks the toolchain, the installs and the ports.
 
 | Service | Address | Notes |
 | --- | --- | --- |
@@ -97,7 +100,7 @@ cd formdepth
 | Window preview | http://localhost:5295 | `npm run preview` in `frontend/` after a build |
 | Engine | http://127.0.0.1:8294 | `FORMDEPTH_PORT` moves it; `./formdepth backend` alone |
 
-The desktop app: `./formdepth install-desktop`, then `./formdepth desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are a stand-in made from `assets/formdepth_mark.svg`.
+The desktop app: `./formdepth install-desktop` (PyInstaller, the Rust and Tauri check, and the ONNX model runtime the frozen engine carries), then `./formdepth desktop dev` to run it or `./build_app` to build and install it. The icons in `src-tauri/icons` are a stand-in made from `assets/formdepth_mark.svg`.
 
 ## Built for agents
 
