@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## install-desktop installs the model runtime the desktop engine carries · 0.8.0 (install_desktop)
+
+formcompiler builds a release with `install --lite`, `install-desktop` and `desktop build`, and none of the three installed `requirements-ml.txt`, so the frozen engine of a release had no numpy, OpenCV or ONNX Runtime and refused every depth run: found by building a fresh clone that way on 5 December 2026. The plan has always said ONNX Runtime ships in the base install, so a first run needs only the model. `install-desktop` is the step that prepares the freeze, and it is the right place: a checkout that only runs `./formdepth` still chooses the runtime with `install-ml`, as before, while every desktop build carries the ONNX tier. PyTorch stays out of the freeze (about 1 GB, and CUDA builds differ by machine); an installed app adds it from the Models page.
+
 ## CI drives the MCP server · 0.7.0 (.github/workflows/ci.yml)
 
 The agents job checked the catalogue and the mirrors but never started the server. It now runs the harness's `mcp_smoke.py` after `agents check`, with the engine's own Python (installed by the step before): `./formdepth mcp --headless` on a throwaway data folder, initialize, tools/list with all seven fixed tools, status, a note added and undone. A tool renamed or dropped, or a server that will not start, fails the pull request. It ran clean here.
