@@ -7,7 +7,7 @@ import { noticeError } from './notice';
 
 const GROUP = `<section class="ui-models-group" data-group="runtime">
 <div class="ui-models-group-head"><h2 class="ui-home-section-title">Model runtime</h2><span class="ui-models-count"></span></div>
-<p class="ui-models-group-text">What runs the models. ONNX Runtime comes with FormDepth; PyTorch runs the larger models and is a separate install.</p>
+<p class="ui-models-group-text">What runs the models and reads video. ONNX Runtime comes with FormDepth; PyTorch runs the larger models and FFmpeg reads video, each a separate install.</p>
 <div class="ui-models-list">
 <article class="ui-model ui-runtime" data-tier="onnx">
 <div class="ui-model-head"><span class="ui-model-icon">${icon('cube')}</span><div class="ui-model-names"><h3 class="ui-model-title">ONNX Runtime</h3><span class="ui-model-family"></span></div><span class="ui-model-badge"></span></div>
@@ -25,7 +25,17 @@ const GROUP = `<section class="ui-models-group" data-group="runtime">
 <button class="ui-btn ui-btn-sm" type="button" data-act="cancel">${icon('close')}<span>Cancel</span></button>
 </div></div>
 </article>
+<article class="ui-model ui-runtime" data-tier="ffmpeg">
+<div class="ui-model-head"><span class="ui-model-icon">${icon('video')}</span><div class="ui-model-names"><h3 class="ui-model-title">FFmpeg</h3><span class="ui-model-family"></span></div><span class="ui-model-badge"></span></div>
+<p class="ui-model-summary">Reads and writes video. A separate program FormDepth finds on this computer and never bundles; pictures do not need it.</p>
+<p class="ui-model-note"></p>
+<div class="ui-model-foot"><span class="ui-model-state"></span><div class="ui-model-actions">
+<button class="ui-btn ui-btn-sm" type="button" data-act="look">${icon('search')}<span>Look again</span></button>
+</div></div>
+</article>
 </div></section>`;
+
+interface Ffmpeg { ffmpeg: { path: string | null; version: string }; ffprobe: { path: string | null; version: string }; install: string }
 
 interface Install { status: string; line: string; error: string }
 
@@ -69,6 +79,15 @@ function paintTorch(card: HTMLElement, r: RuntimeReport): void {
   setHidden(q(card, '[data-act="cancel"]'), !busy);
 }
 
+function paintFfmpeg(card: HTMLElement, f: Ffmpeg): void {
+  const ready = Boolean(f.ffmpeg.path && f.ffprobe.path);
+  setText(q(card, '.ui-model-family'), ready ? f.ffmpeg.version.replace(/^ffmpeg version /, 'Version ') : 'Not found');
+  setText(q(card, '.ui-model-badge'), ready ? 'Ready' : 'Separate install');
+  setClass(q(card, '.ui-model-badge'), 'is-choice', !ready);
+  setText(q(card, '.ui-model-note'), ready ? `${f.ffmpeg.path ?? ''}` : `Install it with ${f.install}, then press Look again. No restart is needed.`);
+  setText(q(card, '.ui-model-state'), ready ? 'Found with FFprobe' : !f.ffmpeg.path ? 'FFmpeg not found' : 'FFprobe not found');
+}
+
 onShellMounted(() => {
   const host = document.querySelector<HTMLElement>('.ui-home-page[data-view="models"] .ui-models');
   if (!host) return;
@@ -76,18 +95,31 @@ onShellMounted(() => {
   host.prepend(group);
   const onnx = q(group, '[data-tier="onnx"]');
   const torch = q(group, '[data-tier="torch"]');
+  const video = q(group, '[data-tier="ffmpeg"]');
+  let found: Ffmpeg | null = null;
 
   const paint = (): void => {
     if (!report) return;
     paintOnnx(onnx, report);
     paintTorch(torch, report);
-    const ready = Number(report.onnx.present) + Number(report.torch.present && install.status !== 'installing');
-    setText(q(group, '.ui-models-count'), `${ready} of 2 ready`);
+    if (found) paintFfmpeg(video, found);
+    const ready = Number(report.onnx.present) + Number(report.torch.present && install.status !== 'installing') + Number(Boolean(found?.ffmpeg.path && found.ffprobe.path));
+    setText(q(group, '.ui-models-count'), `${ready} of 3 ready`);
   };
+
+  const look = (): Promise<void> => depthApi.ffmpeg().then((f) => { found = f; paint(); }).catch(() => undefined);
 
   const load = (fresh = false): void => {
     void depthApi.runtime(fresh).then((r) => { report = r; paint(); }).catch(() => undefined);
+    void look();
   };
+
+  video.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act="look"]');
+    if (!button) return;
+    setDisabled(button, true);
+    void look().finally(() => setDisabled(button, false));
+  });
 
   torch.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');

@@ -103,6 +103,7 @@ export const depthApi = {
   runtime: (fresh = false): Promise<RuntimeReport> => run('depth.runtime', { fresh }),
   runtimeInstall: (build: 'default' | 'cpu'): Promise<{ status: string }> => run('runtime.install', { build }),
   runtimeCancel: (): Promise<unknown> => run('runtime.cancel'),
+  ffmpeg: (): Promise<{ ffmpeg: { path: string | null; version: string }; ffprobe: { path: string | null; version: string }; install: string }> => run('video.ffmpeg'),
   colourMaps: async (): Promise<ColourMap[]> => (await run<{ maps: ColourMap[] }>('depth.colour_maps')).maps,
   depthRun: (params: Record<string, unknown>): Promise<{ job: string }> => run('depth.run', params),
   depthStop: (): Promise<unknown> => run('depth.stop'),

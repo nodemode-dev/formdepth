@@ -14,6 +14,10 @@ The list is rebuilt only when its key changes, so no option is replaced while th
 
 An installed model whose runtime is missing read plain Installed, the same as one ready to run. Its state line now says it needs PyTorch and where that is installed, on the one line the state already takes, so the card keeps its height.
 
+## FFmpeg has a card beside the runtimes · 0.8.0 (src/ui/runtime-card.ts, src/io/depth-api.ts, src/styles/models.css)
+
+The window said nothing about FFmpeg until a video failed to open, and then only in the status line for six seconds. It is the third thing a first run may lack, so it gets a card in the Model runtime group: its version and path when `video.ffmpeg` finds it with FFprobe, otherwise this system's install line (from the engine, so it matches the refusal's) and Look again, which asks the engine afresh; since the finder runs on every ask and knows the package managers' folders, no restart is needed. The button sits in the cell the PyTorch card's Install takes, so the three foots line up. The group counts three. Checked under 4x CPU and a slow network: the three cards share one row at 1440 wide, and nothing shifts.
+
 ## The run bar knows a model that needs PyTorch · 0.8.0 (src/ui/run-bar.ts, src/ui/model-store.ts, src/io/depth-api.ts)
 
 A downloaded Depth Anything 3 in an installed app without PyTorch used to be offered in the run bar like any other, and Make depth ended in a refusal in the status line that clears after six seconds. The entry's `runtimeReady` (0.8.0, from the engine) now adds "(needs PyTorch)" to the model's name in the list, and starting a run with it says so and opens the Models page, where the Model runtime group installs it, instead of sending a run the engine will refuse. The model is still listed and chosen as before, so a person who installs PyTorch next does not have to pick it again. The store reloads the list when a `runtime` event ends (installed, failed or cancelled), so the label goes away the moment PyTorch is in.
