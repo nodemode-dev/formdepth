@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## A model card says when it waits for PyTorch · 0.8.0 (src/ui/models-page.ts)
+
+An installed model whose runtime is missing read plain Installed, the same as one ready to run. Its state line now says it needs PyTorch and where that is installed, on the one line the state already takes, so the card keeps its height.
+
 ## The run bar knows a model that needs PyTorch · 0.8.0 (src/ui/run-bar.ts, src/ui/model-store.ts, src/io/depth-api.ts)
 
 A downloaded Depth Anything 3 in an installed app without PyTorch used to be offered in the run bar like any other, and Make depth ended in a refusal in the status line that clears after six seconds. The entry's `runtimeReady` (0.8.0, from the engine) now adds "(needs PyTorch)" to the model's name in the list, and starting a run with it says so and opens the Models page, where the Model runtime group installs it, instead of sending a run the engine will refuse. The model is still listed and chosen as before, so a person who installs PyTorch next does not have to pick it again. The store reloads the list when a `runtime` event ends (installed, failed or cancelled), so the label goes away the moment PyTorch is in.
