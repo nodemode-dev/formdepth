@@ -58,6 +58,7 @@ PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm 
   --add-data "$src/backend/app/geometry/shims${sep}app/geometry/shims" --add-data "$src/integrations${sep}integrations" \
   --add-data "$src/docs${sep}docs_bundle/docs" --add-data "$src/CHANGELOG.md${sep}docs_bundle" \
   --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn \
+  --exclude-module torch --exclude-module torchvision --exclude-module scipy \
   ${extra[@]+"${extra[@]}"} \
   "$src/backend/formdepth_engine.py"
 out="$FORMDEPTH_ROOT/src-tauri/engine"

@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The freeze leaves PyTorch out, whatever the venv holds · 0.8.0 (freeze_backend, freeze_backend.bat)
+
+With the ONNX tier installed, PyInstaller follows the engine's imports into numpy, Pillow, OpenCV, matplotlib and ONNX Runtime by itself (checked: the frozen engine of a fresh clone made a V2 Small depth map, an EXR and a viridis colour map). It would follow them into PyTorch too on a developer's machine where `install-ml --torch` ran, and the bundle would carry a gigabyte or more and a CUDA build that fits only that machine. `torch`, `torchvision` and `scipy` (the torch tier's three large packages) are excluded by name, so a release built anywhere carries the same engine; an installed app gets them from its runtime folder. Every module of `app` still imports with them absent, because the runners import PyTorch inside their functions, which the selfcheck's module walk proves on each freeze. The engine grows from 73 MB to 337 MB, 152 MB of it OpenCV and its libraries, as FormVis's does.
+
 ## install-desktop.bat installs it too · 0.8.0 (install_desktop.bat)
 
 The Windows twin had the same gap. formcompiler's entry runs the bash launcher in Git Bash (`windows_shell: "bash"`), but an owner may switch it to `cmd`, and the two must make the same engine, so the twin installs `requirements-ml.txt` at the same point and stops at a failure as the rest of the script does.
