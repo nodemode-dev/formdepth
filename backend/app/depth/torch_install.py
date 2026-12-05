@@ -22,6 +22,8 @@ PLACES = (
     "/Library/Frameworks/Python.framework/Versions/{want}/bin",
 )
 
+HIDDEN = {"creationflags": 0x08000000} if sys.platform.startswith("win") else {}
+
 _lock = threading.Lock()
 _job: dict = {}
 
@@ -58,7 +60,7 @@ def _env() -> dict:
 
 def _version_of(command: list[str]) -> str:
     try:
-        answer = subprocess.run([*command, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], capture_output=True, text=True, timeout=20, env=_env())
+        answer = subprocess.run([*command, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], capture_output=True, text=True, timeout=20, env=_env(), **HIDDEN)
     except (OSError, subprocess.SubprocessError):
         return ""
     return answer.stdout.strip() if answer.returncode == 0 else ""
@@ -89,7 +91,7 @@ def _target_python() -> Path:
 
 
 def _run(command: list[str], stop: threading.Event, step: str) -> None:
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=_env())
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=_env(), **HIDDEN)
     _job["process"] = process
     tail: list[str] = []
     for line in process.stdout:
