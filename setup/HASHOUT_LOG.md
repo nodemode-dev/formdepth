@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The driving pack reads ready from the first call · 0.8.0 (../skills/formdepth-driving/sub-skills/connect-and-status and the mirrors)
+
+`formdepth_status` carries `ready` from 0.8.0, so the connect sub-skill says what each field means and what to do on a fresh install: offer V2 Small, which runs on what every FormDepth carries; a model installed but not runnable waits for PyTorch; video waits for FFmpeg. That keeps an agent from starting a run it will see refused.
+
 ## The driving pack installs PyTorch the way the window does · 0.8.0 (../skills/formdepth-driving/sub-skills/depth-and-models, the mirrors, the command reference, ../agents/manifest.json)
 
 The depth sub-skill told an agent that a missing runtime is installed by the person from a terminal and that it does not install it. With `runtime.install` that is wrong in both halves: an installed app has no terminal step, and the agent may ask for the install, which the person answers in the window every time. The sub-skill now names `needs` and `runtimeReady`, says to give the size and ask for the build before calling, how often to poll and what a missing Python means, and the `runtime_missing` row points at the tool. `agents sync` regenerated the command reference and the manifest for the two new commands; the mirrors follow.
