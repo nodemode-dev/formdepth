@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The driving pack installs PyTorch the way the window does · 0.8.0 (../skills/formdepth-driving/sub-skills/depth-and-models, the mirrors, the command reference, ../agents/manifest.json)
+
+The depth sub-skill told an agent that a missing runtime is installed by the person from a terminal and that it does not install it. With `runtime.install` that is wrong in both halves: an installed app has no terminal step, and the agent may ask for the install, which the person answers in the window every time. The sub-skill now names `needs` and `runtimeReady`, says to give the size and ask for the build before calling, how often to poll and what a missing Python means, and the `runtime_missing` row points at the tool. `agents sync` regenerated the command reference and the manifest for the two new commands; the mirrors follow.
+
 ## The freeze reads FormDepth's own hook folder · 0.8.0 (freeze_backend, freeze_backend.bat)
 
 `--additional-hooks-dir backend/freeze_hooks` gives PyInstaller `hook-app.py`, which makes the bundle whole for whatever the runtime folder brings in (the standard library, and the engine's packages complete); why is in the engine's HASHOUT_LOG. A hook rather than a list on the command line, because the list runs to two thousand modules, past what `cmd` takes on one line, and because the hook works the list out from the venv being frozen, so both scripts stay one line each.

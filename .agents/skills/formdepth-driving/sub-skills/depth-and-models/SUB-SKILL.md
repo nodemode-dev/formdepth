@@ -1,6 +1,6 @@
 ---
 name: depth-and-models
-description: Lists, downloads and removes FormDepth's depth models, adds pictures to its project, makes depth maps and exports them through MCP or the command line. Use for model.*, project.*, depth.*, export.result, cli depth run, and the refusals licence_not_accepted, model_not_installed, runtime_missing and flat_map.
+description: Lists, downloads and removes FormDepth's depth models, adds pictures to its project, makes depth maps and exports them through MCP or the command line. Use for model.*, runtime.*, project.*, depth.*, export.result, cli depth run, and the refusals licence_not_accepted, model_not_installed, runtime_missing and flat_map.
 ---
 
 # Depth and models
@@ -9,7 +9,7 @@ Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Ev
 
 ## Models
 
-`formdepth_model_list` (read only) gives each model: `id`, `title`, `group` (`free` or `choice`), `licence`, `size`, `repo` and `revision`, `task` (`depth` or `mask`), `videoOnly`, `geometry`, and its state here: `installed`, `have`, `accepted`, `downloading`. Take the ids from it; the list below is a guide.
+`formdepth_model_list` (read only) gives each model: `id`, `title`, `group` (`free` or `choice`), `licence`, `size`, `repo` and `revision`, `task` (`depth` or `mask`), `videoOnly`, `geometry`, and its state here: `installed`, `have`, `accepted`, `downloading`, plus `needs` (`onnx` or `torch`) and `runtimeReady`. Take the ids from it; the list below is a guide.
 
 | Group | Models | What you may do |
 | --- | --- | --- |
@@ -18,7 +18,8 @@ Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Ev
 
 - `formdepth_model_download {id}` is asked of the person every time, then answers at once with `downloading`; the window shows progress. Poll `formdepth_model_get {id}` for `installed`, no more than every few seconds. Large models are gigabytes: say the size before you start.
 - `formdepth_model_cancel {id}` keeps what arrived; the next download continues. `formdepth_model_remove {id}` deletes the files.
-- V2 Small and the SAM 2.1 picture models need ONNX Runtime; every other model needs PyTorch (MoGe-2 also SciPy). `formdepth_depth_runtime` says what the engine has. A missing runtime is installed by the person from a terminal (`./formdepth install-ml`, with `--torch` for PyTorch); you do not install it.
+- V2 Small and the SAM 2.1 picture models need ONNX Runtime, which every installed FormDepth carries; every other model needs PyTorch (MoGe-2 also SciPy). `formdepth_depth_runtime` says what the engine has, and `runtimeReady` on a model says whether it can run now.
+- PyTorch is a separate install of about 1 GB on CPU (more with CUDA): `formdepth_runtime_install {build}` is asked of the person every time, then answers `installing`; `build` is `default` or `cpu` (the small CPU-only build on Linux and Windows). Say the size and ask which build before you call it. Poll `formdepth_depth_runtime {fresh: true}` no more than every 15 seconds; `torch.installing` is true while it runs and `torch.present` true when done, with no restart. In an installed app it needs a Python of the engine's version on the computer (`python` in the report); when the install fails for want of one, tell the person which version to install. `formdepth_runtime_cancel` stops it.
 
 ## Pictures and depth
 
@@ -36,7 +37,7 @@ Without the engine, the command line does a whole run in one step and writes bes
 | --- | --- | --- |
 | `licence_not_accepted` | a your-choice model whose licence the person has not accepted | tell the person; offer a free model instead |
 | `model_not_installed` | the model is not downloaded | `formdepth_model_download`, with the person's approval |
-| `runtime_missing` | ONNX Runtime or PyTorch is not installed in the engine | give the person the install line from the message |
+| `runtime_missing` | ONNX Runtime or PyTorch is not installed in the engine | for PyTorch, offer `formdepth_runtime_install`; otherwise give the person the step from the message |
 | `flat_map` | the picture has one value everywhere | skip it; the rest of a batch goes on |
 
 ## Traps
