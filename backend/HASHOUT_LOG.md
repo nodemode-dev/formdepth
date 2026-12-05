@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The frozen selfcheck fails without the model runtime · 0.8.0 (formdepth_engine.py)
+
+The 0.7.0 freeze of a release passed its selfcheck with no numpy, OpenCV or ONNX Runtime inside, because the check imported the engine's modules and every runner imports its packages inside its functions. A frozen engine now imports the five packages of the ONNX tier and reports `runtime` as missing, naming each one and why, so `freeze_backend` and formcompiler's build stop at the freeze rather than in a person's hands. Importing rather than looking for the module proves the native libraries load. A checkout's selfcheck skips it, as it skips the window and the packs, because a checkout may run without the tier until `install-ml`.
+
 ## view on the command line · 0.7.0 (app/automation/cli.py)
 
 The plan's rule is one operation on every surface. Looking had a route for the window and `formdepth_view` for agents but nothing for a script, so `./formdepth cli view ITEM` writes the same image `formdepth_view` returns (same kinds, frame and side, through `views.render`) to `--out`, or to `ITEM_KIND.png` or `.jpg` in the caller's folder, and prints what it wrote. A refusal (no such result, no normal map yet) exits 1 with the sentence; bad usage exits 2, like every CLI command. It reads the data folder directly, so it works with or without the engine.
