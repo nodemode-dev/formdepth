@@ -72,6 +72,10 @@ def _version(name: str) -> str:
 
 
 def _torch() -> dict:
+    from app.depth import torch_install
+
+    if torch_install.running():
+        return {"present": False, "installing": True}
     if not _has("torch"):
         return {"present": False}
     try:
