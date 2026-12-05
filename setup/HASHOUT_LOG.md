@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The engine's Python is the one the machine puts first · 0.8.0 (lib.sh)
+
+`app_python` tried `python3.14`, `python3.13` and `python3.12` before `python3`, so on a build runner where `actions/setup-python` puts the registry's Python (3.12 in `apps/formdepth.json`) first on the PATH as `python3`, any newer Python the image also carries (Homebrew's on macOS runners) won, and the release's engine was frozen with a Python nobody chose. Since 0.8.0 that version matters to the person: an installed app's PyTorch folder must be made with the engine's own Python, and the Model runtime card names it. `python3` now comes first when it is 3.12 or newer, then the newest versioned name, so a runner gets the toolchain's Python and a Mac whose `python3` is the system's 3.9 still finds a newer one. The venv is made once, so an existing checkout keeps its venv.
+
 ## The driving pack reads ready from the first call · 0.8.0 (../skills/formdepth-driving/sub-skills/connect-and-status and the mirrors)
 
 `formdepth_status` carries `ready` from 0.8.0, so the connect sub-skill says what each field means and what to do on a fresh install: offer V2 Small, which runs on what every FormDepth carries; a model installed but not runnable waits for PyTorch; video waits for FFmpeg. That keeps an agent from starting a run it will see refused.
