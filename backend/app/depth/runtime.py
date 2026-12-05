@@ -111,7 +111,10 @@ def report(fresh: bool = False) -> dict:
                     "imaging": {name: _has(name) for name in ("numpy", "PIL", "cv2", "matplotlib")},
                     "video_masks": {name: _has(name) for name in SAM_TORCH},
                     "geometry": {name: _has(name) for name in GEOMETRY},
-                    "install": INSTALL,
+                    "install": INSTALL if not frozen() else "",
+                    "how": how(True),
+                    "frozen": frozen(),
+                    "python": python_wanted(),
                 }
             )
         return dict(_seen)
@@ -128,11 +131,19 @@ def ready(runner: str) -> bool:
     return bool(seen[RUNNERS[runner]]["present"])
 
 
+def how(torch: bool) -> str:
+    if not frozen():
+        return "Run %s%s, then restart FormDepth." % (INSTALL, " --torch" if torch else "")
+    if torch:
+        return "Install it from the Models page (Model runtime, Install PyTorch), or with the runtime.install command; FormDepth uses it as soon as it is in, with no restart."
+    return "This copy of FormDepth was built without its model runtime, which every release carries; install FormDepth again from its release."
+
+
 def missing(runner: str) -> str:
     if RUNNERS[runner] == "onnx":
-        return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. Run %s, then restart FormDepth." % INSTALL
+        return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. " + how(False)
     if runner == "sam-torch":
-        return "runtime_missing: video masks need PyTorch, Hydra and iopath, which are not all installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
+        return "runtime_missing: video masks need PyTorch, Hydra and iopath, which are not all installed in FormDepth's engine. " + how(True)
     if runner == "moge":
-        return "runtime_missing: MoGe-2 needs PyTorch and SciPy, which are not both installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
-    return "runtime_missing: this model needs PyTorch and the imaging packages, which are not installed in FormDepth's engine. Run %s --torch, then restart FormDepth." % INSTALL
+        return "runtime_missing: MoGe-2 needs PyTorch and SciPy, which are not both installed in FormDepth's engine. " + how(True)
+    return "runtime_missing: this model needs PyTorch and the imaging packages, which are not installed in FormDepth's engine. " + how(True)
