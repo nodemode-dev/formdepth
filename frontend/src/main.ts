@@ -2,6 +2,7 @@ import { startApp } from './app';
 import './ui/themes';
 import './ui/home';
 import './ui/models-page';
+import './ui/runtime-card';
 import './ui/manual-page';
 import './ui/preferences';
 import './ui/topbar';

@@ -33,3 +33,5 @@
 .ui-model-actions > [data-act="download"], .ui-model-actions > [data-act="cancel"] { grid-area: 1 / 2; justify-content: center; }
 .ui-model-actions > [hidden] { display: none; }
 .ui-model-actions > .is-gone { visibility: hidden; }
+.ui-runtime .ui-model-actions > [data-act="install"], .ui-runtime .ui-model-actions > [data-act="cancel"] { grid-area: 1 / 2; justify-content: center; }
+.ui-runtime-build { min-width: 0; height: var(--ctl-sm); font-size: var(--fs-11); }
