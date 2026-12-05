@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The video run knows a model that needs PyTorch too · 0.8.0 (src/ui/video-panels.ts)
+
+Video's Run depth panel keeps its own model list (Video Depth Anything included), so it gets the run bar's two changes: "(needs PyTorch)" on a model whose runtime is missing, with the mark in the list's key, and a start with such a model that says so and opens the Models page rather than queueing a run the engine refuses. Video is where it matters most, since Video Depth Anything always needs PyTorch.
+
 ## The run bar's list is rebuilt when a model's runtime changes · 0.8.0 (src/ui/run-bar.ts)
 
 The list is rebuilt only when its key changes, so no option is replaced while the person looks at it, and the key was the model ids alone: after PyTorch went in, "(needs PyTorch)" stayed on every name until a model was added or removed. The key now carries a mark for each model waiting on its runtime, so the list is rebuilt exactly when a label would change, and still never otherwise.
