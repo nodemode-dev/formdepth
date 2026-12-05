@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-eef0f4?style=flat-square">
+  <img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -40,9 +40,11 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-## What works in 0.7.0
+## What works in 0.8.0
 
-0.7.0 hands the whole app to agents, with you in charge. Every operation is an MCP tool named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), for Claude Code, Codex, Cursor and Antigravity in the agent dock, from `./formdepth claude` and the others, or registered once with `./formdepth agents install`. Reads go through; every change waits for your answer in the window; a model download and a send to Blender, FormSculpt, FormVis or FormVFX are asked every time, even after you allowed an agent. Agents can look at what they make with `formdepth_view` (a picture, depth map, normal map, mask or overlay as an image, also `./formdepth cli view`), read the manual and the skill packs as MCP resources, and start from three prompts (Picture to Blender, Mask the subject, Check a depth map). A third skill pack, `formdepth-blender`, covers the Blender and FormSculpt hand-offs, and all three pass god-tier-skill-creator's gates, which `agents check` now enforces. The manual is inside the window too: Home's Manual page (F1), with What changed and Releasing beside it.
+0.8.0 makes FormDepth ready to install. Every installer now carries ONNX Runtime, so a first depth map needs only Depth Anything V2 Small's download, and the Models page opens with Model runtime: ONNX Runtime, PyTorch, which you install from there (Standard or CPU only) with no restart, and FFmpeg, with the line that installs it and Look again. A model waiting for PyTorch says so, and agents see it all in `formdepth_status` and install PyTorch with `formdepth_runtime_install`, asked every time. Its registry entry is proposed to formcompiler.
+
+0.7.0 handed the whole app to agents, with you in charge. Every operation is an MCP tool named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), for Claude Code, Codex, Cursor and Antigravity in the agent dock, from `./formdepth claude` and the others, or registered once with `./formdepth agents install`. Reads go through; every change waits for your answer in the window; a model download and a send to Blender, FormSculpt, FormVis or FormVFX are asked every time, even after you allowed an agent. Agents can look at what they make with `formdepth_view` (a picture, depth map, normal map, mask or overlay as an image, also `./formdepth cli view`), read the manual and the skill packs as MCP resources, and start from three prompts (Picture to Blender, Mask the subject, Check a depth map). A third skill pack, `formdepth-blender`, covers the Blender and FormSculpt hand-offs, and all three pass god-tier-skill-creator's gates, which `agents check` now enforces. The manual is inside the window too: Home's Manual page (F1), with What changed and Releasing beside it.
 
 ## 0.6.0
 
@@ -144,7 +146,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.7.0, pre-release and in development. It is made to run from source on macOS, Linux and Windows; desktop builds come from formcompiler once the app is in its registry. Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
+0.8.0, pre-release and ready for its first build. It runs from source on macOS, Linux and Windows; desktop builds come from formcompiler once the entry proposed there is merged (the Linux bundles were built and run here from a fresh clone; macOS and Windows not yet). Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
 
 ## Licensing
 
