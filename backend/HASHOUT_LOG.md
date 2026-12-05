@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## An installed engine reads PyTorch from a runtime folder in its data · 0.8.0 (app/depth/runtime.py)
+
+PyTorch cannot be frozen into a release (a gigabyte, and a CUDA build that fits one machine) and an installed app has no venv to `pip install` into, so the torch tier of an installed FormDepth lives in `runtime/py3NN` under FormDepth's data folder: a venv made from a Python of the engine's own minor version (`python_wanted`), whose `site-packages` the frozen engine appends to `sys.path`. Appended, not prepended: the packages the engine was frozen with (numpy, Pillow, typing_extensions and the rest) are always the ones imported, so a package the runtime folder brought in a second copy of can never replace the engine's own. The folder name carries the version because a venv's compiled packages fit only the Python they were built for; an engine frozen with a newer Python looks in a new folder and asks again rather than loading the wrong ones. `extend()` runs where every torch path already goes through (`vendor_path`, which the runners call, and a fresh `report`), costs one `is_dir` when there is no folder, and does nothing in a checkout, whose venv already is the place PyTorch goes. `invalidate_caches` lets a folder made while the engine runs be imported without a restart.
+
 ## The frozen selfcheck fails without the model runtime · 0.8.0 (formdepth_engine.py)
 
 The 0.7.0 freeze of a release passed its selfcheck with no numpy, OpenCV or ONNX Runtime inside, because the check imported the engine's modules and every runner imports its packages inside its functions. A frozen engine now imports the five packages of the ONNX tier and reports `runtime` as missing, naming each one and why, so `freeze_backend` and formcompiler's build stop at the freeze rather than in a person's hands. Importing rather than looking for the module proves the native libraries load. A checkout's selfcheck skips it, as it skips the window and the packs, because a checkout may run without the tier until `install-ml`.

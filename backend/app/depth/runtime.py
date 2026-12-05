@@ -13,7 +13,43 @@ _lock = threading.Lock()
 _seen: dict = {}
 
 
+def frozen() -> bool:
+    return bool(getattr(sys, "frozen", False))
+
+
+def python_wanted() -> str:
+    return "%d.%d" % sys.version_info[:2]
+
+
+def folder():
+    return config.data_dir() / "runtime" / ("py" + python_wanted().replace(".", ""))
+
+
+def site_packages(base=None):
+    base = base or folder()
+    if sys.platform.startswith("win"):
+        return base / "Lib" / "site-packages"
+    return base / "lib" / ("python" + python_wanted()) / "site-packages"
+
+
+def extend() -> bool:
+    if not frozen():
+        return False
+    try:
+        found = site_packages()
+    except OSError:
+        return False
+    if not found.is_dir():
+        return False
+    entry = str(found)
+    if entry not in sys.path:
+        sys.path.append(entry)
+        importlib.invalidate_caches()
+    return True
+
+
 def vendor_path() -> None:
+    extend()
     base = getattr(sys, "_MEIPASS", None)
     folder = os.path.join(base, "vendor") if base else str(config.BACKEND_DIR / "vendor")
     if folder not in sys.path:
@@ -66,6 +102,7 @@ def _onnx() -> dict:
 def report(fresh: bool = False) -> dict:
     with _lock:
         if fresh or not _seen:
+            extend()
             _seen.clear()
             _seen.update(
                 {
