@@ -57,7 +57,7 @@ onShellMounted(({ hosts }) => {
     const key = list.map((m) => m.id).join(',');
     if (select.dataset.key !== key) {
       select.dataset.key = key;
-      select.replaceChildren(...list.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.title}${m.metric ? ' (metres)' : ''}`; return o; }));
+      select.replaceChildren(...list.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.title}${m.metric ? ' (metres)' : ''}${m.runtimeReady === false ? ' (needs PyTorch)' : ''}`; return o; }));
     }
     if (list.some((m) => m.id === want)) select.value = want;
     const model = modelStore.find(select.value);
@@ -80,6 +80,11 @@ onShellMounted(({ hosts }) => {
   const start = (items: string): void => {
     const model = select.value;
     if (!model) return;
+    if (modelStore.find(model)?.runtimeReady === false) {
+      noticeError(new Error(`${modelStore.find(model)?.title ?? model} needs PyTorch. Install it under Model runtime on the Models page.`));
+      commands.run('models.open');
+      return;
+    }
     const chosen = formats();
     if (!chosen.length) { noticeError(new Error('Tick at least one file to write.')); return; }
     const params: Record<string, unknown> = { model, items, formats: chosen.join(',') };

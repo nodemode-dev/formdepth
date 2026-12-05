@@ -7,6 +7,7 @@ export interface ModelEntry {
   files: ModelFile[]; summary: string; inputSize: number; metric: boolean; note: string;
   installed: boolean; have: number; folder: string; accepted: boolean; downloading: boolean;
   task?: 'depth' | 'mask'; videoOnly?: boolean; geometry?: boolean;
+  needs?: 'onnx' | 'torch'; runtimeReady?: boolean;
 }
 export interface Camera { fx: number; fy: number; cx: number; cy: number; focalPx: number; fovX: number; fovY: number; width: number; height: number; source: string }
 export interface NormalMapRecord { file: string; style: string; bits: number; source: 'model' | 'depth'; at: string }

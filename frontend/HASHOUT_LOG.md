@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The run bar knows a model that needs PyTorch · 0.8.0 (src/ui/run-bar.ts, src/ui/model-store.ts, src/io/depth-api.ts)
+
+A downloaded Depth Anything 3 in an installed app without PyTorch used to be offered in the run bar like any other, and Make depth ended in a refusal in the status line that clears after six seconds. The entry's `runtimeReady` (0.8.0, from the engine) now adds "(needs PyTorch)" to the model's name in the list, and starting a run with it says so and opens the Models page, where the Model runtime group installs it, instead of sending a run the engine will refuse. The model is still listed and chosen as before, so a person who installs PyTorch next does not have to pick it again. The store reloads the list when a `runtime` event ends (installed, failed or cancelled), so the label goes away the moment PyTorch is in.
+
 ## The colour map filter points at the Models page · 0.8.0 (src/ui/results-side.ts)
 
 When `depth.colour_maps` fails the filter's placeholder named `./formdepth install-ml`, a terminal command an installed app does not have. It now points at the Models page, whose Model runtime group says what is missing and the step that fits where FormDepth runs. A placeholder holds one short line, so the step itself stays on the card.

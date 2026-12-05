@@ -28,6 +28,7 @@ class ModelStore {
       for (const fn of this.progressListeners) fn(id, p);
       if (p.status !== 'downloading') void this.load();
     });
+    live.on('runtime', (msg) => { if (msg.status !== 'installing') void this.load(); });
     live.onState((s) => { if (s === 'open') void this.load(); });
     void this.load();
   }
