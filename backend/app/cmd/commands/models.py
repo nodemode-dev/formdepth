@@ -1,4 +1,5 @@
 from app.cmd.registry import CommandError, Param, command
+from app.depth import runtime
 from app.models import catalogue, download, licences, store
 
 ID = Param("id", "string", "The model's id, as model.list gives it (for example da3-small).", True, 60)
@@ -16,13 +17,15 @@ def _entry(model) -> dict:
     out.update(store.state(model))
     out["accepted"] = licences.accepted(model)
     out["downloading"] = download.running(model.id)
+    out["runtimeReady"] = runtime.ready(model.runner)
+    out["needs"] = "onnx" if runtime.RUNNERS[model.runner] == "onnx" else "torch"
     return out
 
 
 @command(
     "model.list",
     "List Models",
-    "List every model in the catalogue with its licence, its group (free to use or your choice), its size, whether its licence is accepted and whether it is installed.",
+    "List every model in the catalogue with its licence, its group (free to use or your choice), its size, whether its licence is accepted, whether it is installed, which runtime it needs (onnx or torch) and whether that runtime is ready (runtimeReady; when false, runtime.install adds PyTorch).",
     read_only=True,
 )
 def list_models(doc) -> dict:
