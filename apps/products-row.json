@@ -2,7 +2,7 @@
   "id": "formdepth",
   "name": "FormDepth",
   "group": "other",
-  "status": "in-development",
+  "status": "available",
   "kind": "depth",
   "summary": "Depth maps, masks and 3D from pictures and video, made on your own computer.",
   "identifier": "ai.nodemode.formdepth",
