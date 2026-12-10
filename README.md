@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-eef0f4?style=flat-square">
+  <img alt="version 0.8.1" src="https://img.shields.io/badge/version-0.8.1-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
@@ -56,7 +56,9 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
 
 The pictures are scikit-image's sample photographs: NASA's astronaut portrait and SpaceX's Falcon 9 launch (both public domain), and the coffee cup and the cat Chelsea (CC0), run through FormDepth 0.8.1 with Depth Anything V2 Small.
 
-## What works in 0.8.0
+## What works in 0.8.1
+
+0.8.1 is the first public release, with the owner's icon in place of the stand-in and the agent keys and folder of the MCP fixes. It carries 0.8.0, which was never published on its own.
 
 0.8.0 makes FormDepth ready to install. Every installer now carries ONNX Runtime, so a first depth map needs only Depth Anything V2 Small's download, and the Models page opens with Model runtime: ONNX Runtime, PyTorch, which you install from there (Standard or CPU only) with no restart, and FFmpeg, with the line that installs it and Look again. A model waiting for PyTorch says so, and agents see it all in `formdepth_status` and install PyTorch with `formdepth_runtime_install`, asked every time. Its registry entry is proposed to formcompiler.
 
@@ -93,7 +95,8 @@ Masks, geometry and the other apps arrive in the versions that follow:
 | 0.5.0 | SAM 2.1 masks on pictures and through video, masked depth, video and 3D, mattes for FormVFX, Video Depth Anything |
 | 0.6.0 | MoGe-2 geometry and normals, cameras and normal maps, textured meshes, the Blender add-on, the FormSculpt and FormVis hand-offs |
 | 0.7.0 | every operation as a `formdepth_` MCP tool with consent, asked every time for downloads and sends, `formdepth_view`, resources and prompts, three skill packs, the manual inside the window |
-| 0.8.0 | release readiness: every installer carries ONNX Runtime, PyTorch installed from the Models page, the Model runtime and FFmpeg cards, the formcompiler entry (this version) |
+| 0.8.0 | release readiness: every installer carries ONNX Runtime, PyTorch installed from the Models page, the Model runtime and FFmpeg cards, the formcompiler entry |
+| 0.8.1 | the owner's icon, the agent key and agent folder, and the first public release (this version) |
 
 ## Quick start
 
@@ -162,7 +165,7 @@ Read [CLAUDE.md](CLAUDE.md) before changing anything; its laws bind people and a
 
 ## Status
 
-0.8.0, pre-release and ready for its first build. It runs from source on macOS, Linux and Windows; desktop builds come from formcompiler once the entry proposed there is merged (the Linux bundles were built and run here from a fresh clone; macOS and Windows not yet). Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
+0.8.1, the first public release. It runs from source on macOS, Linux and Windows, and desktop builds come from formcompiler (the Linux bundles were built and run from a fresh clone at 0.8.0; macOS and Windows are built by formcompiler). Releases are made by the family's compiler from [`apps/formdepth.json`](apps/formdepth.json), never by this repository.
 
 ## Licensing
 
