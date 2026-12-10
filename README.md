@@ -54,7 +54,7 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
   </tr>
 </table>
 
-The pictures are scikit-image's sample photographs: NASA's astronaut portrait and rocket launch (public domain), and the coffee cup and the cat Chelsea (CC0), run through FormDepth 0.8.1 with Depth Anything V2 Small.
+The pictures are scikit-image's sample photographs: NASA's astronaut portrait and SpaceX's Falcon 9 launch (both public domain), and the coffee cup and the cat Chelsea (CC0), run through FormDepth 0.8.1 with Depth Anything V2 Small.
 
 ## What works in 0.8.0
 
