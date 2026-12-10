@@ -79,6 +79,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | --- | --- | --- |
 | fastapi 0.141.1 (with starlette and pydantic) | MIT (fastapi, pydantic), BSD-3-Clause (starlette) | `backend/requirements.txt` |
 | uvicorn 0.53.0 with its standard extra (uvloop, httptools, watchfiles, websockets, python-dotenv, PyYAML) | BSD-3-Clause (uvicorn, websockets, python-dotenv), MIT OR Apache-2.0 (uvloop), MIT (httptools, watchfiles, PyYAML) | `backend/requirements.txt` |
+| pytest 9.2.0 and httpx 0.29.0 (with httpcore, iniconfig, pluggy, packaging), for the check workflow's tests only, never in a build | MIT (pytest, iniconfig, pluggy); BSD-3-Clause (httpx, httpcore); Apache-2.0 OR BSD-2-Clause (packaging) | `backend/requirements-dev.txt` |
 | ptyprocess 0.7.0 | ISC; pure Python, the agent dock's pseudo-terminals on macOS and Linux | `backend/requirements.txt` (macOS and Linux only) |
 | pywinpty 3.0.5 | MIT; the agent dock's pseudo-terminals on Windows | `backend/requirements.txt` (Windows only) |
 | numpy 2.5.3, pillow 13.0.0, opencv-python-headless 5.0.0.93, matplotlib 3.11.2, onnxruntime 1.31.0 | BSD-3-Clause, MIT-CMU (HPND), Apache-2.0 (its Linux and Windows wheels carry FFmpeg as separate LGPL-2.1 libraries; the macOS release builds OpenCV from source without FFmpeg), Matplotlib License (PSF-based), MIT | `backend/requirements-ml.txt`: in a checkout installed by `install-ml`; in every desktop release, inside the frozen engine (`install-desktop` installs it before the freeze) |

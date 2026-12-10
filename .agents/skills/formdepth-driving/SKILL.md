@@ -40,8 +40,9 @@ FormDepth makes depth maps from pictures and videos on the person's computer, wi
 | `formdepth_status` | What this FormDepth is and the state it is in. Read only; call it first. |
 | `formdepth_list_commands` | The command catalogue: name, title, summary, typed parameters, read-only flag, whether it asks every time, and its `formdepth_` tool. Read only. |
 | `formdepth_view` | A picture, depth map, normal map, mask or mask overlay as an image, 768 pixels on the longer side by default. Read only. |
-| `formdepth_get_doc` | The notes and the revision. Read only. |
-| `formdepth_execute` | Runs any command by name: `{command: "depth.run", params: {model: "dav2-small"}}`. |
+| `formdepth_get_doc` | The short notes list kept beside the project and the revision (not the depth work; `formdepth_project_list` reads that). Read only. |
+| `formdepth_folders` | The agent folder: the only place you may read pictures and videos from (`project.add`, `video.probe`) and write exports into, each into a new or empty folder. Read only. |
+| `formdepth_execute` | Runs any command by name: `{command: "depth.run", params: {model: "dav2-small"}}`. Its question offers Deny and Allow once only; prefer the command's own tool. |
 | `formdepth_undo`, `formdepth_redo` | Take back or put back note changes, one step per command; optional `steps`. |
 | `formdepth_[group]_[command]` | One tool per command, its parameters as the schema: `formdepth_project_add`, `formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender` and the rest. |
 

@@ -8,7 +8,8 @@ if not exist venv\Scripts\activate.bat ( echo [formdepth] engine venv missing, r
 call venv\Scripts\activate.bat
 if not defined FORMDEPTH_PORT set "FORMDEPTH_PORT=8294"
 python -c "import socket; socket.socket().bind(('127.0.0.1', int('%FORMDEPTH_PORT%')))" 2>nul || goto :taken
-echo [formdepth] serving http://127.0.0.1:%FORMDEPTH_PORT%
+for /f %%i in ('python -c "import secrets; print(secrets.token_hex(24))"') do set "FORMDEPTH_WINDOW_CLAIM=%%i"
+echo [formdepth] open the window at http://127.0.0.1:%FORMDEPTH_PORT%/#claim=%FORMDEPTH_WINDOW_CLAIM% (once; it keeps its key on reload)
 python -m uvicorn app.main:app --host 127.0.0.1 --port %FORMDEPTH_PORT%
 exit /b %ERRORLEVEL%
 :taken

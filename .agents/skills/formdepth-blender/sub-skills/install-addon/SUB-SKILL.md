@@ -23,7 +23,7 @@ The add-on ships with FormDepth; it is never downloaded from anywhere else.
 
 ## Connect
 
-The add-on finds FormDepth through FormDepth's data folder, where a running FormDepth keeps `engine.json` (its address) and `session.token` (its window key). Nothing is typed in when the folder is the default:
+The add-on finds FormDepth through FormDepth's data folder, where a running FormDepth keeps `engine.json` (its address) and `agent.token` (its agent key, good for `/mcp` only). Nothing is typed in when the folder is the default:
 
 | System | Default data folder |
 | --- | --- |
@@ -37,7 +37,7 @@ When FormDepth runs with `FORMDEPTH_DATA_DIR`, as a portable build, or from a ch
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| FormDepth data folder | empty (the default above) | where to find `engine.json` and `session.token` |
+| FormDepth data folder | empty (the default above) | where to find `engine.json` and `agent.token` |
 | Match render size | on | sets the scene's render size to the picture's so the camera frames it as taken |
 | Point size | 2 mm | the radius of each point of a point cloud |
 | Interval | 1.5 s | how often Live asks for a new send |

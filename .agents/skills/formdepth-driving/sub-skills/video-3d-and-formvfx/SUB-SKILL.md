@@ -51,6 +51,6 @@ FormDepth finds FormVFX through `FORMVFX_URL`, its `engine.json`, then port 8250
 
 ## Traps
 
-- Every export writes into a folder the person can see; name it before you write, and never into the project's own folders.
+- Every export writes into a new or empty folder inside the agent folder `formdepth_folders` names, given as a full path; anywhere else, or a folder that already holds files, is refused before the person is asked. Say where the files are when you are done.
 - A colour map file is for looking at, not for measuring: send or export `png16`, `tiff32` or `exr` when the numbers matter.
 - The window's 3D view is built from the 8-bit preview for speed; the exported file uses the 16-bit values.

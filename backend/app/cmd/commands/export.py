@@ -17,6 +17,9 @@ from app.project.store import project
     ),
 )
 def export_result(doc, item: str, folder: str, result: str = "", preview: bool = False) -> dict:
+    target = Path(folder.strip()).expanduser()
+    if not folder.strip() or not target.is_absolute():
+        raise CommandError("The folder to copy into must be a full path, such as one the folder picker gives.")
     snapshot = project().snapshot()
     if not any(i["id"] == item for i in snapshot["items"]):
         raise CommandError("There is no item %s. project.list gives every id." % item)
@@ -24,7 +27,6 @@ def export_result(doc, item: str, folder: str, result: str = "", preview: bool =
     chosen = [r for r in made if not result or r["id"] == result.strip()]
     if not chosen:
         raise CommandError("Item %s has no result %s. depth.run makes one." % (item, result or "yet"))
-    target = Path(folder).expanduser()
     try:
         target.mkdir(parents=True, exist_ok=True)
     except OSError as exc:

@@ -78,7 +78,9 @@ def export(item_id: str, result_id: str, folder: str, kind: str, settings: adjus
     entry, found = _result(item_id, result_id)
     frames = range(int(found["first"]), int(found["last"]) + 1)
     cut = _masked(item_id, mask, mask_mode, fit, frames)
-    target = Path(folder).expanduser()
+    target = Path(folder.strip()).expanduser()
+    if not folder.strip() or not target.is_absolute():
+        raise ValueError("The folder to export into must be a full path, such as one the folder picker gives.")
     target.mkdir(parents=True, exist_ok=True)
     stem = "%s_%s" % (Path(entry["name"]).stem or item_id, result_id.replace("@", "-"))
     if cut is not None:

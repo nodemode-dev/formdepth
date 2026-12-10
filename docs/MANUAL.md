@@ -148,10 +148,13 @@ What an agent may do without you:
 | It wants to | You see |
 | --- | --- |
 | read the project, look at a picture, map or mask, read the manual | nothing; reading never asks |
-| make depth, a mask, an export or a mesh, add or remove items | a box in the middle of the window: Deny, Allow once or Always allow (for that agent, or every agent) |
+| make depth, a mask, an export or a mesh, add or remove items | a box in the middle of the window with every argument of the call: Deny, Allow once or Always allow (that tool only, for every outside agent, until you choose Ask me each time) |
+| run a command by name (`formdepth_execute`) | the same box, with Deny and Allow once only |
 | download a model, or send to Blender, FormSculpt, FormVis or FormVFX | the same box every time, with Deny and Allow once only, even after Always allow |
 
-A dock tab acts without the box for ordinary changes, since you started it beside the window, but downloads and sends still ask. Outside agents in the menu changes the standing choice (ask, allowed, blocked); blocked refuses every change at once. When the window is closed, an outside agent can read but nothing it asks to change goes through.
+A question waits 90 seconds, and at most four wait at once. A dock tab acts without the box for ordinary changes, since you started it beside the window, but downloads and sends still ask. Outside agents in the menu changes the standing choice (ask, allowed, blocked); blocked refuses every change at once. When the window is closed, an outside agent can read but nothing it asks to change goes through. Only this window answers: agents get their own key, which reaches the MCP server and nothing else.
+
+An outside agent reads pictures and videos, and writes exports, only in the agent folder (`agent-output` in FormDepth's data folder, private to you; `formdepth_folders` names it), and each export goes into a new or empty folder there, so nothing is written over. To work on a picture of yours, add it from the window. The Blender add-on and the command line count as outside agents while FormDepth runs, so their changes ask too.
 
 The tools are named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), with `formdepth_status` first and `formdepth_view` to see a picture, depth map, normal map, mask or mask overlay. The server also offers this manual, the changelog and the skill packs as resources, and three ready-made jobs as prompts (Picture to Blender, Mask the subject, Check a depth map; in Claude Code, `/mcp__formdepth__picture_to_blender` and the like). `./formdepth cli view` writes the same images from a script.
 

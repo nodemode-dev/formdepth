@@ -2,7 +2,7 @@
 """Smoke-run the FormDepth MCP server over stdio. Standard library only.
 
 usage: mcp_smoke.py [--root DIR] [--timeout SECONDS]
-Starts "./formdepth mcp --headless" with a throwaway data folder in which the person has allowed this one client (as the
+Starts "./formdepth mcp --headless" with a throwaway data folder in which the person has allowed outside agents (as the
 window's "always allow" would), runs initialize, tools/list, formdepth_status,
 formdepth_get_doc, the note.add tool, formdepth_get_doc, formdepth_undo and formdepth_get_doc, then closes stdin.
 exit 0 every step passed, 1 a step failed, 2 the server could not be started.
@@ -19,7 +19,7 @@ import tempfile
 import threading
 
 DEFAULT_TIMEOUT = 60.0
-FIXED_TOOLS = ("formdepth_status", "formdepth_list_commands", "formdepth_execute", "formdepth_undo", "formdepth_redo", "formdepth_get_doc", "formdepth_view")
+FIXED_TOOLS = ("formdepth_status", "formdepth_list_commands", "formdepth_execute", "formdepth_undo", "formdepth_redo", "formdepth_get_doc", "formdepth_view", "formdepth_folders")
 NOTE_TEXT = "mcp smoke note"
 CLIENT = "mcp_smoke"
 
@@ -72,9 +72,9 @@ class Session:
             self.proc.kill()
 
 
-def allow_in(folder, client):
+def allow_in(folder):
     key = secrets.token_urlsafe(32)
-    body = {"choice": "ask", "clients": [client]}
+    body = {"choice": "allowed", "clients": []}
     text = json.dumps(body, sort_keys=True, separators=(",", ":"))
     body["seal"] = hmac.new(key.encode("utf-8"), text.encode("utf-8"), hashlib.sha256).hexdigest()
     with open(os.path.join(folder, "agents.key"), "w", encoding="utf-8") as f:
@@ -100,7 +100,7 @@ def main():
         print("FAIL no formdepth launcher at %s; pass --root with the checkout folder" % launcher)
         return 2
     folder = tempfile.mkdtemp(prefix="formdepth-smoke-")
-    allow_in(folder, CLIENT)
+    allow_in(folder)
     env = dict(os.environ, FORMDEPTH_DATA_DIR=folder)
     try:
         session = Session([launcher, "mcp", "--headless"], env, opts.timeout)

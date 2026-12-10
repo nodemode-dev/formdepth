@@ -132,7 +132,9 @@ class Project:
     def add_path(self, path: str) -> dict:
         from app.depth.images import EXTENSIONS
 
-        source = Path(path).expanduser()
+        source = Path(path.strip()).expanduser()
+        if not path.strip() or not source.is_absolute():
+            raise ProjectError("A picture or video is added by its full path.")
         if not source.is_file():
             raise ProjectError("There is no file %s." % source)
         suffix = source.suffix.lower()

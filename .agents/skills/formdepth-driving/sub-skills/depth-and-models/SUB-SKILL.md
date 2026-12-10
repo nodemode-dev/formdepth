@@ -23,11 +23,11 @@ Start with `formdepth_status` (`sub-skills/connect-and-status/SUB-SKILL.md`). Ev
 
 ## Pictures and depth
 
-1. `formdepth_project_add {path}` copies a picture into the project (PNG, JPEG, WebP, BMP, TIFF) and answers its item id (`i3`); videos are added the same way (`sub-skills/video-3d-and-formvfx/SUB-SKILL.md`). `formdepth_project_list` gives every item and its results.
+1. `formdepth_project_add {path}` copies a picture into the project (PNG, JPEG, WebP, BMP, TIFF) and answers its item id (`i3`). `path` is a full path inside the agent folder `formdepth_folders` names; for a picture elsewhere, ask the person to add it in the window; videos are added the same way (`sub-skills/video-3d-and-formvfx/SUB-SKILL.md`). `formdepth_project_list` gives every item and its results.
 2. `formdepth_depth_run {model, items, input_size, formats, colour_map, near_white}`: only `model` is required. `items` is `all` or ids separated by commas. `formats` defaults to `png16,tiff32`; also `png8`, `exr` (the model's own values, metres for the metric models and MoGe-2) and `colour`. It answers `{job}` at once.
 3. `formdepth_depth_status` until the job's status is `done`, `stopped` or `failed`; `formdepth_depth_stop` ends it after the current picture.
 4. `formdepth_project_list` again: each result has `id` (`model@size`), `files`, `kind`, `unit`, `low`, `high` and `seconds`. `formdepth_view {item, result}` shows the map as an image.
-5. `formdepth_export_result {item, folder, result}` copies the files out, named `[picture]_[model]-[size]_depth...`.
+5. `formdepth_export_result {item, folder, result}` copies the files out, named `[picture]_[model]-[size]_depth...`, into `folder`: a full path to a new or empty folder inside the agent folder `formdepth_folders` names.
 
 Without the engine, the command line does a whole run in one step and writes beside each picture: `./formdepth cli depth run photo.jpg --model da3-small --formats png16,tiff32,exr --out ~/maps`.
 

@@ -15,7 +15,8 @@ The server is the launcher's `mcp` command: `[checkout]/formdepth mcp` on stdio 
 
 1. `formdepth_status`: `app`, `version`, `revision`, `notes` (the count), `commands`, `data_folder`, `engine` (`running` when the window's engine answers, `headless` when this server works alone), `outside_agents`, the person's standing choice: `ask`, `allowed` or `blocked`, `asks_every_time`, the tools the person is asked about on every call whatever that choice, `project`, the counts of pictures, videos, depth results and masks, and `ready`: `onnx`, `torch` and `ffmpeg` (true when each is there) with `models_installed` and `models_runnable`. Say before you start which of your steps will be asked every time. On a fresh install `models_installed` is empty: offer `dav2-small` (99 MB, runs on what every FormDepth carries); a model in `models_installed` but not `models_runnable` waits for PyTorch (`sub-skills/depth-and-models/SUB-SKILL.md`), and video waits for `ffmpeg`.
 2. `formdepth_list_commands`: every command with its name, title, summary, parameters, read-only flag, whether it asks every time, and its `formdepth_` tool. This is the catalogue the window's palette shows.
-3. `formdepth_get_doc`: `{notes: [{id, text}], revision}`. The revision rises by one with every change, undo and redo included, whoever made it.
+3. `formdepth_get_doc`: `{notes: [{id, text}], revision}`, the short notes list kept beside the project (not the depth work; `formdepth_project_list` reads that). The revision rises by one with every change to the notes, undo and redo included, whoever made it.
+4. `formdepth_folders`: the folders you may read pictures from and write exports into. Paths elsewhere, relative paths and folders that already hold files are refused before anyone is asked.
 
 ## When a change waits
 
@@ -23,8 +24,8 @@ Reading never waits. A change (any command that is not read-only, undo and redo)
 
 | `outside_agents` | `engine` | What happens to a change |
 | --- | --- | --- |
-| `ask` | `running` | The window asks the person; the call waits up to two minutes for the answer. |
-| `allowed`, or this program allowed before | either | It runs at once. |
+| `ask` | `running` | The window asks the person, showing every argument; the call waits up to 90 seconds for the answer. At most four questions wait at once; a fifth is refused. |
+| `allowed`, or the person answered Always for this tool | either | It runs at once, except the tools in `asks_every_time`, which ask every time. Always is never offered for `formdepth_execute`. |
 | `blocked` | either | Refused: nothing was changed. |
 | `ask` | `headless` | Refused: the app is not open, so nobody can allow it. Ask the person to start FormDepth, then try again. |
 

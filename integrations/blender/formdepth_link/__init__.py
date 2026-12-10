@@ -3,7 +3,7 @@
 FormDepth's Send to Blender writes a picture and its depth (or a GLB mesh or point cloud) into its data folder and
 records the send as handoff/blender/latest.json. This add-on asks FormDepth's engine for that record and builds the
 scene from the files: a plane of the picture's shape displaced by the depth map, with the picture as its material and
-a camera matched to the picture's field of view. It talks only to FormDepth on this computer, with the window key
+a camera matched to the picture's field of view. It talks only to FormDepth on this computer, with the agent key
 FormDepth keeps in its data folder.
 """
 
@@ -12,6 +12,7 @@ import math
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import bpy
@@ -50,19 +51,24 @@ def _engine() -> tuple[str, str]:
     try:
         with open(os.path.join(folder, "engine.json"), encoding="utf-8") as f:
             url = (json.load(f).get("url") or "").rstrip("/")
-        with open(os.path.join(folder, "session.token"), encoding="utf-8") as f:
+        with open(os.path.join(folder, "agent.token"), encoding="utf-8") as f:
             token = f.read().strip()
     except (OSError, ValueError):
         raise Unreachable("FormDepth is not running (no engine.json in %s); start FormDepth, or set its data folder in the add-on's preferences" % folder)
     if not url or not token:
         raise Unreachable("FormDepth's engine record in %s has no address or key; restart FormDepth" % folder)
+    if urllib.parse.urlsplit(url).hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise Unreachable("FormDepth's engine record in %s names an address off this computer, so the add-on does not send its key there" % folder)
     return url, token
 
 
 def run(name: str, params: dict | None = None, timeout: float = TIMEOUT) -> dict:
     url, token = _engine()
-    body = json.dumps({"name": name, "params": params or {}}).encode("utf-8")
-    request = urllib.request.Request(url + "/api/commands/run", data=body, method="POST", headers={"Content-Type": "application/json", "X-FormDepth-Token": token})
+    call = {"name": "formdepth_" + name.replace(".", "_"), "arguments": params or {}}
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": call}).encode("utf-8")
+    headers = {"Content-Type": "application/json", "Accept": "application/json", "X-FormDepth-Token": token,
+               "X-FormDepth-Agent": "FormDepth Link for Blender", "MCP-Protocol-Version": "2025-11-25"}
+    request = urllib.request.Request(url + "/mcp", data=body, method="POST", headers=headers)
     try:
         with OPENER.open(request, timeout=timeout) as reply:
             answer = json.loads(reply.read().decode("utf-8") or "{}")
@@ -72,9 +78,14 @@ def run(name: str, params: dict | None = None, timeout: float = TIMEOUT) -> dict
         except ValueError:
             detail = None
         raise Unreachable(str(detail or "FormDepth refused %s (%d)" % (name, error.code)))
-    except (urllib.error.URLError, OSError) as error:
+    except (urllib.error.URLError, OSError, ValueError) as error:
         raise Unreachable("FormDepth did not answer at %s: %s" % (url, error))
-    return answer.get("result") or {}
+    if "error" in answer:
+        raise Unreachable(str((answer.get("error") or {}).get("message") or "FormDepth refused %s" % name))
+    found = (answer.get("result") or {}).get("structuredContent") or {}
+    if (answer.get("result") or {}).get("isError"):
+        raise Unreachable(str(found.get("error") or "FormDepth refused %s" % name))
+    return found.get("result") or {}
 
 
 def _image(path: str, colour: bool):
