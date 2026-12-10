@@ -2,6 +2,19 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.8.3
+
+A depth run can no longer run the computer out of memory.
+
+### Fixed
+- Before a depth run starts, FormDepth works out how much memory it needs and refuses it if the computer cannot spare that, naming the largest input size, or for Video Depth Anything the longest range, that fits. Before, a large input size or a long video range could fill a Mac's memory until the whole computer stopped answering.
+- On a Mac, PyTorch keeps to its recommended share of memory, so a run the check misses stops with an out-of-memory message instead of slowing everything else.
+
+For developers:
+
+- `depth/memory.py` estimates a run's peak and `service.fits` refuses with `input_too_large` or `range_too_long` at `jobs.submit`, in `service.estimate` and before Video Depth Anything loads a frame; on CUDA it does not apply. `app/__init__.py` sets `PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.0` unless set. `FORMDEPTH_MEMORY_GUARD=off` turns the check off.
+- `depth.run` tells agents what `input_size` and a long `last` cost; formdepth-driving (pack 0.8.3) lists both refusals.
+
 ## 0.8.2
 
 The README for a released app. Nothing in the app changed.
