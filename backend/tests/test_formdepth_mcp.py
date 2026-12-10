@@ -115,6 +115,35 @@ def test_folders_tool_is_read_only_and_names_the_agent_folder():
     assert out["structuredContent"]["output"] == str(granted.output_folder())
 
 
+@pytest.mark.parametrize("command,field", [("video.probe", "path"), ("project.add", "path"), ("export.result", "folder"), ("geometry.export", "folder"), ("video.export", "folder")])
+@pytest.mark.parametrize("given", ["", "   ", None, 7, ["/x"]])
+def test_a_present_path_that_is_not_a_full_path_string_is_refused(command, field, given):
+    assert granted.refusal(command, {"item": "i1", field: given})
+
+
+def test_a_handoff_folder_given_at_all_is_refused():
+    assert granted.refusal("bridge.send_formsculpt", {"item": "i1", "folder": "x"})
+    assert granted.refusal("bridge.send_formsculpt", {"item": "i1"}) is None
+
+
+@pytest.mark.parametrize("command,params", [
+    ("video.probe", {"path": "clip.mp4"}),
+    ("project.add", {"path": "p.png"}),
+    ("export.result", {"item": "i1", "folder": ""}),
+    ("export.result", {"item": "i1", "folder": "out"}),
+    ("geometry.export", {"item": "i1", "result": "r1", "folder": "out"}),
+])
+def test_commands_refuse_relative_paths_for_every_caller(command, params):
+    from app.cmd import runner
+
+    try:
+        out = runner.run(command, params)
+        message = "" if out.get("ok") else str(out.get("error"))
+    except Exception as exc:
+        message = str(exc)
+    assert "full path" in message
+
+
 def test_adding_a_note_is_not_destructive():
     assert hints("note.add")["destructiveHint"] is False
 

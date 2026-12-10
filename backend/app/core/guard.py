@@ -34,11 +34,13 @@ def stdout_mode() -> bool:
 
 
 def page_token() -> str | None:
+    global CLAIM_SECRET
     with _PAGE_LOCK:
         if stdout_mode() or PAGE["given"]:
             PAGE["withheld"] += 1
             return None
         PAGE["given"] = True
+        CLAIM_SECRET = ""
         return WINDOW_KEY
 
 

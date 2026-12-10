@@ -34,10 +34,13 @@ def export_geometry(doc, item: str, result: str, folder: str, kind: str = "mesh"
     from app.geometry import build, writers
     from app.project.store import ProjectError
 
+    target = Path(folder.strip()).expanduser()
+    if not folder.strip() or not target.is_absolute():
+        raise CommandError("The folder to export into must be a full path, such as one the folder picker gives.")
     options = build.Options(kind, step, scale, edge, colour, colour_map, metric, decimate, normals, texture, camera, mask, mask_mode, fit, settings)
     try:
         made = build.make(item, result, options)
-        path = writers.write(format, Path(folder).expanduser() / ("%s.%s" % (made.name, format)), made.shape, made.texture if format == "glb" else None, made.cam if camera else None, made.extras)
+        path = writers.write(format, target /("%s.%s" % (made.name, format)), made.shape, made.texture if format == "glb" else None, made.cam if camera else None, made.extras)
     except (ValueError, ProjectError, OSError) as exc:
         raise CommandError(str(exc))
     except ImportError:

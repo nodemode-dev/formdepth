@@ -27,7 +27,9 @@ def probe(doc, path: str) -> dict:
 
     from app.video import ffmpeg
 
-    target = Path(path).expanduser()
+    target = Path(path.strip()).expanduser()
+    if not path.strip() or not target.is_absolute():
+        raise CommandError("The video to read must be given by its full path.")
     if not target.is_file():
         raise CommandError("There is no file %s." % target)
     try:

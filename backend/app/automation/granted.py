@@ -50,11 +50,13 @@ def refusal(name: str, params) -> str | None:
     if entry is None or not isinstance(params, dict):
         return None
     field, mode = entry
-    given = params.get(field)
-    if not isinstance(given, str) or not given.strip():
+    if field not in params:
         return None
+    given = params[field]
     if mode == "handoff":
-        return "%s of %s is chosen by the person: leave it empty and FormDepth finds the hand-off folder itself." % (field, name)
+        return "%s of %s is chosen by the person: leave it out and FormDepth finds the hand-off folder itself." % (field, name)
+    if not isinstance(given, str) or not given.strip():
+        return "%s of %s must be a full path inside a folder an agent may use: %s." % (field, name, _where())
     target = Path(given).expanduser()
     if given != given.strip() or ".." in target.parts:
         return "%s of %s must be a plain full path, with no spaces around it and no '..' in it." % (field, name)

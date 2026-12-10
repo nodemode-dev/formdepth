@@ -125,11 +125,14 @@ def test_built_page_never_carries_the_key(client):
     assert window_key() not in res.text
 
 
-def test_window_key_is_claimed_once_with_the_launcher_secret(client):
+def test_window_key_is_claimed_once_with_the_launcher_secret(client, monkeypatch):
+    monkeypatch.setattr(guard, "CLAIM_SECRET", CLAIM)
     guard.PAGE["given"] = False
     first = client.post("/api/window/key", headers={"x-%s-claim" % APP: CLAIM})
     assert first.status_code == 200 and first.json()["key"] == window_key()
-    assert client.post("/api/window/key", headers={"x-%s-claim" % APP: CLAIM}).status_code == 409
+    assert guard.CLAIM_SECRET == ""
+    again = client.post("/api/window/key", headers={"x-%s-claim" % APP: CLAIM})
+    assert again.status_code in (401, 403, 409) and window_key() not in again.text
 
 
 def test_claim_code_is_not_left_in_the_engine_environment():
