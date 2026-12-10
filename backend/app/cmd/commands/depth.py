@@ -26,13 +26,13 @@ def _words(text: str) -> list[str]:
     params=(
         Param("model", "string", "The model's id from model.list (for example da3-small). It must be installed, and a your-choice model accepted by the person.", True, 60),
         Param("items", "string", "Item ids from project.list, separated by commas, or all.", False, 4000),
-        Param("input_size", "integer", "The size the network sees, 140 to 2016, snapped to a multiple of 14. Larger is finer and slower. Empty means the model's own (518 or 504).", False),
+        Param("input_size", "integer", "The size the network sees, 140 to 2016, snapped to a multiple of 14. Empty means the model's own (518 or 504), which suits almost every picture. Larger is finer but its memory grows with the square of the picture's area: on a Mac or without an NVIDIA card, 1022 on Depth Anything V2 Large needs about 12 GB. A size that would not fit in this computer's free memory is refused with input_too_large, which names the largest that fits.", False),
         Param("formats", "string", "Files to write, separated by commas: png16 (0 to 65535), png8, tiff32 (float 0 to 1), exr (the model's raw values, metres for metric models), colour. Default png16,tiff32.", False, 80),
         Param("colour_map", "string", "The colour map for the colour format, from depth.colour_maps. Default Spectral_r.", False, 40),
         Param("near_white", "boolean", "Near is white (the default) or, when false, far is white.", False),
         Param("temporal", "number", "Videos only: how much each frame leans on the one before, 0 (none) to 0.95, after matching their scale. Default 0.3, which steadies flicker without smearing motion.", False),
         Param("first", "integer", "Videos only: the first frame to run, from 0. Default 0.", False),
-        Param("last", "integer", "Videos only: the last frame to run; -1 or empty for the end.", False),
+        Param("last", "integer", "Videos only: the last frame to run; -1 or empty for the end. Video Depth Anything holds every frame of the range in memory at once; a range too long for this computer is refused with range_too_long, which names the longest that fits.", False),
     ),
 )
 def run(doc, model: str, items: str = "all", input_size: int = 0, formats: str = "", colour_map: str = "", near_white: bool = True, temporal: float = 0.3, first: int = 0, last: int = -1) -> dict:

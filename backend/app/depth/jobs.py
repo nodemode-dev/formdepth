@@ -116,9 +116,15 @@ def submit(items: list[str], model_id: str, input_size: int | None, formats, cma
     store = project()
     for item_id in items:
         try:
-            store.item(item_id)
+            entry = store.item(item_id)
         except ProjectError as exc:
             raise service.Refused(str(exc))
+        frames = 0
+        if model.extra.get("video") and entry.get("kind") == "video":
+            count = int(entry.get("frames") or 0)
+            end = count - 1 if last < 0 else min(last, count - 1)
+            frames = max(0, end - max(0, first) + 1)
+        service.fits(model, int(entry["width"]), int(entry["height"]), size, frames)
     with _lock:
         job = {"id": "j%d" % _state["next"], "items": list(items), "model": model_id, "inputSize": size, "formats": list(formats), "cmap": cmap, "nearWhite": near_white, "temporal": temporal, "first": first, "last": last, "done": 0, "failed": [], "status": "queued"}
         _state["next"] += 1

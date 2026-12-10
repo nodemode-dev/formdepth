@@ -63,6 +63,7 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
         from app.video import vda_runner
 
         report(0, last - first + 1)
+        service.fits(model, int(entry["width"]), int(entry["height"]), size, last - first + 1)
         paths = [frames.frame_path(store.item_dir(item_id), index) for index in range(first, last + 1)]
         whole = vda_runner.infer(model, paths, size, float(entry.get("fps") or 25))
         temporal = 0.0
