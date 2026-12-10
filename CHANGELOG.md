@@ -2,6 +2,15 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.8.2
+
+The README for a released app. Nothing in the app changed.
+
+For developers:
+
+- The README has the Form family layout: the icon for dark and light, the release badge, Download through formai.tools for macOS, Windows and Linux, a hero and four features with dark and light screens, and the family's sections through Maintainers and License. The version history it carried is here in the CHANGELOG.
+- `.github/CODEOWNERS` names both owners.
+
 ## 0.8.1
 
 FormDepth's first public release, with the owner's icon and safer agent access. It carries 0.8.0, which was never published on its own: every installer makes a depth map with ONNX Runtime and adds PyTorch from the Models page when you ask.

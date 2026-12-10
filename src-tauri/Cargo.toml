@@ -1,6 +1,6 @@
 [package]
 name = "formdepth"
-version = "0.8.1"
+version = "0.8.2"
 description = "FormDepth desktop shell"
 license = "Apache-2.0"
 edition = "2021"
