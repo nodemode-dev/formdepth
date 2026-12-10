@@ -24,7 +24,7 @@ const nav = (page: Page, ic: string, label: string, count = false): string =>
 
 const VIEW = `<section class="ui-home" aria-label="Home">
 <nav class="ui-home-nav" aria-label="Home sections">
-<div class="ui-home-brand"><img class="ui-home-mark" src="/formdepth-mark.svg" alt="" width="28" height="28"><span>FormDepth</span><span class="ui-home-by">by nodemode.ai</span></div>
+<div class="ui-home-brand"><img class="ui-home-mark" src="/formdepth-icon.png" alt="" width="28" height="28"><span>FormDepth</span><span class="ui-home-by">by nodemode.ai</span></div>
 ${nav('start', 'home', 'Start')}${nav('recent', 'folder', 'Recent projects', true)}${nav('models', 'depth', 'Models')}${nav('manual', 'book', 'Manual')}
 <div class="ui-home-nav-sep"></div>
 <button class="ui-home-nav-item" type="button" data-go="workspace">${icon('command')}<span class="ui-home-nav-label">Workspace</span></button>

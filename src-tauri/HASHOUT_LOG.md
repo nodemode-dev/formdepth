@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The owner's icon replaces the stand-in · 0.8.1 (icons/, ../assets/app-icon/, ../frontend/public/formdepth-icon.png)
+
+The stand-in made from `assets/formdepth_mark.svg` (three depth planes) is replaced by the owner's final art of 9 December: nested rounded squares in a pink to violet ribbon, receding into the tile. The six 1024 px originals are kept as given in `../assets/app-icon/source/`. Every file in `icons/` keeps its name and size and is made from `formdepth_icon_dark.png` with Pillow by a script outside the repository (Lanczos; `icon.icns` 16 to 1024 px, `icon.ico` 16 to 256 px), as are `../assets/formdepth_icon.png` (1024 px) and `../assets/app-icon/formdepth-256.png`. The window's mark was the SVG `frontend/public/formdepth-mark.svg`; it is now `frontend/public/formdepth-icon.png`, the tile at 256 px, named by the tab icon, the splash and Home, and both stand-in SVGs are removed. Read back with `file` and Pillow; not built into an app here.
+
 ## The Mac window buttons sit in the middle of the window's 40 pixel top bar · 0.9.0 (src/traffic_lights.rs)
 
 `traffic_lights.rs` centred the buttons in a 38 pixel row, the height of the title bar of the app the module came from, while this window's top bar is `--topbar-h`, 40 pixels: the buttons sat a pixel above the middle of the bar beside them. `ROW` is now 40. The window holds the buttons' corner free itself (see `frontend/HASHOUT_LOG.md`); the shell is otherwise unchanged. Read, not run: no Mac is available here, and no lane builds the shell.

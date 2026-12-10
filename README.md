@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/app-icon/formdepth-256.png" width="128" height="128" alt="FormDepth icon: three depth planes in perspective, blue at the back to orange at the front">
+  <img src="assets/app-icon/formdepth-256.png" width="128" height="128" alt="FormDepth icon: nested rounded squares in a pink to violet ribbon, receding into the tile">
 </p>
 
 <h1 align="center">FormDepth</h1>
