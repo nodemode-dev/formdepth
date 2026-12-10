@@ -63,7 +63,7 @@
     "summary": "Depth maps, masks and 3D from pictures and video, made on your own computer.",
     "identifier": "ai.nodemode.formdepth",
     "licence": "Apache-2.0",
-    "state": "prelaunch",
+    "state": "live",
     "project_extensions": [],
     "minimum_os": {
       "macos": "macOS 14",

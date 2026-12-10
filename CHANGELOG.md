@@ -2,6 +2,23 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.8.1
+
+FormDepth's first public release, with the owner's icon and safer agent access. It carries 0.8.0, which was never published on its own: every installer makes a depth map with ONNX Runtime and adds PyTorch from the Models page when you ask.
+
+For the person using it:
+
+- FormDepth has its own icon: nested rounded squares in a pink to violet ribbon, receding into the tile. It shows in the Dock or taskbar, on the splash, on Home and as the window's tab icon, in place of the stand-in.
+- Agents: the window's own key stays in the window. An agent outside FormDepth gets a key that works only for the MCP server, and the files it reads or writes stay inside the agent folder, where it never replaces a file.
+- Agents: a question asking you to allow a change waits 90 seconds, holds at most four at a time, shows every argument in full and offers Always for one tool.
+
+For developers:
+
+- `agent.token` is good for `/mcp` only; the command line and the Blender add-on use it. The launcher's one-time code is forgotten once the window claims its key.
+- Every MCP tool declares a title and the four hints; an unknown argument, or a path argument that is empty, not text or not a full path, is a tool error. `formdepth_folders` names the agent folder.
+- The six icon originals are in `assets/app-icon/source/`; `src-tauri/icons`, `assets/` and `frontend/public/formdepth-icon.png` are made from them, and the stand-in SVG marks are gone (see `src-tauri/HASHOUT_LOG.md`).
+- `apps/formdepth.json` is in state `live` and `apps/products-row.json` in status `available`, as formcompiler's and the site's copies are for the launch.
+
 ## 0.8.0
 
 FormDepth is ready to install: every installer makes a depth map on its own, and adds PyTorch when you ask.
