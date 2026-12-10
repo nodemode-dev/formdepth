@@ -1,7 +1,7 @@
 import threading
 from pathlib import Path
 
-from app.depth import images, normalise, runtime, writers
+from app.depth import images, memory, normalise, runtime, writers
 from app.depth.result import METRES, DepthResult
 from app.models import catalogue, licences, store
 
@@ -71,8 +71,19 @@ def estimate(model_id: str, path, input_size: int | None = None) -> DepthResult:
         raise Refused("%s reads videos, 32 frames at a time; give it a video, or a picture model for pictures." % model.title)
     size = size_for(model, input_size)
     picture = images.read(path)
+    fits(model, picture.size[0], picture.size[1], size)
     with _lock:
         return _runner(model).infer(picture, size)
+
+
+def fits(model, width: int, height: int, size: int, frames: int = 0) -> None:
+    try:
+        if frames:
+            memory.require_video(model, width, height, size, frames)
+        else:
+            memory.require_picture(model, width, height, size)
+    except memory.TooLarge as exc:
+        raise Refused(str(exc))
 
 
 def write_all(result: DepthResult, folder: Path, stem: str, formats, cmap: str = "", near_white: bool = True, settings=None, plain=(), keep_raw: bool = True, cut=None) -> dict:

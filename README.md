@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.8.2" src="https://img.shields.io/badge/version-0.8.2-eef0f4?style=flat-square">
+  <img alt="version 0.8.3" src="https://img.shields.io/badge/version-0.8.3-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776ab?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -142,7 +142,7 @@ The window, the command line and the MCP server call the same command catalogue,
 ./formdepth agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formdepth-harness` for changing this code, `formdepth-driving` for using the running app and `formdepth-blender` for the Blender and FormSculpt hand-offs. The server offers the manual, the changelog and the packs as `formdepth://` resources, and three prompts. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `ffmpeg_missing`, `formvfx_not_running`. See [`AGENTS.md`](AGENTS.md).
+A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formdepth-harness` for changing this code, `formdepth-driving` for using the running app and `formdepth-blender` for the Blender and FormSculpt hand-offs. The server offers the manual, the changelog and the packs as `formdepth://` resources, and three prompts. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `input_too_large`, `range_too_long`, `ffmpeg_missing`, `formvfx_not_running`. A depth run that would need more memory than the computer can spare is refused before it starts, so an agent cannot run a Mac out of memory. See [`AGENTS.md`](AGENTS.md).
 
 ## Extensions
 
