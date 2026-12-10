@@ -2,6 +2,14 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## The check workflow runs the window authority and MCP tests · after 0.8.0 (.github/workflows/ci.yml)
+
+The backend job installs `backend/requirements-dev.txt` (pytest and httpx, tests only, never in a build) and runs `python -m pytest -q tests` in `backend/`: the window key's handoff, what the agent key opens, consent, the tools' hints and the agent folder. The MCP smoke test allows outside agents with the standing choice, since a name is no longer remembered.
+
+## boot_all and serve hand the window its key through the printed address · after 0.8.0 (boot_all, serve, their .bat twins)
+
+Each makes a one-time code (`od` on `/dev/urandom`; two GUIDs in PowerShell, or Python's `secrets` once the venv is active, on Windows), gives it to the engine alone as `FORMDEPTH_WINDOW_CLAIM`, and prints the window's address ending in `#claim=<code>`. Open that address once; the window keeps its key on reload. An engine started by `boot_backend` alone has no code, so no browser window can take its key. Not run here: Windows.
+
 ## doctor.bat checks them too · 0.8.0 (doctor.bat)
 
 The same three warnings in the twin, with the same `find_spec` check passed to the venv's Python as one `-c` string held in a variable, so the module names follow as arguments and `cmd` never has to quote Python's brackets. Parentheses in the echoed text are escaped with `^`, as `cmd` ends an `( ... )` block at the first bare `)`. The FFmpeg hint is winget's line, the one the engine gives on Windows. Not run here (no Windows in the sandbox); read against `doctor` line by line.

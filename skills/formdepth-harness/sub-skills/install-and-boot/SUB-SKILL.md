@@ -38,7 +38,7 @@ After booting, `python3 skills/formdepth-harness/scripts/health_probe.py --wait 
 
 The engine keeps its state in `FORMDEPTH_DATA_DIR`, else beside the app with `FORMDEPTH_PORTABLE=1`, else the platform's app data folder under `FormDepth`. For a throwaway run set `FORMDEPTH_DATA_DIR` to a temporary folder; never point a trial at the owner's real data folder.
 
-Every route that changes something needs the window key, sent as a header; only `/api/health` is open. The window gets the key from the engine at start; an outside agent never needs it, because it comes in through MCP. A probe that gets 401 or 403 on a write route is the guard working, not a bug. `references/ports-and-env.md` lists every variable and file.
+Every `/api` route needs the window key, sent as a header; only `/api/health` is open. The desktop shell reads the key from the engine's standard output; a browser window opened from the address `./formdepth` or `serve` prints (ending `#claim=`) trades that one-time code for it once. An outside agent never gets it: the stdio bridge and the command line use `agent.token`, which reaches `/mcp` only. A probe that gets 401 or 403 on a write route is the guard working, not a bug. `references/ports-and-env.md` lists every variable and file.
 
 ## Common failures
 

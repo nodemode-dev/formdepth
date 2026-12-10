@@ -27,5 +27,6 @@ import './ui/depth3d';
 import './ui/depth3d-panels';
 import './ui/status';
 import './dock-adapter';
+import { claimKey } from './io/api';
 
-startApp();
+void claimKey().finally(startApp);

@@ -2,6 +2,10 @@
 
 Living record of decisions for the add-ons and receivers FormDepth ships for other apps, newest first. Read before editing.
 
+## The add-on calls the MCP server with the agent key · after 0.8.0 (blender/formdepth_link/__init__.py)
+
+FormDepth no longer writes its window key to disk; a running engine writes `agent.token`, which opens `/mcp` only. The add-on reads that file and sends each command as a `tools/call` of the command's own tool, naming itself as the agent, so a send waits for the person to allow it in FormDepth's window like any outside agent's, and reads the result from `structuredContent`. The add-on from 0.8.0 and before stops reaching FormDepth until it is reinstalled from the window. It sends the key only to a loopback address named in `engine.json`.
+
 ## The panel says what was brought in last · 0.7.0 (blender/formdepth_link/__init__.py, blender_manifest.toml)
 
 With Live on, sends arrive without a click, and an agent may be the one sending; the person needs to see what came. After every import (by button, dialog or Live) the panel shows one line under the two buttons: the picture's name, the result, the kind (plane, mesh or point cloud) and whether it is in metres or a relief. It lives in the add-on's module, so it starts empty in each Blender session. The extension's version moves to 0.7.0 with this change, matching the zip FormDepth 0.7.0 serves.

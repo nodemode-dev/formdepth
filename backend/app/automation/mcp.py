@@ -2,7 +2,7 @@ import json
 import threading
 
 from app import __version__
-from app.automation import forms
+from app.automation import forms, granted
 from app.cmd import registry, runner
 from app.core import config
 from app.doc.document import document
@@ -164,16 +164,31 @@ VIEW = {
 }
 
 
+def t_folders(server, a):
+    return _result({"folders": [str(f) for f in granted.folders()], "output": str(granted.output_folder()),
+                    "note": "An outside agent may read pictures and videos, and write exports, only in these folders. Each export goes into a new or empty folder inside them, so an agent never writes over a file."})
+
+
+READ = {"read_only": True, "destructive": False, "idempotent": True, "open_world": False}
 FIXED = [
-    ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, the person's standing choice for outside agents (ask, allowed or blocked), the tools asked of the person every time, how many pictures, videos, depth results and masks the project holds, and what is ready for a first run (ready: onnx, torch, ffmpeg, the models installed and those that can run now). Call it first.", _obj({}), forms.annotations(True), t_status),
-    ("formdepth_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the formdepth_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}), forms.annotations(True), t_list_commands),
-    ("formdepth_get_doc", "Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included.", _obj({}), forms.annotations(True), t_get_doc),
+    ("formdepth_status", "Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, the person's standing choice for outside agents (ask, allowed or blocked), the tools asked of the person every time, how many pictures, videos, depth results and masks the project holds, and what is ready for a first run (ready: onnx, torch, ffmpeg, the models installed and those that can run now). Call it first.", _obj({}),
+     forms.hints(title="Read the app's status", **READ), t_status),
+    ("formdepth_list_commands", "List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the formdepth_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word.", _obj({"filter": {"type": "string", "maxLength": 80}}),
+     forms.hints(title="List the commands", **READ), t_list_commands),
+    ("formdepth_get_doc", "Read the short notes list FormDepth keeps beside the project: {notes: [{id, text}], revision}. The notes are not the depth work: formdepth_project_list gives the pictures, videos, depth results and masks. The revision rises by one with every change to the notes, undo and redo included.", _obj({}),
+     forms.hints(title="Read the notes list", **READ), t_get_doc),
+    ("formdepth_folders", "List the folders an outside agent may use: the agent folder in FormDepth's data folder (created private to this user). project.add and video.probe read, and export.result, geometry.export and video.export write, only there; each export goes into a new or empty folder, so nothing is written over.", _obj({}),
+     forms.hints(title="List the folders an agent may use", **READ), t_folders),
     ("formdepth_execute",
-     "Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formdepth_list_commands gives the names and parameters. Returns {ok, command, result, revision}.",
-     _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]), forms.annotations(False, destructive=True), t_execute),
-    ("formdepth_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS), forms.annotations(False, destructive=True), t_undo),
-    ("formdepth_redo", "Redo changes that formdepth_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS), forms.annotations(False), t_redo),
-    ("formdepth_view", "See a project item as an image: the picture (or a video's frame), a depth map in grey or colour, its normal map, a mask's matte, or the mask tinted over the picture, at most 768 pixels on the longer side unless side says otherwise. Use it to check a result before sending it on.", _obj(VIEW, ["item"]), forms.annotations(True), t_view),
+     "Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formdepth_list_commands gives the names and parameters. Returns {ok, command, result, revision}. Prefer the command's own formdepth_* tool, whose hints say what it changes.",
+     _obj({"command": {"type": "string", "maxLength": 120}, "params": {"type": "object"}}, ["command"]),
+     forms.hints(title="Run a command by name", read_only=False, destructive=True, idempotent=False, open_world=False), t_execute),
+    ("formdepth_undo", "Undo the last changes, one step per command. Returns {revision, labels, label}: the new revision and the titles of the commands taken back, newest first. Nothing to undo answers an empty labels list.", _obj(STEPS),
+     forms.hints(title="Undo the last changes", read_only=False, destructive=False, idempotent=False, open_world=False), t_undo),
+    ("formdepth_redo", "Redo changes that formdepth_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}.", _obj(STEPS),
+     forms.hints(title="Redo undone changes", read_only=False, destructive=False, idempotent=False, open_world=False), t_redo),
+    ("formdepth_view", "See a project item as an image: the picture (or a video's frame), a depth map in grey or colour, its normal map, a mask's matte, or the mask tinted over the picture, at most 768 pixels on the longer side unless side says otherwise. Use it to check a result before sending it on.", _obj(VIEW, ["item"]),
+     forms.hints(title="See a picture, map or mask", **READ), t_view),
 ]
 
 _tools_cache: list | None = None
@@ -184,7 +199,7 @@ def tool_list() -> list:
     global _tools_cache
     with _lock:
         if _tools_cache is None:
-            fixed = [{"name": n, "title": n.replace("formdepth_", "").replace("_", " ").capitalize(), "description": d, "inputSchema": s, "annotations": a} for n, d, s, a, _ in FIXED]
+            fixed = [{"name": n, "title": a["title"], "description": d, "inputSchema": s, "annotations": a} for n, d, s, a, _ in FIXED]
             _tools_cache = sorted(fixed, key=lambda t: t["name"]) + forms.command_tools()
         return _tools_cache
 
@@ -206,13 +221,13 @@ class Server:
 
     def gate(self, tool: str, what: str = "", lines: tuple = (), always: bool = False) -> None:
         if self.who == TAB:
-            if consent.allowed_without_asking(self.client) is False:
+            if consent.allowed_without_asking(tool) is False:
                 raise consent.Refused("The person has blocked agents in FormDepth. Nothing was changed.")
             if always:
                 consent.ask(self.client, tool, what, lines, always=True)
             return
         if self.who == HEADLESS:
-            standing = consent.allowed_without_asking(self.client)
+            standing = consent.allowed_without_asking(tool)
             if standing is False:
                 raise consent.Refused("The person has blocked outside agents in FormDepth. Nothing was changed.")
             if always:
@@ -228,9 +243,16 @@ class Server:
             return _result({"ok": False, "error": "There is no command %s. formdepth_list_commands lists them." % name}, True)
         if entry.window_only:
             return _result({"ok": False, "error": entry.window_only_refusal(), "refused": True, "window_only": True}, True)
+        refused = granted.refusal(entry.name, params)
+        if refused:
+            return _result({"ok": False, "command": entry.name, "error": refused, "refused": True}, True)
         if not entry.read_only:
             clean = entry.clean(params)
-            self.gate(tool, consent.plain_command(entry.title, entry.name), consent.plain_arguments(clean), entry.asks)
+            lines = consent.plain_arguments(clean) if self.who != HEADLESS else ()
+            self.gate(tool, consent.plain_command(entry.title, entry.name), lines, entry.asks)
+            refused = granted.refusal(entry.name, params)
+            if refused:
+                return _result({"ok": False, "command": entry.name, "error": refused, "refused": True}, True)
         r = runner.run(name, params)
         return _result(r, not r["ok"])
 
@@ -274,7 +296,7 @@ class Server:
             raise RpcError(INVALID_PARAMS, "Unknown tool: %s. formdepth_list_commands lists the commands; formdepth_execute runs any of them by name." % name)
         bad = forms.validate(args, tool["inputSchema"])
         if bad:
-            raise RpcError(INVALID_PARAMS, bad)
+            return _result({"ok": False, "error": "%s %s" % (bad, forms.takes(tool["inputSchema"]))}, True)
         try:
             handler = self.handlers.get(name)
             if handler is not None:

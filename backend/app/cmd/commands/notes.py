@@ -8,6 +8,7 @@ TEXT_MAX = 2000
     "Add Note",
     "Add a note with the given text to the end of the list.",
     params=(Param("text", "string", "The note's text, one line or several.", True, TEXT_MAX),),
+    destructive=False,
 )
 def add(doc, text: str) -> dict:
     words = text.strip()
@@ -32,7 +33,7 @@ def remove(doc, id: str) -> dict:
     return {"removed": id}
 
 
-@command("note.clear", "Clear Notes", "Remove every note from the list.")
+@command("note.clear", "Clear Notes", "Remove every note from the list.", idempotent=True)
 def clear(doc) -> dict:
     count = len(doc.notes)
     doc.notes = []

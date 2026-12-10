@@ -4,15 +4,16 @@ Written by `./formdepth agents sync` from the engine's command catalogue; never 
 
 ## Contents
 
-- MCP tools: the 53 tools an agent sees, each with whether it only reads.
+- MCP tools: the 54 tools an agent sees, each with whether it only reads.
 - Commands: the 46 catalogue commands with their titles, parameters and summaries, in name order.
 
 ## MCP tools
 
 | Tool | Reads only | What it does |
 | --- | --- | --- |
-| `formdepth_execute` | no | Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formdepth_list_commands gives the names and parameters. Returns {ok, command, result, revision}. |
-| `formdepth_get_doc` | yes | Read the document: {notes: [{id, text}], revision}. The revision rises by one with every change, undo and redo included. |
+| `formdepth_execute` | no | Run any command by name with a JSON object of its parameters, for example {command: 'note.add', params: {text: 'Buy milk'}}. formdepth_list_commands gives the names and parameters. Returns {ok, command, result, revision}. Prefer the command's own formdepth_* tool, whose hints say what it changes. |
+| `formdepth_folders` | yes | List the folders an outside agent may use: the agent folder in FormDepth's data folder (created private to this user). project.add and video.probe read, and export.result, geometry.export and video.export write, only there; each export goes into a new or empty folder, so nothing is written over. |
+| `formdepth_get_doc` | yes | Read the short notes list FormDepth keeps beside the project: {notes: [{id, text}], revision}. The notes are not the depth work: formdepth_project_list gives the pictures, videos, depth results and masks. The revision rises by one with every change to the notes, undo and redo included. |
 | `formdepth_list_commands` | yes | List the command catalogue: each command's name, title, one-sentence summary, typed parameters, whether it only reads, and the formdepth_* tool that runs it. An optional filter keeps the commands whose name, title or summary contains the word. |
 | `formdepth_redo` | no | Redo changes that formdepth_undo took back, one step each. A new change after an undo empties what can be redone. Returns {revision, labels, label}. |
 | `formdepth_status` | yes | Read what this FormDepth is: its version, the document's revision and note count, how many commands there are, its data folder, whether the window's engine is running, the person's standing choice for outside agents (ask, allowed or blocked), the tools asked of the person every time, how many pictures, videos, depth results and masks the project holds, and what is ready for a first run (ready: onnx, torch, ffmpeg, the models installed and those that can run now). Call it first. |

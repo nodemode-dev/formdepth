@@ -8,7 +8,7 @@ A Blender add-on that brings what FormDepth sends to Blender into the scene: a p
 2. In Blender, Edit > Preferences > Extensions, then Install from Disk, and pick the zip.
 3. The 3D Viewport's sidebar (N) has a FormDepth tab.
 
-Tested with Blender 5.3.0. FormDepth must be running (the window, `./formdepth`, or the desktop app). The add-on finds it through FormDepth's data folder, where FormDepth writes its address (`engine.json`) and its window key (`session.token`) while it runs. Left empty in the add-on's preferences, the data folder is FormDepth's default for the system (Application Support/FormDepth on macOS, AppData/Roaming/FormDepth on Windows, ~/.local/share/FormDepth on Linux); set it when FormDepth runs with `FORMDEPTH_DATA_DIR` or as a portable build.
+Tested with Blender 5.3.0. FormDepth must be running (the window, `./formdepth`, or the desktop app). The add-on finds it through FormDepth's data folder, where FormDepth writes its address (`engine.json`) and its agent key (`agent.token`) while it runs. Left empty in the add-on's preferences, the data folder is FormDepth's default for the system (Application Support/FormDepth on macOS, AppData/Roaming/FormDepth on Windows, ~/.local/share/FormDepth on Linux); set it when FormDepth runs with `FORMDEPTH_DATA_DIR` or as a portable build.
 
 ## Use
 
@@ -23,7 +23,7 @@ A plane is a grid of the picture's aspect, one unit high, standing upright facin
 
 ## How it talks
 
-The add-on posts to FormDepth's command route on this computer (`POST /api/commands/run` with `{"name", "params"}` and the window key in `X-FormDepth-Token`) and reads files from FormDepth's hand-off folder (`handoff/blender/` in its data folder):
+The add-on calls FormDepth's MCP server on this computer (`POST /mcp`, a `tools/call` with the agent key in `X-FormDepth-Token`; a send waits until the person allows it in FormDepth's window) and reads files from FormDepth's hand-off folder (`handoff/blender/` in its data folder):
 
 - `bridge.blender_latest` gives the last send: item, result, `what` (plane, mesh or points), `files`, `camera` (normalised intrinsics, field of view, size), `lensMm`, `aspect`, `units` and a `stamp` that changes with each send.
 - `project.list` gives the pictures and their results for Import Project Item.

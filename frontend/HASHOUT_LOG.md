@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The window claims its key from the launcher's address; the dev server holds none · after 0.8.0 (src/io/api.ts, src/main.ts, src/io/outside-agents.ts, vite.config.ts)
+
+`claimKey()` reads a one-time code from the address's fragment (`#claim=`, never sent to a server or logged), removes it from the address, and trades it once at `POST /api/window/key` for the window key, kept in session storage as before; the app starts after it. Vite no longer reads a key file, injects a meta tag or stamps a header on proxied requests: a dev server that holds the key gives it to whatever loads its page or calls its proxy first. Questions offer Always only when the engine says so (`always`), with a note that it allows that tool only; forgetting an agent sets the choice back to ask, as the engine no longer remembers agents by name. `token()` no longer looks for a key in the page, since no page carries one.
+
 ## The video run knows a model that needs PyTorch too · 0.8.0 (src/ui/video-panels.ts)
 
 Video's Run depth panel keeps its own model list (Video Depth Anything included), so it gets the run bar's two changes: "(needs PyTorch)" on a model whose runtime is missing, with the mark in the list's key, and a start with such a model that says so and opens the Models page rather than queueing a run the engine refuses. Video is where it matters most, since Video Depth Anything always needs PyTorch.
