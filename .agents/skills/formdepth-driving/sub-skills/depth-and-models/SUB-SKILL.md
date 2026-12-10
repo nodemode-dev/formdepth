@@ -39,6 +39,10 @@ Without the engine, the command line does a whole run in one step and writes bes
 | `model_not_installed` | the model is not downloaded | `formdepth_model_download`, with the person's approval |
 | `runtime_missing` | ONNX Runtime or PyTorch is not installed in the engine | for PyTorch, offer `formdepth_runtime_install`; otherwise give the person the step from the message |
 | `flat_map` | the picture has one value everywhere | skip it; the rest of a batch goes on |
+| `input_too_large` | the run would need more memory than this computer can spare | use the input size the message names, or the model's own (leave `input_size` empty); never retry larger |
+| `range_too_long` | Video Depth Anything would hold more frames in memory than fit | run the video in the parts the message names, with `first` and `last`, or use a picture model |
+
+Leave `input_size` empty unless the person asks for more detail. Memory grows with the square of the picture's area, and on a Mac the graphics chip shares the computer's memory, so a run that is too large slows or stops the whole computer; FormDepth refuses those before they start.
 
 ## Traps
 

@@ -131,7 +131,11 @@ The files, written beside each picture in the project and named after it:
 | `_depth_<map>.png` | the map through the chosen colour map |
 | `_alpha.png` | written beside files developed through a mask: the mask as a grey matte. Masked PNG and TIFF files are 0 outside it, EXR files hold no number (NaN) there, and colour files carry it as their transparency |
 
-A picture with no depth to measure (one flat colour) is refused with `flat_map` and the rest of a batch goes on. From a terminal, `./formdepth cli depth run PICTURE... --model da3-small` writes the same files beside the pictures, or into `--out DIR`.
+A picture with no depth to measure (one flat colour) is refused with `flat_map` and the rest of a batch goes on.
+
+Before a run starts, FormDepth works out how much memory it needs and compares it with what the computer can spare: at most 60% of its memory, and no more than 85% of what is free at that moment. On a Mac the graphics chip shares that memory, and a larger input size costs the square of the extra: Depth Anything V2 Large needs about 2.4 GB at its own size on a 1920 by 1080 picture, and about 12 GB at 1022. A run that would not fit is refused with `input_too_large`, naming the largest input size that fits; a Video Depth Anything range that would not fit, with `range_too_long`, naming the longest range. Close other programs or take the size it names. On a computer with an NVIDIA card the network's memory is the card's own, so the check does not apply there; on a Mac, PyTorch is also kept to its recommended share of memory, so anything the check misses stops with an out-of-memory error instead of slowing the whole computer. `FORMDEPTH_MEMORY_GUARD=off` turns the check off.
+
+From a terminal, `./formdepth cli depth run PICTURE... --model da3-small` writes the same files beside the pictures, or into `--out DIR`.
 
 ## Agents
 
