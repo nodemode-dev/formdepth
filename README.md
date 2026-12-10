@@ -28,6 +28,13 @@
   <a href="#licensing">Licensing</a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/formdepth-editor-light.webp">
+    <img src="docs/images/formdepth-editor.webp" width="800" alt="FormDepth with four pictures in the filmstrip: NASA's astronaut portrait beside the depth map Depth Anything V2 Small made of it, side by side, with the Adjust and Masks panels at the right">
+  </picture>
+</p>
+
 ## What it is
 
 FormDepth turns pictures and video into depth maps, masks and 3D geometry, on your own computer. You drop in a picture or a clip, choose a depth model, and get a 16-bit or full-precision depth map, a SAM 2.1 mask of what you clicked, a normal map, a point cloud or a relief mesh. Send the result to Blender, to FormSculpt or to FormVis, or let an agent do all of it over MCP while you watch in the window.
@@ -39,6 +46,15 @@ FormDepth turns pictures and video into depth maps, masks and 3D geometry, on yo
     <td width="33%" valign="top"><h3>Into your other apps</h3>A Blender add-on pulls results into your scene; FormSculpt picks them up from its hand-off folder; FormVis takes depth and masks as layers.</td>
   </tr>
 </table>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/formdepth-3d-light.webp"><img src="docs/images/formdepth-3d.webp" alt="The 3D view: the astronaut picture raised into a relief mesh from its depth map, seen at an angle, with the Shape, Look and Export panels"></picture><br><b>3D</b> · the depth map raised into a mesh or point cloud, exported as GLB, PLY or OBJ.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/formdepth-library-light.webp"><img src="docs/images/formdepth-library.webp" alt="The Library: four pictures of the project, each with its size and one depth map"></picture><br><b>Library</b> · every picture and video of the project, with what has been made from each.</td>
+  </tr>
+</table>
+
+The pictures are scikit-image's sample photographs: NASA's astronaut portrait and rocket launch (public domain), and the coffee cup and the cat Chelsea (CC0), run through FormDepth 0.8.1 with Depth Anything V2 Small.
 
 ## What works in 0.8.0
 
