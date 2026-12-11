@@ -11,7 +11,7 @@ from pathlib import Path
 from app.core import config, guard
 from app.services import agent_lookup, terminal
 
-CONTRACT = "2.3.0"
+CONTRACT = "2.3.1"
 KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
 OVERRIDES = {"claude": ("FORMDEPTH_CLAUDE_BIN",), "codex": ("FORMDEPTH_CODEX_BIN",), "cursor": ("FORMDEPTH_CURSOR_BIN",), "antigravity": ("FORMDEPTH_ANTIGRAVITY_BIN",), "grok": ("FORMDEPTH_GROK_BIN",)}
 SHELL_WAIT = 10.0
