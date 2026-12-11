@@ -4,8 +4,10 @@ import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { START_HOME_KEY } from './home';
 import { icon } from './icons';
+import { noticeError } from './notice';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
 import { onAppearance, setAccent, setDensity, setProfile } from './themes';
+import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_PRESETS } from './ui-scale';
 
 const ORDER = ['General', 'Appearance', 'Agents'] as const;
 type Section = typeof ORDER[number];
@@ -24,7 +26,10 @@ const BODY: Record<Section, string> = {
     + group('Accent', `<div class="ui-prefs-field"><span>Accent</span><div class="ui-prefs-accents" role="group" aria-label="Accent colours"></div></div>`
     + note('The theme and accent use the same setting as the other Form apps.'))
     + group('Density', `<div class="ui-prefs-field"><span>Density</span><div class="ui-seg" data-seg="density">${DENSITIES.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div>`
-    + note('Compact fits more on a small screen; Comfortable gives every control more room.')),
+    + note('Compact fits more on a small screen; Comfortable gives every control more room.'))
+    + group('Interface size', `<div class="ui-prefs-field"><span>Size</span><div class="ui-seg ui-prefs-scale" data-seg="scale">${UI_SCALE_PRESETS.map((v) => `<button type="button" data-scale="${v}" aria-pressed="false">${Math.round(v * 100)}%</button>`).join('')}</div></div>`
+    + `<label class="ui-prefs-field"><span>Custom, 50 to 200%</span><input class="ui-input ui-prefs-scale-num" type="number" min="50" max="200" step="5" inputmode="numeric" aria-label="Custom interface size in percent"></label>`
+    + note('The size of every panel, menu and word in the window, kept on this computer. Ctrl or Cmd with = and - make it larger or smaller, and with 0 put it back to 100%.')),
   Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor, Antigravity and Grok in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
 };
@@ -145,6 +150,25 @@ class PreferencesDialog extends Dialog {
       if (v === 'compact' || v === 'standard' || v === 'comfortable') setDensity(v);
     });
     this.startOnHome.addEventListener('change', () => store(START_HOME_KEY, this.startOnHome.checked ? '1' : '0'));
+    const scaleNum = q<HTMLInputElement>(box, '.ui-prefs-scale-num');
+    const scaleButtons = Array.from(box.querySelectorAll<HTMLButtonElement>('.ui-prefs-scale > button'));
+    const paintScale = (scale: number): void => {
+      for (const b of scaleButtons) {
+        const on = Number(b.dataset.scale) === scale;
+        setClass(b, 'is-active', on);
+        setAttr(b, 'aria-pressed', String(on));
+      }
+      const pct = String(Math.round(scale * 100));
+      if (document.activeElement !== scaleNum && scaleNum.value !== pct) scaleNum.value = pct;
+    };
+    for (const b of scaleButtons) b.addEventListener('click', () => { setScale(Number(b.dataset.scale)).catch(noticeError); });
+    scaleNum.addEventListener('change', () => {
+      const n = Number(scaleNum.value);
+      if (Number.isFinite(n) && scaleNum.value !== '') setScale(n / 100).catch(noticeError);
+      else paintScale(readScale());
+    });
+    document.addEventListener(UI_SCALE_EVENT, () => paintScale(readScale()));
+    paintScale(readScale());
     const entry = q<HTMLInputElement>(box, '[data-f="desktopEntry"]');
     entry.addEventListener('change', () => { void setEntry(entry.checked); });
     onEntry((s) => {

@@ -1,6 +1,7 @@
 import { startApp } from './app';
 import { bootScale } from './ui/ui-scale';
 import './ui/themes';
+import './ui/interface-size';
 import './ui/home';
 import './ui/models-page';
 import './ui/runtime-card';
