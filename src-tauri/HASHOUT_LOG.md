@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The interface size is the web view's page zoom · 0.9.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json, ../frontend/src/ui/ui-scale.ts)
+
+`ui_scale.rs` and the window's `ui-scale.ts` are the family's, unchanged. The size is the web view's own page zoom, so text stays sharp and each monitor's scaling still applies on top; the shell keeps it in `ui-scale.json` in the config folder and sets it on `PageLoadEvent::Started`, beside the existing `Finished` handler, so the page never paints at the wrong size and a reload keeps it. `ui_scale_get` and `ui_scale_set` are app commands with allow permissions (the window is a remote origin to Tauri), with `core:webview:allow-set-webview-zoom`. In a browser tab the window uses CSS zoom from the same saved value, set by `bootScale()` before the window is shown. FormDepth had no interface size before, so nothing is carried over. `cargo check` passes.
+
 ## The AppImage adds itself to the applications menu · 0.9.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
 
 A deb or rpm installs its own menu entry; an AppImage has none, so FormDepth was only a file. `desktop_entry.rs` is the family's module, unchanged: in an AppImage on Linux, at each start after the Wayland restart, it writes `~/.local/share/applications/ai.nodemode.formdepth.desktop` (Exec and TryExec the AppImage's path, its icons copied from the AppImage into the hicolor theme, StartupWMClass, categories `Graphics;3DGraphics;Photography;`) unless the person turned it off (`desktop-entry-off` in the config folder), and rewrites it when the file has moved. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `none` with `appimage` false. Both are app commands with allow permissions, since the window is a remote origin to Tauri. `cargo check` passes; not run from a real AppImage here.
