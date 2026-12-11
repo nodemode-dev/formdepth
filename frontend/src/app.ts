@@ -1,6 +1,7 @@
 import { catalogue } from './io/catalogue';
 import { live } from './io/live';
 import { comboOf, commands } from './ui/commands';
+import { announceEntry } from './ui/desktop-entry';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { q, revealApp } from './ui/dom';
@@ -96,4 +97,5 @@ export function startApp(): void {
   docStore.start();
   live.connect();
   reveal();
+  void announceEntry();
 }

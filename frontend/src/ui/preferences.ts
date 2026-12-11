@@ -1,4 +1,5 @@
 import { commands } from './commands';
+import { onEntry, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { START_HOME_KEY } from './home';
@@ -17,6 +18,7 @@ const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
   General: group('Start', `<label class="ui-prefs-field ui-prefs-check"><span>Open on Home when FormDepth starts</span><input type="checkbox" data-f="startOnHome"></label>`)
+    + `<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-field ui-prefs-check"><span>Add to the applications menu (AppImage)</span><input type="checkbox" data-f="desktopEntry"></label>${note('The AppImage puts FormDepth, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.')}</section>`
     + group('Reset', `<div class="ui-prefs-field ui-prefs-run"><span>Every preference kept in this window goes back to how FormDepth comes: theme, accent, density, the Home side panel and these panels. Your projects are kept.</span><button class="ui-btn ui-btn-danger" type="button" data-reset>Reset All Preferences</button></div>`),
   Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
     + group('Accent', `<div class="ui-prefs-field"><span>Accent</span><div class="ui-prefs-accents" role="group" aria-label="Accent colours"></div></div>`
@@ -143,6 +145,12 @@ class PreferencesDialog extends Dialog {
       if (v === 'compact' || v === 'standard' || v === 'comfortable') setDensity(v);
     });
     this.startOnHome.addEventListener('change', () => store(START_HOME_KEY, this.startOnHome.checked ? '1' : '0'));
+    const entry = q<HTMLInputElement>(box, '[data-f="desktopEntry"]');
+    entry.addEventListener('change', () => { void setEntry(entry.checked); });
+    onEntry((s) => {
+      setHidden(q(box, '.ui-prefs-entry-group'), !s.appimage);
+      if (entry.checked !== s.enabled) entry.checked = s.enabled;
+    });
 
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;

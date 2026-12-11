@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The applications menu notice and its switch · 0.9.0 (src/ui/desktop-entry.ts, src/ui/notice.ts, src/ui/status.ts, src/ui/preferences.ts, src/app.ts)
+
+On start the window asks the shell for `desktop_entry_status`; when the AppImage has just added its entry (`added`, once), one notice says so with a Remove button, which turns the entry off. The notice is the window's own, the status bar's message: a notice may now carry one action, a small button beside the message inside the message's own cell (so the link state, revision and version do not move), which then stays 15 seconds instead of 6. Preferences, General has "Add to the applications menu (AppImage)", a group shown only when the shell says it runs as an AppImage; its state follows the shell's answer. In a browser or on macOS and Windows nothing is asked and nothing shows. The group is in the page from the first paint and only its `hidden` changes. FormDepth calls its settings Preferences, so the notice says "in Preferences".
+
 ## Grok and Install in the dock's adapter · 0.9.0 (src/dock-adapter.ts, src/io/terminal-api.ts)
 
 The adapter lists `grok` in `tabs().builtin` when the engine's contract is 2.3.0 or later (an older engine would refuse the kind), and gives the module `install(kind, {cols, rows})` over `POST /api/agents/install`, so a missing program gets the dock's Install button and Claude Code's not-installed note gets one too. The palette has Install Claude Code, Codex, Cursor, Antigravity and Grok (`dock.install.<kind>`), which open the dock and run the same install. The lines that name the agent programs (Home, Preferences, the outside agents dialog, the dock command's summary, the manual) name Grok with the other four.
