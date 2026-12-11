@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## The Home side panel header keeps its words whole · 0.9.0 (src/styles/home.css)
+
+The header (the icon, FormDepth, "by nodemode.ai") cut "by nodemode.ai" short at the side panel's first width, at every interface size, since the zoom scales the panel and the words alike. Its side padding is now the hairline space, with FormDeck's slight negative letter spacing and no wrapping, so both fit beside the mark at 75, 100 and 150% (checked in headless Chromium); a panel dragged narrower still ends the words with an ellipsis.
+
 ## Small fixes met on the way · 0.9.0 (src/dock-adapter.ts, src/dock-outside.ts, src/ui/status.ts, ../CONTRIBUTING.md)
 
 The dock still spoke of the template's notes: its lead ("Ask Claude Code about your notes"), its noun in the Chat and tour lines and the tour's example ("add a note that says hello"); they speak of pictures and depth maps and the example makes a depth map. The outside agents dialog asked about changes to "your notes"; it says your project. A notice with an action (the applications menu's Remove) was lost when any other notice came within its 15 seconds; the status bar now holds it and shows it again when the other message clears, until its time is up or it is used. CONTRIBUTING still introduced FormDepth as an app that keeps a list of notes and the starting point for new Form apps; it says what FormDepth makes.
