@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## The family's finder 1.2.0 · 0.9.0 (app/services/agent_lookup.py)
+
+`agent_lookup.py` is the family's 1.2.0, copied byte for byte (SHA-256 `83cce4f6...b5bfd911b`). This is a safety fix: 1.0.1 started any `.cmd` or `.bat` as `cmd /c <program> <words>` with no check at all, so every caller that reached the finder without going through `batch_words` first (the `--version` check, `auth status`, `login status`, the launcher's status report) handed its words to the command interpreter unread. 1.2.0 starts an npm, pnpm or bun shim as the script or `.exe` it names, and lets any other batch file through `cmd.exe /c` only when `cmd_safe` passes every word (no `& | < > ^ ( ) ! % "` or control character, and a spaced program path only as the line's one quoted word), first trying the short (8.3) name of each spaced word; otherwise it raises `CommandLineRefused` (an `OSError`). It also knows Grok (`grok`, `~/.grok/bin`, `%USERPROFILE%\.grok\bin`, `%LOCALAPPDATA%\Programs\grok`), Cursor's Windows install line and `install_argv`. `setup/agents.py` now holds the finder to the hash of its `VERSION` (`LOOKUP_HASHES`, every family version kept) in `agents check`.
+
 ## A depth run that would not fit in memory is refused before it starts · 0.8.3 (depth/memory.py, depth/service.py, depth/jobs.py, video/depth.py, app/__init__.py, cmd/commands/depth.py)
 
 The owner demoed FormDepth over a Zoom screen share with other programs open, had Claude Code make a depth map and then a parallax from it, and the whole Mac went down. FormDepth had no parallax command, so the agent chained depth and 3D or wrote its own code; whichever it was, nothing in the engine stopped a run that the computer could not hold. Two paths were unbounded:
