@@ -32,7 +32,7 @@ Set them in the shell. A `backend/.env` file is read with `setdefault`, so a rea
 | `FORMDEPTH_LOG_LEVEL`, `FORMDEPTH_LOG_BYTES` | engine | The log's level and size before it rotates. |
 | `FORMDEPTH_WINDOW_KEY_STDOUT` | engine guard | Set by the desktop shell: the window key is handed over on standard output. |
 | `FORMDEPTH_WINDOW_CLAIM` | engine guard, `setup/boot_all`, `setup/serve` | A one-time code the launcher gives the engine alone and prints at the end of the window's address (`#claim=`); the window trades it once for the window key at `POST /api/window/key`. Removed from the engine's environment at start. |
-| `FORMDEPTH_CLAUDE_BIN`, `FORMDEPTH_CODEX_BIN`, `FORMDEPTH_CURSOR_BIN`, `FORMDEPTH_ANTIGRAVITY_BIN` | the dock's agent programs | A program path to use instead of the one found on `PATH`. |
+| `FORMDEPTH_CLAUDE_BIN`, `FORMDEPTH_CODEX_BIN`, `FORMDEPTH_CURSOR_BIN`, `FORMDEPTH_ANTIGRAVITY_BIN`, `FORMDEPTH_GROK_BIN` | the dock's agent programs | A program path to use instead of the one found on `PATH`. |
 | `FORMDEPTH_ENGINE_URL`, `FORMDEPTH_MCP_URL`, `FORMDEPTH_TAB_TOKEN`, `FORMDEPTH_TERMINAL`, `FORMDEPTH_TERMINAL_DIR` | set by the engine in a dock tab | How a program in a dock tab reaches this engine; not set by hand. |
 | `FORMDEPTH_PYI_ARCH`, `FORMDEPTH_RUST_TOOLCHAIN` | `setup/freeze_backend`, `setup/lib.sh` | Build only: PyInstaller's architecture, the Rust toolchain. |
 

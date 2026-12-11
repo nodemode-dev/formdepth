@@ -20,7 +20,7 @@ except ImportError:
 SCROLLBACK = 256 * 1024
 MIN_COLS, MIN_ROWS = 10, 4
 MAX_SESSIONS = 16
-RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity")
+RESTARTABLE = ("shell", "claude", "codex", "cursor", "antigravity", "grok")
 ENGINE_SECRETS = ("FORMDEPTH_TOKEN", "FORMDEPTH_WINDOW_KEY_STDOUT", "FORMDEPTH_WINDOW_CLAIM","FORMDEPTH_TAB_TOKEN", "FORMDEPTH_MCP_URL")
 
 

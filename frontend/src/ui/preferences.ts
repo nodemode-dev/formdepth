@@ -23,7 +23,7 @@ const BODY: Record<Section, string> = {
     + note('The theme and accent use the same setting as the other Form apps.'))
     + group('Density', `<div class="ui-prefs-field"><span>Density</span><div class="ui-seg" data-seg="density">${DENSITIES.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div>`
     + note('Compact fits more on a small screen; Comfortable gives every control more room.')),
-  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor and Antigravity in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
+  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor, Antigravity and Grok in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
 };
 

@@ -21,7 +21,7 @@ FormDepth opens on Home. Its side panel has four pages and two ways out:
 - **Models**: every model FormDepth can download, in two groups, with Download, Cancel and Remove.
 - **Manual**: this manual inside the window, with What changed (every version's notes) and Releasing beside it. The contents column on the left jumps to a section, and its search field keeps only the sections whose titles hold a word (Enter goes to the first). F1, or Manual in Search Commands, opens it from anywhere.
 - **Workspace** leaves Home; so do Home in the top bar and Open the workspace.
-- **Claude Code, Codex, Cursor, Antigravity** opens the agent dock.
+- **Claude Code, Codex, Cursor, Antigravity, Grok** opens the agent dock.
 
 Drag the side panel's edge to make it wider or narrower, or use the tab on its edge to hide it; FormDepth remembers both. In a window narrower than 720 pixels the pages are a row at the top instead.
 
@@ -139,12 +139,12 @@ From a terminal, `./formdepth cli depth run PICTURE... --model da3-small` writes
 
 ## Agents
 
-Claude Code, Codex, Cursor and Antigravity can do everything the window does, through FormDepth's MCP server, and you stay in charge in the window.
+Claude Code, Codex, Cursor, Antigravity and Grok can do everything the window does, through FormDepth's MCP server, and you stay in charge in the window.
 
 | Where the agent runs | How it starts | Connected by |
 | --- | --- | --- |
 | A tab of the agent dock (Ctrl+J) | the dock's program buttons | the window itself, with a key for that tab |
-| A terminal in the checkout | `./formdepth claude`, `codex`, `cursor` or `antigravity` | `./formdepth mcp`, named in `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` |
+| A terminal in the checkout | `./formdepth claude`, `codex`, `cursor`, `antigravity` or `grok` | `./formdepth mcp`, named in `.mcp.json` (Claude Code and Grok), `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` |
 | Anywhere on this computer | the program as usual | `./formdepth agents install` registers FormDepth's server and its skill packs for that program |
 
 What an agent may do without you:
@@ -176,7 +176,7 @@ The section names float in a rail to the left, joined to the panel by a wire tha
 | Appearance | Accent | nine colours, orange first, or any colour with the picker |
 | Appearance | Density | Compact, Standard or Comfortable |
 | Agents | Agent dock | show or hide the dock |
-| Agents | Outside agents | how Claude Code, Codex, Cursor and Antigravity reach FormDepth outside the window |
+| Agents | Outside agents | how Claude Code, Codex, Cursor, Antigravity and Grok reach FormDepth outside the window |
 
 AMOLED Black keeps every surface it can pure black, for screens that turn black pixels off. The light and dark switch in the top bar goes between Light and the dark theme you used last.
 
