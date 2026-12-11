@@ -172,8 +172,8 @@ The section names float in a rail to the left, joined to the panel by a wire tha
 | --- | --- | --- |
 | General | Open on Home when FormDepth starts | on by default; off opens the workspace at the next start |
 | General | Reset All Preferences | click twice to put every preference of this window back; your projects are kept |
-| Appearance | Theme | sixteen themes: Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Ember, Violet Haze, Slate, Mono Ink, Sand, Deep Ocean, Rose Noir, Terminal Green, High Contrast, AMOLED Black |
-| Appearance | Accent | nine colours, orange first, or any colour with the picker |
+| Appearance | Theme | twenty-six themes, FORM-DARK first: FORM-DARK, Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Ember, Violet Haze, Slate, Mono Ink, Sand, Deep Ocean, Rose Noir, Terminal Green, High Contrast, AMOLED Black, Paper, Mist, Sage, Blossom, Graphite, Dusk, Fjord, Aurora, Cocoa; FORM-DARK for a new window |
+| Appearance | Accent | ten colours, FormDepth's red orange first (the accent for a new window), or any colour with the picker; text on the accent turns black or white, whichever reads |
 | Appearance | Density | Compact, Standard or Comfortable |
 | Agents | Agent dock | show or hide the dock |
 | Agents | Outside agents | how Claude Code, Codex, Cursor, Antigravity and Grok reach FormDepth outside the window |

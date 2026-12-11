@@ -2,8 +2,9 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --accent-color: #f97316;
-  --accent-color-dim: #f9731633;
+  --accent-color: #ff5e3d;
+  --accent-color-dim: #ff5e3d33;
+  --accent-contrast: #000000;
   --accent-line: color-mix(in srgb, var(--accent-color) 48%, var(--border-light));
   --accent-soft: color-mix(in srgb, var(--accent-color) 20%, var(--bg-secondary));
   --accent-ink: color-mix(in srgb, var(--accent-color) 80%, var(--text-primary));
@@ -20,7 +21,7 @@
   --text-primary: #f7f7f7;
   --text-secondary: #a4a4a4;
   --text-muted: #717072;
-  --text-on-accent: #ffffff;
+  --text-on-accent: var(--accent-contrast);
 
   --surface-0: var(--bg-primary);
   --surface-1: color-mix(in srgb, var(--bg-primary) 55%, var(--bg-tertiary));
