@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The AppImage uses the system's Wayland libraries · 0.9.0 (src/system_wayland.rs, src/main.rs)
+
+On Wayland desktops the AppImage crashed at start: it carries its own `libwayland-client` and friends from the machine it was built on, and the system's Mesa EGL driver needs the newer copy, so WebKitGTK stopped with `EGL_BAD_PARAMETER`. `system_wayland.rs` is the family's module from FormVis 2.10.1 (FormVis issue #47): inside an AppImage it starts the program again once with the system's Wayland libraries in `LD_PRELOAD`, when they are present, and the web view's processes inherit them. `FORMDEPTH_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. It runs first in `main()`, before the launch mark, on Linux only; deb, rpm and Flatpak never enter it. Not run on a Wayland desktop here.
+
 ## The Windows installer ends a running engine first · 0.9.0 (windows/hooks.nsh, tauri.conf.json)
 
 The frozen engine is `engine/formdepth-engine.exe` among the app's resources (not `externalBin`, but a separate running program all the same), and while it runs Windows keeps its files open, so an installer started over a running FormDepth (or one whose engine outlived its window) stopped with an error that a file could not be written. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step, the family's: `taskkill /F /T /IM formdepth-engine.exe` from `$SYSDIR`, its exit code dropped (none running is not an error), then 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. Not built into an installer here; no Windows.
