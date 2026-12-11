@@ -2,7 +2,7 @@ import { onShellMounted } from '../app';
 import { depthApi, type ModelEntry } from '../io/depth-api';
 import { live } from '../io/live';
 import { commands } from './commands';
-import { el, q, setAttr, setDisabled, setHidden, setText, store, stored } from './dom';
+import { el, q, setAttr, setClass, setDisabled, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { modelStore } from './model-store';
 import { noticeError } from './notice';
@@ -22,14 +22,15 @@ const FORMATS: ReadonlyArray<readonly [string, string, string]> = [
 
 const VIEW = `<div class="ui-run">
 <label class="ui-run-field"><span class="ui-run-label">Model</span><select class="ui-input ui-run-model" aria-label="Model"></select></label>
-<button class="ui-btn ui-btn-sm ui-run-get" type="button" data-cmd="models.open">${icon('depth')}<span>Get models</span></button>
+<button class="ui-btn ui-btn-sm ui-run-get" type="button" data-cmd="models.open" title="Get models">${icon('depth')}<span>Get models</span></button>
 <label class="ui-run-field"><span class="ui-run-label">Size</span><input class="ui-input ui-run-size" type="number" min="140" max="2016" step="14" inputmode="numeric" aria-label="Input size"></label>
-<div class="ui-run-formats" role="group" aria-label="Files to write">${FORMATS.map(([v, l, t]) => `<label class="ui-run-chip" title="${l}: ${t}"><input type="checkbox" value="${v}"><span>${l}</span></label>`).join('')}</div>
+<div class="ui-run-files-box"><button class="ui-btn ui-btn-sm ui-run-files" type="button" aria-expanded="false" aria-controls="ui-run-formats" title="Files to write"><span>Files</span><span class="ui-run-files-n"></span>${icon('chevronDown')}</button>
+<div class="ui-run-formats" id="ui-run-formats" role="group" aria-label="Files to write">${FORMATS.map(([v, l, t]) => `<label class="ui-run-chip" title="${l}: ${t}"><input type="checkbox" value="${v}"><span>${l}</span></label>`).join('')}</div></div>
 <span class="ui-run-gap"></span>
 <span class="ui-run-status" aria-live="polite"></span>
-<button class="ui-btn ui-btn-sm" type="button" data-run="all">${icon('depth')}<span>All pictures</span></button>
-<button class="ui-btn ui-btn-sm ui-btn-primary" type="button" data-run="one">${icon('depth')}<span>Make depth</span></button>
-<button class="ui-btn ui-btn-sm ui-btn-danger" type="button" data-stop>${icon('close')}<span>Stop</span></button>
+<button class="ui-btn ui-btn-sm" type="button" data-run="all" title="Make depth for all pictures">${icon('depth')}<span>All pictures</span></button>
+<button class="ui-btn ui-btn-sm ui-btn-primary" type="button" data-run="one" title="Make depth for the selected picture">${icon('depth')}<span>Make depth</span></button>
+<button class="ui-btn ui-btn-sm ui-btn-danger" type="button" data-stop title="Stop the run">${icon('close')}<span>Stop</span></button>
 </div>`;
 
 onShellMounted(({ hosts }) => {
@@ -44,8 +45,12 @@ onShellMounted(({ hosts }) => {
   const all = q<HTMLButtonElement>(bar, '[data-run="all"]');
   const stop = q<HTMLButtonElement>(bar, '[data-stop]');
   const chips = Array.from(bar.querySelectorAll<HTMLInputElement>('.ui-run-formats input'));
+  const filesBox = q(bar, '.ui-run-files-box');
+  const files = q<HTMLButtonElement>(bar, '.ui-run-files');
+  const filesCount = q(bar, '.ui-run-files-n');
   const kept = (stored(FORMATS_KEY) ?? 'png16,tiff32').split(',');
   for (const c of chips) c.checked = kept.includes(c.value);
+  setText(filesCount, String(chips.filter((c) => c.checked).length));
   size.value = stored(SIZE_KEY) ?? '';
   let running = false;
 
@@ -99,7 +104,18 @@ onShellMounted(({ hosts }) => {
 
   select.addEventListener('change', () => { store(MODEL_KEY, select.value); paintModels(); });
   size.addEventListener('change', () => store(SIZE_KEY, size.value));
-  for (const c of chips) c.addEventListener('change', () => store(FORMATS_KEY, formats().join(',')));
+  for (const c of chips) c.addEventListener('change', () => { store(FORMATS_KEY, formats().join(',')); setText(filesCount, String(formats().length)); });
+  const showFiles = (open: boolean, refocus = false): void => {
+    setClass(filesBox, 'is-open', open);
+    setAttr(files, 'aria-expanded', String(open));
+    if (open) chips[0]?.focus();
+    else if (refocus) files.focus();
+  };
+  files.addEventListener('click', () => showFiles(!filesBox.classList.contains('is-open')));
+  filesBox.addEventListener('keydown', (e) => { if (e.key === 'Escape' && filesBox.classList.contains('is-open')) { e.stopPropagation(); showFiles(false, true); } });
+  filesBox.addEventListener('focusout', (e) => { if (!filesBox.contains(e.relatedTarget as Node | null) && e.relatedTarget) showFiles(false); });
+  document.addEventListener('pointerdown', (e) => { if (filesBox.classList.contains('is-open') && !filesBox.contains(e.target as Node)) showFiles(false); });
+  window.addEventListener('resize', () => { if (filesBox.classList.contains('is-open')) showFiles(false); });
   one.addEventListener('click', () => start(selectedItem()));
   all.addEventListener('click', () => start('all'));
   stop.addEventListener('click', () => { void depthApi.depthStop().catch(noticeError); });
