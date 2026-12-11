@@ -2,7 +2,7 @@
   "name": "formdepth",
   "private": true,
   "version": "0.8.3",
-  "description": "FormDepth · the smallest real Form app, a list of notes",
+  "description": "FormDepth · depth maps, masks and 3D from pictures and video, made on your own computer",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
