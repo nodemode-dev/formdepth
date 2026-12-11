@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## About FormDepth, with the version · 0.9.0 (src/ui/about.ts, src/styles/dialogs.css, src/main.ts)
+
+The Form family's apps each show their version in an About. FormDepth showed it only on Home (What FormDepth makes) and in the status bar, and had no About, so `about.ts` adds one: a window command, About FormDepth, in the commands menu and the palette, opening a small dialog with the icon, the name, `Version` from `version.ts`, "by nodemode.ai" and the licence line. It is the window's own `Dialog`, made the first time it opens. The Home side panel already opens with FormDeck's header (the icon, FormDepth, "by nodemode.ai"), so it is unchanged.
+
 ## Interface size in Preferences, the commands menu and Ctrl or Cmd with = - 0 · 0.9.0 (src/ui/ui-scale.ts, src/ui/interface-size.ts, src/ui/preferences.ts, src/ui/icons.ts, src/main.ts)
 
 `ui-scale.ts` is the family's file, copied unchanged; `bootScale()` runs in `main.ts` before the window claims its key and is shown, and in the desktop app does nothing because the shell has already zoomed the page. Preferences, Appearance has Interface size: the family's presets (75, 90, 100, 110, 125, 150%) as one segmented row like Density, and a custom value from 50 to 200%, painted in place from the saved scale. The window's commands (the menu's Window group and the palette) have Zoom In, Zoom Out and Actual Size with Mod+=, Mod+- and Mod+0, which nothing else in FormDepth used: the viewers zoom on the wheel and Mod+1 to Mod+4 switch modules. `scaleChord` takes the chord first, before the command bindings, and also catches Mod+Shift+= and the chord inside a dialog, so the size changes once wherever the window has focus. Three icons (`zoomIn`, `zoomOut`, `actualSize`) join `icons.ts`. This window had no interface size before, so there is no older value to carry over.

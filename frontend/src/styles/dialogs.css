@@ -8,6 +8,13 @@
 .ui-dialog-body { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-4); overflow-y: auto; }
 .ui-dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-4) var(--space-4); }
 .ui-dialog-foot:empty { display: none; }
+.ui-about { display: flex; align-items: center; gap: var(--space-4); }
+.ui-about-mark { flex: none; width: 64px; height: 64px; }
+.ui-about-text { display: grid; gap: var(--space-hair); min-width: 0; }
+.ui-about-name { color: var(--text-primary); font-size: var(--fs-18); font-weight: var(--fw-bold); }
+.ui-about-version { color: var(--text-secondary); font-size: var(--fs-13); font-variant-numeric: tabular-nums; }
+.ui-about-by, .ui-about-note { color: var(--text-muted); font-size: var(--fs-12); }
+.ui-about-note { margin: 0; line-height: 1.5; }
 
 .ui-field { display: grid; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-12); }
 .ui-field-note { color: var(--text-muted); font-size: var(--fs-11); }
