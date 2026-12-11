@@ -7,7 +7,7 @@
 .ui-home.is-nav-hidden .ui-home-nav, .ui-home.is-nav-hidden .ui-home-resizer, .ui-home.is-nav-hidden .ui-home-nav-hide { display: none; }
 
 .ui-home-nav { display: flex; flex-direction: column; gap: var(--space-hair); min-height: 0; padding: var(--space-3) var(--space-2) var(--space-3); overflow-y: auto; border-right: var(--line-w) solid var(--line-0); background: var(--surface-0); }
-.ui-home-brand { display: flex; align-items: center; gap: var(--space-2); flex: none; height: var(--ctl-lg); margin-bottom: var(--space-3); padding: 0 var(--space-2); color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); }
+.ui-home-brand { display: flex; align-items: center; gap: var(--space-2); flex: none; height: var(--ctl-lg); margin-bottom: var(--space-3); padding: 0 var(--space-hair); color: var(--text-primary); font-size: var(--fs-14); font-weight: var(--fw-bold); letter-spacing: -0.005em; white-space: nowrap; }
 .ui-home-mark { flex: none; width: var(--ctl-md); height: var(--ctl-md); }
 .ui-home-by { overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-regular); text-overflow: ellipsis; white-space: nowrap; }
 .ui-home-nav-title { padding: var(--space-3) var(--space-2) var(--space-1); color: var(--text-muted); font-size: var(--fs-11); font-weight: var(--fw-bold); letter-spacing: 0.06em; text-transform: uppercase; }

@@ -3,6 +3,9 @@ const s = (body: string): string => `<svg viewBox="0 0 24 24" fill="none" stroke
 export const ICONS: Record<string, string> = {
   menu: s('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   search: s('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'),
+  zoomIn: s('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>'),
+  zoomOut: s('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/>'),
+  actualSize: s('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9.5l1.5-1v7M14 9.5l1.5-1v7"/>'),
   command: s('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 10l2.5 2-2.5 2M12 14h4.5"/>'),
   undo: s('<path d="M9 5L4 10l5 5"/><path d="M4 10h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   redo: s('<path d="M15 5l5 5-5 5"/><path d="M20 10H9.5a5.5 5.5 0 0 0 0 11H13"/>'),

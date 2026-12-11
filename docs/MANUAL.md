@@ -21,7 +21,7 @@ FormDepth opens on Home. Its side panel has four pages and two ways out:
 - **Models**: every model FormDepth can download, in two groups, with Download, Cancel and Remove.
 - **Manual**: this manual inside the window, with What changed (every version's notes) and Releasing beside it. The contents column on the left jumps to a section, and its search field keeps only the sections whose titles hold a word (Enter goes to the first). F1, or Manual in Search Commands, opens it from anywhere.
 - **Workspace** leaves Home; so do Home in the top bar and Open the workspace.
-- **Claude Code, Codex, Cursor, Antigravity** opens the agent dock.
+- **Claude Code, Codex, Cursor, Antigravity, Grok** opens the agent dock.
 
 Drag the side panel's edge to make it wider or narrower, or use the tab on its edge to hide it; FormDepth remembers both. In a window narrower than 720 pixels the pages are a row at the top instead.
 
@@ -139,12 +139,12 @@ From a terminal, `./formdepth cli depth run PICTURE... --model da3-small` writes
 
 ## Agents
 
-Claude Code, Codex, Cursor and Antigravity can do everything the window does, through FormDepth's MCP server, and you stay in charge in the window.
+Claude Code, Codex, Cursor, Antigravity and Grok can do everything the window does, through FormDepth's MCP server, and you stay in charge in the window.
 
 | Where the agent runs | How it starts | Connected by |
 | --- | --- | --- |
 | A tab of the agent dock (Ctrl+J) | the dock's program buttons | the window itself, with a key for that tab |
-| A terminal in the checkout | `./formdepth claude`, `codex`, `cursor` or `antigravity` | `./formdepth mcp`, named in `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` |
+| A terminal in the checkout | `./formdepth claude`, `codex`, `cursor`, `antigravity` or `grok` | `./formdepth mcp`, named in `.mcp.json` (Claude Code and Grok), `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` |
 | Anywhere on this computer | the program as usual | `./formdepth agents install` registers FormDepth's server and its skill packs for that program |
 
 What an agent may do without you:
@@ -172,11 +172,12 @@ The section names float in a rail to the left, joined to the panel by a wire tha
 | --- | --- | --- |
 | General | Open on Home when FormDepth starts | on by default; off opens the workspace at the next start |
 | General | Reset All Preferences | click twice to put every preference of this window back; your projects are kept |
-| Appearance | Theme | sixteen themes: Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Ember, Violet Haze, Slate, Mono Ink, Sand, Deep Ocean, Rose Noir, Terminal Green, High Contrast, AMOLED Black |
-| Appearance | Accent | nine colours, orange first, or any colour with the picker |
+| Appearance | Theme | twenty-six themes, FORM-DARK first: FORM-DARK, Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Ember, Violet Haze, Slate, Mono Ink, Sand, Deep Ocean, Rose Noir, Terminal Green, High Contrast, AMOLED Black, Paper, Mist, Sage, Blossom, Graphite, Dusk, Fjord, Aurora, Cocoa; FORM-DARK for a new window |
+| Appearance | Accent | ten colours, FormDepth's red orange first (the accent for a new window), or any colour with the picker; text on the accent turns black or white, whichever reads |
 | Appearance | Density | Compact, Standard or Comfortable |
+| Appearance | Interface size | 75, 90, 100, 110, 125 or 150%, or your own from 50 to 200%; Ctrl or Cmd with `=`, `-` and `0` (Zoom In, Zoom Out and Actual Size in the commands menu) change it anywhere in the window |
 | Agents | Agent dock | show or hide the dock |
-| Agents | Outside agents | how Claude Code, Codex, Cursor and Antigravity reach FormDepth outside the window |
+| Agents | Outside agents | how Claude Code, Codex, Cursor, Antigravity and Grok reach FormDepth outside the window |
 
 AMOLED Black keeps every surface it can pure black, for screens that turn black pixels off. The light and dark switch in the top bar goes between Light and the dark theme you used last.
 

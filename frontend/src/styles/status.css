@@ -5,7 +5,10 @@
 .ui-status-link[data-state="open"] .ui-status-dot { background: var(--ok); }
 .ui-status-link[data-state="connecting"] .ui-status-dot { background: var(--warn); }
 .ui-status-link[data-state="closed"] .ui-status-dot { background: var(--danger); }
-.ui-status-message { color: var(--text-secondary); }
+.ui-status-say { display: flex; align-items: center; gap: var(--space-2); }
+.ui-status-message { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
+.ui-status-act { flex: none; height: calc(var(--status-h) - 6px); padding: 0 var(--space-2); font-size: var(--fs-11); }
+.ui-status-act[hidden] { display: none; }
 .ui-status-message[data-tone="error"] { color: var(--danger-text); }
 .ui-status-message[data-tone="ok"] { color: var(--ok); }
 .ui-status-message[data-tone="warn"] { color: var(--warn); }

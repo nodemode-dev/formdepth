@@ -1,10 +1,13 @@
 import { commands } from './commands';
+import { onEntry, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { START_HOME_KEY } from './home';
 import { icon } from './icons';
+import { noticeError } from './notice';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
 import { onAppearance, setAccent, setDensity, setProfile } from './themes';
+import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_PRESETS } from './ui-scale';
 
 const ORDER = ['General', 'Appearance', 'Agents'] as const;
 type Section = typeof ORDER[number];
@@ -17,13 +20,17 @@ const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
   General: group('Start', `<label class="ui-prefs-field ui-prefs-check"><span>Open on Home when FormDepth starts</span><input type="checkbox" data-f="startOnHome"></label>`)
+    + `<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-field ui-prefs-check"><span>Add to the applications menu (AppImage)</span><input type="checkbox" data-f="desktopEntry"></label>${note('The AppImage puts FormDepth, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.')}</section>`
     + group('Reset', `<div class="ui-prefs-field ui-prefs-run"><span>Every preference kept in this window goes back to how FormDepth comes: theme, accent, density, the Home side panel and these panels. Your projects are kept.</span><button class="ui-btn ui-btn-danger" type="button" data-reset>Reset All Preferences</button></div>`),
   Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
     + group('Accent', `<div class="ui-prefs-field"><span>Accent</span><div class="ui-prefs-accents" role="group" aria-label="Accent colours"></div></div>`
     + note('The theme and accent use the same setting as the other Form apps.'))
     + group('Density', `<div class="ui-prefs-field"><span>Density</span><div class="ui-seg" data-seg="density">${DENSITIES.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div>`
-    + note('Compact fits more on a small screen; Comfortable gives every control more room.')),
-  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor and Antigravity in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
+    + note('Compact fits more on a small screen; Comfortable gives every control more room.'))
+    + group('Interface size', `<div class="ui-prefs-field"><span>Size</span><div class="ui-seg ui-prefs-scale" data-seg="scale">${UI_SCALE_PRESETS.map((v) => `<button type="button" data-scale="${v}" aria-pressed="false">${Math.round(v * 100)}%</button>`).join('')}</div></div>`
+    + `<label class="ui-prefs-field"><span>Custom, 50 to 200%</span><input class="ui-input ui-prefs-scale-num" type="number" min="50" max="200" step="5" inputmode="numeric" aria-label="Custom interface size in percent"></label>`
+    + note('The size of every panel, menu and word in the window, kept on this computer. Ctrl or Cmd with = and - make it larger or smaller, and with 0 put it back to 100%.')),
+  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor, Antigravity and Grok in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
 };
 
@@ -143,6 +150,31 @@ class PreferencesDialog extends Dialog {
       if (v === 'compact' || v === 'standard' || v === 'comfortable') setDensity(v);
     });
     this.startOnHome.addEventListener('change', () => store(START_HOME_KEY, this.startOnHome.checked ? '1' : '0'));
+    const scaleNum = q<HTMLInputElement>(box, '.ui-prefs-scale-num');
+    const scaleButtons = Array.from(box.querySelectorAll<HTMLButtonElement>('.ui-prefs-scale > button'));
+    const paintScale = (scale: number): void => {
+      for (const b of scaleButtons) {
+        const on = Number(b.dataset.scale) === scale;
+        setClass(b, 'is-active', on);
+        setAttr(b, 'aria-pressed', String(on));
+      }
+      const pct = String(Math.round(scale * 100));
+      if (document.activeElement !== scaleNum && scaleNum.value !== pct) scaleNum.value = pct;
+    };
+    for (const b of scaleButtons) b.addEventListener('click', () => { setScale(Number(b.dataset.scale)).catch(noticeError); });
+    scaleNum.addEventListener('change', () => {
+      const n = Number(scaleNum.value);
+      if (Number.isFinite(n) && scaleNum.value !== '') setScale(n / 100).catch(noticeError);
+      else paintScale(readScale());
+    });
+    document.addEventListener(UI_SCALE_EVENT, () => paintScale(readScale()));
+    paintScale(readScale());
+    const entry = q<HTMLInputElement>(box, '[data-f="desktopEntry"]');
+    entry.addEventListener('change', () => { void setEntry(entry.checked); });
+    onEntry((s) => {
+      setHidden(q(box, '.ui-prefs-entry-group'), !s.appimage);
+      if (entry.checked !== s.enabled) entry.checked = s.enabled;
+    });
 
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;

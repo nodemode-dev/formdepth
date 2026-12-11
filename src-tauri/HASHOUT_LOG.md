@@ -2,6 +2,22 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The interface size is the web view's page zoom · 0.9.0 (src/ui_scale.rs, src/main.rs, build.rs, capabilities/default.json, ../frontend/src/ui/ui-scale.ts)
+
+`ui_scale.rs` and the window's `ui-scale.ts` are the family's, unchanged. The size is the web view's own page zoom, so text stays sharp and each monitor's scaling still applies on top; the shell keeps it in `ui-scale.json` in the config folder and sets it on `PageLoadEvent::Started`, beside the existing `Finished` handler, so the page never paints at the wrong size and a reload keeps it. `ui_scale_get` and `ui_scale_set` are app commands with allow permissions (the window is a remote origin to Tauri), with `core:webview:allow-set-webview-zoom`. In a browser tab the window uses CSS zoom from the same saved value, set by `bootScale()` before the window is shown. FormDepth had no interface size before, so nothing is carried over. `cargo check` passes.
+
+## The AppImage adds itself to the applications menu · 0.9.0 (src/desktop_entry.rs, src/main.rs, build.rs, capabilities/default.json)
+
+A deb or rpm installs its own menu entry; an AppImage has none, so FormDepth was only a file. `desktop_entry.rs` is the family's module, unchanged: in an AppImage on Linux, at each start after the Wayland restart, it writes `~/.local/share/applications/ai.nodemode.formdepth.desktop` (Exec and TryExec the AppImage's path, its icons copied from the AppImage into the hicolor theme, StartupWMClass, categories `Graphics;3DGraphics;Photography;`) unless the person turned it off (`desktop-entry-off` in the config folder), and rewrites it when the file has moved. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `none` with `appimage` false. Both are app commands with allow permissions, since the window is a remote origin to Tauri. `cargo check` passes; not run from a real AppImage here.
+
+## The AppImage uses the system's Wayland libraries · 0.9.0 (src/system_wayland.rs, src/main.rs)
+
+On Wayland desktops the AppImage crashed at start: it carries its own `libwayland-client` and friends from the machine it was built on, and the system's Mesa EGL driver needs the newer copy, so WebKitGTK stopped with `EGL_BAD_PARAMETER`. `system_wayland.rs` is the family's module from FormVis 2.10.1 (FormVis issue #47): inside an AppImage it starts the program again once with the system's Wayland libraries in `LD_PRELOAD`, when they are present, and the web view's processes inherit them. `FORMDEPTH_BUNDLED_WAYLAND=1` keeps the AppImage's own copies. It runs first in `main()`, before the launch mark, on Linux only; deb, rpm and Flatpak never enter it. Not run on a Wayland desktop here.
+
+## The Windows installer ends a running engine first · 0.9.0 (windows/hooks.nsh, tauri.conf.json)
+
+The frozen engine is `engine/formdepth-engine.exe` among the app's resources (not `externalBin`, but a separate running program all the same), and while it runs Windows keeps its files open, so an installer started over a running FormDepth (or one whose engine outlived its window) stopped with an error that a file could not be written. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step, the family's: `taskkill /F /T /IM formdepth-engine.exe` from `$SYSDIR`, its exit code dropped (none running is not an error), then 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. Not built into an installer here; no Windows.
+
 ## The owner's icon replaces the stand-in · 0.8.1 (icons/, ../assets/app-icon/, ../frontend/public/formdepth-icon.png)
 
 The stand-in made from `assets/formdepth_mark.svg` (three depth planes) is replaced by the owner's final art of 9 December: nested rounded squares in a pink to violet ribbon, receding into the tile. The six 1024 px originals are kept as given in `../assets/app-icon/source/`. Every file in `icons/` keeps its name and size and is made from `formdepth_icon_dark.png` with Pillow by a script outside the repository (Lanczos; `icon.icns` 16 to 1024 px, `icon.ico` 16 to 256 px), as are `../assets/formdepth_icon.png` (1024 px) and `../assets/app-icon/formdepth-256.png`. The window's mark was the SVG `frontend/public/formdepth-mark.svg`; it is now `frontend/public/formdepth-icon.png`, the tile at 256 px, named by the tab icon, the splash and Home, and both stand-in SVGs are removed. Read back with `file` and Pillow; not built into an app here.

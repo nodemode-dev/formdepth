@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.8.3" src="https://img.shields.io/badge/version-0.8.3-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.9.0" src="https://img.shields.io/badge/status-Live%20--%20v0.9.0-2ea043?style=flat-square">
+  <img alt="version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776ab?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -55,7 +56,7 @@
     <td width="25%" valign="top"><h3>Your models</h3>No model ships with FormDepth. Each one downloads from its publisher when you want it; free ones are marked, non-commercial ones wait for you to accept their licence.</td>
     <td width="25%" valign="top"><h3>Depth to 3D</h3>Depth in 8 and 16 bits or full float, metric depth in metres, normals, point clouds and meshes with the camera that took the picture.</td>
     <td width="25%" valign="top"><h3>Masks</h3>Click what to keep and SAM 2.1 cuts it out, on a picture or followed through a video, and every export can use it.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>Every operation is an MCP tool for Claude Code, Codex, Cursor and Antigravity, and every change waits for you in the window.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>Every operation is an MCP tool for Claude Code, Codex, Cursor, Antigravity and Grok, and every change waits for you in the window.</td>
   </tr>
 </table>
 
@@ -137,12 +138,14 @@ The window, the command line and the MCP server call the same command catalogue,
 ./formdepth cli help                  # the command line over the same catalogue
 ./formdepth cli depth run PICTURE...  # depth maps beside the pictures, no window needed
 ./formdepth cli view ITEM --kind depth --result ID   # a project picture, map or mask as an image file
-./formdepth claude | codex | cursor | antigravity    # start an agent here with the server attached
+./formdepth claude | codex | cursor | antigravity | grok   # start an agent here with the server attached
 ./formdepth agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
 ./formdepth agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formdepth-harness` for changing this code, `formdepth-driving` for using the running app and `formdepth-blender` for the Blender and FormSculpt hand-offs. The server offers the manual, the changelog and the packs as `formdepth://` resources, and three prompts. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `input_too_large`, `range_too_long`, `ffmpeg_missing`, `formvfx_not_running`. A depth run that would need more memory than the computer can spare is refused before it starts, so an agent cannot run a Mac out of memory. See [`AGENTS.md`](AGENTS.md).
+A checkout already names the server for Claude Code and Grok ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formdepth-harness` for changing this code, `formdepth-driving` for using the running app and `formdepth-blender` for the Blender and FormSculpt hand-offs. The server offers the manual, the changelog and the packs as `formdepth://` resources, and three prompts. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `input_too_large`, `range_too_long`, `ffmpeg_missing`, `formvfx_not_running`. A depth run that would need more memory than the computer can spare is refused before it starts, so an agent cannot run a Mac out of memory. See [`AGENTS.md`](AGENTS.md).
+
+In the window, the agent dock (Ctrl+J, Cmd+J on a Mac) has a terminal, Chat, Claude Code, Codex, Cursor, Antigravity and Grok, each connected to FormDepth with a key of its own. A program that is not on the computer gets an Install button, which runs its maker's own install command in a dock tab, the command shown, and opens the program when it is done.
 
 ## Extensions
 
@@ -189,7 +192,7 @@ cd formdepth
 On Windows use `formdepth_oc_install.bat` and `formdepth.bat`. The engine listens on http://127.0.0.1:8294 (`FORMDEPTH_PORT` moves it). `./formdepth doctor` checks the toolchain, the installs and the ports.
 
 > [!IMPORTANT]
-> **Status:** released. FormDepth 0.8.1 is out for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** live. FormDepth is built and released for macOS, Windows and Linux from FormCompiler, and runs from source on all three. See [`CHANGELOG.md`](CHANGELOG.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. Read [`CLAUDE.md`](CLAUDE.md) first; its laws bind people and agents alike. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
 
