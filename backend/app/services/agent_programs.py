@@ -29,7 +29,7 @@ BESIDE = ".formdepth-tab"
 PASTE = ("\x1b[200~", "\x1b[201~")
 TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 NOTE = ("You are running in a tab of the agent dock inside FormDepth, the app open on this computer. "
-        "The formdepth_tab MCP server is that window's engine: its formdepth_* tools act on the notes shown there, and the person sees every change. "
+        "The formdepth_tab MCP server is that window's engine: its formdepth_* tools act on the project open there, its pictures, video, depth maps and masks, and the person sees every change. "
         "Use the formdepth-driving skill when it is available.")
 _cache: dict = {"at": 0.0, "value": None}
 _open_lock = threading.Lock()
@@ -329,7 +329,7 @@ def open_terminal(kind: str, port: int, cols: int, rows: int, prompt: str | None
         if kind == "claude" and prompt and not resume:
             running = terminal.live("claude")
             if running is not None:
-                terminal.write(running.id, prompt.replace("\r\n", "\n").replace("\r", "\n") + "\r")
+                terminal.write(running.id, PASTE[0] + prompt.replace("\r\n", "\n").replace("\r", "\n") + PASTE[1] + "\r")
                 return running.describe()
         found = usable(kind)
         if found.state != "runs" or not found.path:

@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Small fixes met on the way · 0.9.0 (src/dock-adapter.ts, src/dock-outside.ts, src/ui/status.ts, ../CONTRIBUTING.md)
+
+The dock still spoke of the template's notes: its lead ("Ask Claude Code about your notes"), its noun in the Chat and tour lines and the tour's example ("add a note that says hello"); they speak of pictures and depth maps and the example makes a depth map. The outside agents dialog asked about changes to "your notes"; it says your project. A notice with an action (the applications menu's Remove) was lost when any other notice came within its 15 seconds; the status bar now holds it and shows it again when the other message clears, until its time is up or it is used. CONTRIBUTING still introduced FormDepth as an app that keeps a list of notes and the starting point for new Form apps; it says what FormDepth makes.
+
 ## About FormDepth, with the version · 0.9.0 (src/ui/about.ts, src/styles/dialogs.css, src/main.ts)
 
 The Form family's apps each show their version in an About. FormDepth showed it only on Home (What FormDepth makes) and in the status bar, and had no About, so `about.ts` adds one: a window command, About FormDepth, in the commands menu and the palette, opening a small dialog with the icon, the name, `Version` from `version.ts`, "by nodemode.ai" and the licence line. It is the window's own `Dialog`, made the first time it opens. The Home side panel already opens with FormDeck's header (the icon, FormDepth, "by nodemode.ai"), so it is unchanged.

@@ -24,8 +24,8 @@ import { onTheme } from './ui/themes';
 
 type Extra = 'antigravity' | 'grok';
 
-const WORDS = { app: 'FormDepth', noun: 'notes', start: './formdepth' } as const;
-const LEAD = "Ask Claude Code about your notes. It works through FormDepth's commands, and every change shows in the window.";
+const WORDS = { app: 'FormDepth', noun: 'pictures and depth maps', start: './formdepth' } as const;
+const LEAD = "Ask Claude Code about your pictures and depth maps. It works through FormDepth's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
 const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
@@ -94,7 +94,7 @@ function errorKind(err: unknown): DockErrorKind | null {
 
 export function formdepthDock(): DockAdapter<Extra> {
   return {
-    words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'add a note that says hello', start: WORDS.start },
+    words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'make a depth map of the selected picture', start: WORDS.start },
     placement: {
       mode: 'own',
       storage: { key: 'formdepth.agentDock' },

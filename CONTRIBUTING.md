@@ -1,6 +1,6 @@
 # Contributing to FormDepth
 
-Thank you for helping. FormDepth is a Form family desktop app that keeps a list of notes, on your own computer with no account, and open to agents over MCP. It is also the starting point for new Form apps, so a change here should keep it small, working and easy to rename.
+Thank you for helping. FormDepth is a Form family desktop app that makes depth maps, masks and 3D from pictures and video, on your own computer with no account, and open to agents over MCP.
 
 ## Where to start
 

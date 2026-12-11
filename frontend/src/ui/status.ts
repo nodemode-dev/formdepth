@@ -20,8 +20,10 @@ onShellMounted(({ hosts }) => {
   const message = q(bar, '.ui-status-message');
   const act = q<HTMLButtonElement>(bar, '.ui-status-act');
   let acting: NoticeAction | null = null;
+  let held: { text: string; tone: Tone; action: NoticeAction; until: number } | null = null;
   act.addEventListener('click', () => {
     const run = acting;
+    held = null;
     rest();
     run?.run();
   });
@@ -44,18 +46,24 @@ onShellMounted(({ hosts }) => {
     if (action) setText(act, action.label);
     setHidden(act, !action);
   };
+  const show = (text: string, tone: Tone, action: NoticeAction | null, ms: number): void => {
+    window.clearTimeout(timer);
+    setAttr(message, 'data-tone', tone);
+    setText(message, text);
+    offer(action);
+    if (ms > 0) timer = window.setTimeout(rest, ms);
+  };
   function rest(): void {
     window.clearTimeout(timer);
+    held = held && held.until > Date.now() ? held : null;
+    if (held) { show(held.text, held.tone, held.action, held.until - Date.now()); return; }
     offer(null);
     setAttr(message, 'data-tone', stale ? 'warn' : 'info');
     setText(message, stale ? RESTART : '');
   }
   const say = (text: string, tone: Tone, action?: NoticeAction): void => {
-    window.clearTimeout(timer);
-    setAttr(message, 'data-tone', tone);
-    setText(message, text);
-    offer(action ?? null);
-    if (tone !== 'error' || action) timer = window.setTimeout(rest, action ? ACTION_MS : CLEAR_AFTER_MS);
+    if (action) held = { text, tone, action, until: Date.now() + ACTION_MS };
+    show(text, tone, action ?? null, action ? ACTION_MS : tone === 'error' ? 0 : CLEAR_AFTER_MS);
   };
   onNotice(({ text, tone, action }) => say(text, tone, action));
   docStore.onFailure(() => say('The notes could not be read from the engine.', 'error'));

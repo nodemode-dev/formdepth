@@ -11,7 +11,7 @@ const WORDS = {
     ['allowed', 'Allow every outside agent', 'Changes are made without a question. The Outside agents tab of the dock still shows each call.'],
     ['blocked', 'Block every agent', 'Every agent is refused at once, the dock\'s own tabs and Chat included.'],
   ] as Array<[StoredChoice, string, string]>,
-  when: 'When an outside agent asks to change your notes',
+  when: 'When an outside agent asks to change your project',
   kept: 'Always allowed by name',
   none: 'No agent is always allowed by name.',
   forget: 'Ask again',
