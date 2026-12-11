@@ -2,6 +2,39 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.9.0
+
+Grok joins the agents, every agent program has an Install button, Windows starts each of them safely, and the window gets an interface size, 26 themes and an About.
+
+### Added
+- Grok is the fifth agent program, beside Claude Code, Codex, Cursor and Antigravity: a Grok tab in the agent dock, connected to FormDepth with a key of its own, and `./formdepth grok` in a terminal.
+- Install buttons: a program that is not on this computer gets an Install button in the dock, and the commands menu has Install Claude Code, Codex, Cursor, Antigravity and Grok. One click runs the maker's own install command in a dock tab, with the command shown, and the dock opens the program when it is done. The dock now opens on Claude Code.
+- Interface size in Preferences, Appearance: 75, 90, 100, 110, 125 or 150%, or your own from 50 to 200%. Ctrl or Cmd with `=`, `-` and `0`, and Zoom In, Zoom Out and Actual Size in the commands menu, change it anywhere in the window. The desktop app uses the window's own page zoom, so text stays sharp, and the size is applied before the window first shows.
+- 26 themes: FORM-DARK, Paper, Mist, Sage, Blossom, Graphite, Dusk, Fjord, Aurora and Cocoa join the sixteen, six of them light. A new window starts on FORM-DARK with FormDepth's red orange accent, `#ff5e3d`, now first among the accent colours. If you chose a theme or accent before, you keep it, and every new theme is there to switch to.
+- Text on the accent colour (primary buttons, the active tab and segment) turns black or white, whichever reads on that accent.
+- About FormDepth, in the commands menu, shows the version, the maker and the licence.
+- Linux AppImage: FormDepth adds itself, with its icon, to your applications menu on first start. A message in the status bar says so, with a Remove button, and Preferences, General has "Add to the applications menu (AppImage)" to turn it off at any time.
+
+### Fixed
+- Windows: the shared program finder is the family's 1.2.0. The one FormDepth had (1.0.1) handed any `.cmd` or `.bat` program to the command interpreter with its words unchecked; now an npm, pnpm or bun program starts without the interpreter, and any other batch file only with words the interpreter passes unchanged. This is a safety fix.
+- Windows: Claude Code, Codex and Chat start when the command interpreter would have refused or changed their words. The MCP connection is always passed in a private file, never as text on the command line; the instructions go in a file when needed; spaced paths use their short names; and a first prompt the interpreter would read is typed into the tab once the program is ready. `./formdepth claude` and `codex` do the same.
+- Windows: the terminal tab starts your shell when `COMSPEC` is quoted, spaced or missing, in a folder whose path has spaces.
+- Windows: the installer ends a running FormDepth engine before it replaces or removes its files, so an install over a running FormDepth no longer stops with a file error.
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMDEPTH_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- AMOLED Black is true black on every background and panel.
+- A prompt sent to a Claude Code tab that is already running arrives whole, even with several lines; the first terminal after an install is Terminal 1 again; the dock and the outside agents dialog speak of your pictures and project, not notes; the Home side panel shows "by nodemode.ai" in full.
+
+For developers:
+
+- `backend/app/services/agent_lookup.py` is the family's finder 1.2.0 byte for byte (`83cce4f6...b5bfd911b`); `agents check` holds it to `LOOKUP_HASHES`, every family version recorded. `batch_words.py` is gone.
+- `frontend/src/dock/` is the shared dock module 2.3.0 (`DOCK_VERSION` checked); `grok` is in the recorded tab list; the engine's terminal contract is 2.3.0.
+- `POST /api/agents/install {kind, cols, rows}` (window key) opens the install tab from `agent_lookup.install_argv`; the adapter gives `install(kind, {cols, rows})`.
+- A Grok tab works in `agent-tabs/grok` with the `formdepth_tab` entry in that folder's `.mcp.json` (0600, other entries kept, taken out on close); `FORMDEPTH_GROK_BIN` overrides the program.
+- Tabs and Chat pass `--mcp-config` a private file in `agent-tabs/files/` (0700 folder, 0600 file), removed when the tab closes or Chat stops; Chat still sends every message as stream-json on standard input.
+- `src-tauri/windows/hooks.nsh` (NSIS pre-install and pre-uninstall `taskkill /F /T /IM formdepth-engine.exe`), `src-tauri/src/system_wayland.rs`, `src-tauri/src/desktop_entry.rs` (`desktop_entry_status`, `desktop_entry_set`) and `src-tauri/src/ui_scale.rs` (`ui_scale_get`, `ui_scale_set`, applied on page load) are the family's modules, with their commands in `build.rs` and the capability.
+- `frontend/src/ui/ui-scale.ts` is the family's file; the readable text colour on the accent is `--accent-contrast` (`--accent-ink` already names accent-tinted text here) and `--text-on-accent` follows it. The theme table in `index.html` holds the 26 profiles in the order of `theme-profiles.ts`; the storage shape is unchanged.
+- The README carries the family's Live status badge, now a version site with the version badge. formdepth-harness is pack 0.9.0.
+
 ## 0.8.3
 
 A depth run can no longer run the computer out of memory.

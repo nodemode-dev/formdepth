@@ -1,7 +1,7 @@
 {
   "name": "formdepth",
   "private": true,
-  "version": "0.8.3",
+  "version": "0.9.0",
   "description": "FormDepth · depth maps, masks and 3D from pictures and video, made on your own computer",
   "license": "Apache-2.0",
   "type": "module",
