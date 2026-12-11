@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the desktop shell, newest first. Read before editing.
 
+## The Windows installer ends a running engine first · 0.9.0 (windows/hooks.nsh, tauri.conf.json)
+
+The frozen engine is `engine/formdepth-engine.exe` among the app's resources (not `externalBin`, but a separate running program all the same), and while it runs Windows keeps its files open, so an installer started over a running FormDepth (or one whose engine outlived its window) stopped with an error that a file could not be written. `windows/hooks.nsh` gives NSIS a pre-install and a pre-uninstall step, the family's: `taskkill /F /T /IM formdepth-engine.exe` from `$SYSDIR`, its exit code dropped (none running is not an error), then 800 ms for Windows to let go of the files. `bundle.windows.nsis.installerHooks` names it. Not built into an installer here; no Windows.
+
 ## The owner's icon replaces the stand-in · 0.8.1 (icons/, ../assets/app-icon/, ../frontend/public/formdepth-icon.png)
 
 The stand-in made from `assets/formdepth_mark.svg` (three depth planes) is replaced by the owner's final art of 9 December: nested rounded squares in a pink to violet ribbon, receding into the tile. The six 1024 px originals are kept as given in `../assets/app-icon/source/`. Every file in `icons/` keeps its name and size and is made from `formdepth_icon_dark.png` with Pillow by a script outside the repository (Lanczos; `icon.icns` 16 to 1024 px, `icon.ico` 16 to 256 px), as are `../assets/formdepth_icon.png` (1024 px) and `../assets/app-icon/formdepth-256.png`. The window's mark was the SVG `frontend/public/formdepth-mark.svg`; it is now `frontend/public/formdepth-icon.png`, the tile at 256 px, named by the tab icon, the splash and Home, and both stand-in SVGs are removed. Read back with `file` and Pillow; not built into an app here.
