@@ -2,6 +2,18 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.9.1
+
+The Depth bar keeps every file choice within reach in a narrow window or at a larger interface size.
+
+### Fixed
+- In a window narrower than about 1300 px, or at a larger interface size, the Depth bar's file choices (16-bit PNG, Float TIFF, 8-bit PNG, EXR, Colour PNG) were cut off at the end and the last ones could not be ticked. They now fold into a Files button that shows how many are ticked and opens them as a menu, by mouse or keyboard (Escape closes it). Narrower still, the bar drops its Model and Size labels, then shows Get models, All pictures, Make depth and Stop as icons with tooltips, so it fits even a 360 px window at 150%.
+- The dock's Install buttons look like the window's other buttons (shared dock 2.3.1).
+
+For developers:
+
+- The run bar is a container (`ws-bar`) and its steps are container queries at 1295, 940, 740 and 420 px, so they follow the interface size (CSS zoom or page zoom); the Files menu is the chip group itself, so there is one state and one stored list.
+
 ## 0.9.0
 
 Grok joins the agents, every agent program has an Install button, Windows starts each of them safely, and the window gets an interface size, 26 themes and an About.
