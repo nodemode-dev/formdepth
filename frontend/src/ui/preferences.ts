@@ -5,6 +5,7 @@ import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './d
 import { START_HOME_KEY } from './home';
 import { icon } from './icons';
 import { noticeError } from './notice';
+import { A } from './suite-strings';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
 import { onAppearance, setAccent, setDensity, setProfile } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_PRESETS } from './ui-scale';
@@ -30,7 +31,7 @@ const BODY: Record<Section, string> = {
     + group('Interface size', `<div class="ui-prefs-field"><span>Size</span><div class="ui-seg ui-prefs-scale" data-seg="scale">${UI_SCALE_PRESETS.map((v) => `<button type="button" data-scale="${v}" aria-pressed="false">${Math.round(v * 100)}%</button>`).join('')}</div></div>`
     + `<label class="ui-prefs-field"><span>Custom, 50 to 200%</span><input class="ui-input ui-prefs-scale-num" type="number" min="50" max="200" step="5" inputmode="numeric" aria-label="Custom interface size in percent"></label>`
     + note('The size of every panel, menu and word in the window, kept on this computer. Ctrl or Cmd with = and - make it larger or smaller, and with 0 put it back to 100%.')),
-  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor, Antigravity and Grok in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
+  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>${A.dock.lead}</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
 };
 

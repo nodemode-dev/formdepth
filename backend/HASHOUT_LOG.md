@@ -2,6 +2,13 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## OpenCode and Ollama in the dock, Grok shown as Grok Build · 0.10.0 (app/services/agent_programs.py, app/services/terminal.py, app/routers/terminal.py)
+
+- The shared finder (`agent_lookup.py`, 1.2.0) and the dock module (2.3.1) are hash-locked, so neither is edited: `agent_programs.py` registers OpenCode and Ollama with `agent_lookup.register` when it loads (each maker's install line, the usual install folders) and gives Grok its contract label, Grok Build (CONTRACTS C3). Grok Bot never appears.
+- An OpenCode tab gets a private `OPENCODE_CONFIG` file (0600, `O_EXCL`, in `agent-tabs/files`, removed when the tab closes) that names `formdepth_tab` at the engine's `/mcp` with the tab token read from the environment (`{env:FORMDEPTH_TAB_TOKEN}`), never the token itself; it runs in its own folder with the guide, as Cursor, Antigravity and Grok Build do.
+- An Ollama tab runs `ollama run` with the model chosen for the Ollama provider in Preferences, Providers, else the first model `ollama list` names; with none it says to pull one. It needs no MCP connection and gets no token. `report()` notes an Ollama server answering at the provider's address when the program itself is not on this computer, since C3 lists Ollama by program or by a server at the configured address.
+- Both join `KINDS`, the restartable kinds and the routes' allowed kinds; every program row carries its contract label.
+
 ## Language model providers and the Assistant's engine side · 0.10.0 (app/services/providers.py, app/routers/providers.py, app/main.py)
 
 - FormDepth had no language model path, so CONTRACTS C2 is added as for an app without one. The shape is C2's: `providers` (`active`, `list` of presets and the person's own, each with `id`, `kind`, `name`, `base_url`, `model`, `key_ref`) and `assistant` (`enabled`, false at first). FormDepth's engine has no settings store of its own (the window keeps its look in the browser's storage), so both live in `providers.json` in the data folder, written whole through a temporary file. Only `/api/providers`, which needs the window's key, changes it; an agent's `/mcp` key and a tab's run token cannot reach it, so no agent can change a provider's address or turn the Assistant on. `normalised` puts back every preset that is missing, keeps a preset's own name and its fixed address (only Ollama, LM Studio and your own providers have an editable address), and drops anything it does not know.

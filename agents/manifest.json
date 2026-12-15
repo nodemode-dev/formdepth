@@ -169,9 +169,12 @@
       "chat",
       "claude-code",
       "codex",
+      "opencode",
+      "grok",
       "cursor",
       "antigravity",
-      "grok",
+      "ollama",
+      "assistant",
       "outside-agents"
     ]
   },

@@ -20,17 +20,19 @@ const windowKeyFromTerminal = (e: KeyboardEvent): boolean => {
   return /^Mod\+[^+]+$/.test(combo) && commands.forCombo(combo) !== undefined;
 };
 import { icon } from './ui/icons';
+import { A, fill } from './ui/suite-strings';
 import { onTheme } from './ui/themes';
 
-type Extra = 'antigravity' | 'grok';
+type Extra = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 
 const WORDS = { app: 'FormDepth', noun: 'pictures and depth maps', start: './formdepth' } as const;
 const LEAD = "Ask Claude Code about your pictures and depth maps. It works through FormDepth's commands, and every change shows in the window.";
 
 const CODES: Record<string, DockErrorKind> = { refused: 'refused', unreachable: 'unreachable', not_installed: 'notInstalled', old_engine: 'oldEngine', busy: 'busy' };
-const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const ALL: Array<DockKind | Extra> = ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
 const AGENT_KINDS_FROM = [2, 2];
 const GROK_FROM = [2, 3];
+const LATER: Array<DockKind | Extra> = ['grok', 'opencode', 'ollama'];
 let offered: Array<DockKind | Extra> = [...ALL];
 
 const atLeast = (version: string, want: number[]): boolean => {
@@ -43,8 +45,8 @@ async function engineOffers(): Promise<Array<DockKind | Extra>> {
   try {
     const c = await terminalApi.contract();
     if (!c.available) return ['chat'];
-    if (atLeast(c.contract, GROK_FROM)) return [...ALL];
-    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => k !== 'grok') : ALL.filter((k) => k !== 'antigravity' && k !== 'grok');
+    if (atLeast(c.contract, GROK_FROM)) return ALL.filter((k) => !LATER.includes(k) || k === 'grok' || c.kinds.includes(k));
+    return atLeast(c.contract, AGENT_KINDS_FROM) ? ALL.filter((k) => !LATER.includes(k)) : ALL.filter((k) => k !== 'antigravity' && !LATER.includes(k));
   } catch (err) {
     return errorKind(err) === 'oldEngine' ? ['chat', 'shell', 'claude'] : [...ALL];
   }
@@ -95,6 +97,7 @@ function errorKind(err: unknown): DockErrorKind | null {
 export function formdepthDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'make a depth map of the selected picture', start: WORDS.start },
+    strings: { grok: A.programs.grok },
     placement: {
       mode: 'own',
       storage: { key: 'formdepth.agentDock' },
@@ -106,7 +109,7 @@ export function formdepthDock(): DockAdapter<Extra> {
     passKey: windowKeyFromTerminal,
     tabs: () => ({ builtin: offered }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
-    t: (_key, english) => english.replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
+    t: (key, english) => (A.programs[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
     keyHeaders,
     errors: {
@@ -153,7 +156,7 @@ export function formdepthDock(): DockAdapter<Extra> {
   };
 }
 
-const INSTALLS: ReadonlyArray<readonly [string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+const INSTALLS = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
 let agentDock: Dock<Extra> | null = null;
 
 export const theAgentDock = (): Dock<Extra> | null => agentDock;
@@ -173,8 +176,8 @@ onShellMounted(({ hosts }) => {
   commands.add(
     {
       id: 'dock.toggle',
-      title: 'Agent Dock',
-      summary: `Show or hide the agent dock (${keyLabel(DOCK_KEYS)}): a terminal, Claude Code, Codex, Cursor, Antigravity and Grok with FormDepth connected. Tabs keep running while it is hidden.`,
+      title: A.dock.title,
+      summary: fill(A.dock.summary, { chord: keyLabel(DOCK_KEYS) }),
       icon: 'terminal',
       group: 'Window',
       run: () => {
@@ -184,8 +187,8 @@ onShellMounted(({ hosts }) => {
     },
     {
       id: 'dock.terminal',
-      title: 'New Terminal Tab',
-      summary: 'Open a new shell tab in the agent dock.',
+      title: A.dock.newTab.title,
+      summary: A.dock.newTab.summary,
       icon: 'terminal',
       group: 'Window',
       run: () => {
@@ -193,21 +196,21 @@ onShellMounted(({ hosts }) => {
         void dock.newTerminal();
       },
     },
-    ...INSTALLS.map(([kind, name]) => ({
+    ...INSTALLS.map((kind) => ({
       id: `dock.install.${kind}`,
-      title: `Install ${name}`,
-      summary: `Run the maker's install command for ${name} in a new terminal tab of the agent dock, the command shown, and open ${name} when it is done.`,
+      title: fill(A.dock.install.title, { name: A.programs[kind] ?? kind }),
+      summary: fill(A.dock.install.summary, { name: A.programs[kind] ?? kind }),
       icon: 'terminal',
       group: 'Window',
       run: () => {
         focus.invite();
-        void dock.install(kind);
+        void dock.install(kind as Extra);
       },
     })),
   );
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}</button>`);
-  button.title = `Agent Dock · ${keyLabel(DOCK_KEYS)}`;
-  button.setAttribute('aria-label', 'Agent Dock');
+  button.title = `${A.dock.title} · ${keyLabel(DOCK_KEYS)}`;
+  button.setAttribute('aria-label', A.dock.title);
   hosts.tools.append(button);
   const paint = (): void => {
     const open = dock.isOpen();

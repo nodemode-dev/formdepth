@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## agents install and status know OpenCode; Grok is Grok Build · 0.10.0 (agents.py, agent_launch.py)
+
+`agents install` registers FormDepth's stdio server with OpenCode too, in its user settings (`$XDG_CONFIG_HOME/opencode/opencode.json`, else `~/.config/opencode/opencode.json`) under `mcp.formdepth` as a `local` entry, with a backup first, leaving alone a file it cannot read or an entry it did not write; the skills go to `~/.agents/skills`. `agents status` reports OpenCode, and the finder it loads registers OpenCode the way the engine does, since the shared finder file itself is hash-locked. The dock's tab list in the manifest gains OpenCode, Ollama and the Assistant. Grok's title is Grok Build in status, the checks' words and the launcher.
+
 ## The launcher's arms start through finder 1.2.0, with the MCP entry in a private file · 0.9.0 (agent_launch.py)
 
 `./formdepth claude` passed the stdio MCP entry as inline JSON after `--mcp-config`, which finder 1.2.0 refuses through cmd.exe (it holds quotes); it now writes it to a private temporary file (`mkstemp`, 0600) and passes the path, on every system, and the file is removed when the program ends. On Windows the words go through the shared finder's `start_argv` (1.2.0) instead of the engine's old `batch_words`: an npm shim starts as its script, another batch file only with words cmd.exe passes unchanged. When those words are refused, Claude Code gets its note from a second private file (`--append-system-prompt-file`) and Codex its `-c` values as TOML literal strings; when even that is refused (a first message with `&`, `%` or a quote, say), the arm says to start without the message and type it into the program, since the program runs in the caller's own console where FormDepth cannot type for them. Checked on Linux with a stand-in `claude`: the file was 0600, held the entry, and was gone afterwards; the message `hi & 100%` arrived whole.
