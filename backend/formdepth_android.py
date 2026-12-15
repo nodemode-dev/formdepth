@@ -33,6 +33,9 @@ def _environment(home: str, here: Path) -> Path:
     dist = here / "formdepth_dist"
     if (dist / "index.html").is_file():
         os.environ["FORMDEPTH_DIST"] = str(dist)
+    resources = here / "formdepth_res"
+    if resources.is_dir():
+        os.environ["FORMDEPTH_RESOURCES"] = str(resources)
     return data
 
 

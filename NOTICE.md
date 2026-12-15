@@ -98,3 +98,18 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | tauri-build 2 | MIT OR Apache-2.0; build tool only, run by `src-tauri/build.rs` | `src-tauri/Cargo.toml` (`build-dependencies`), exact version in `src-tauri/Cargo.lock` |
 | windows-sys 0.61.2 (Windows) | MIT OR Apache-2.0 | `src-tauri/Cargo.toml` |
 | objc2, objc2-app-kit (macOS) | MIT OR Apache-2.0 OR Zlib | `src-tauri/Cargo.toml` |
+
+### Android app
+
+The APK carries its own `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_android.py` on every build from what is installed into it. It carries no model weights and no model runtime.
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| Chaquopy 17.2.0 and the CPython 3.13 runtime it embeds, with OpenSSL 3, SQLite 3, bzip2 1.0.8 and xz 5.4.6 | MIT (Chaquopy), PSF-2.0 (Python), Apache-2.0 (OpenSSL), public domain (SQLite), bzip2-1.0.6, 0BSD and public domain (xz) | `android/`, texts in `setup/licence_texts/android/` |
+| AndroidX AppCompat 1.7.1, Activity 1.10.1 and WebKit 1.14.0; the Kotlin 2.2.21 standard library | Apache-2.0 | `android/app/build.gradle.kts` |
+| numpy 1.26.2 from Chaquopy's repository, with chaquopy-openblas, chaquopy-libgfortran and chaquopy-libcxx as separate shared libraries | BSD-3-Clause (numpy, OpenBLAS), GPL-3.0 with the GCC Runtime Library Exception (libgfortran), Apache-2.0 WITH LLVM-exception (libc++) | `backend/requirements_android.txt` |
+| Pillow 11.0.0 from Chaquopy's repository, with its image libraries (libjpeg, libpng, libwebp, libtiff, freetype as Chaquopy builds them) | MIT-CMU (HPND) for Pillow; each library's own permissive licence, listed in the APK's notices | `backend/requirements_android.txt` |
+| cryptography 42.0.8 and cffi 1.17.1 (with chaquopy-libffi), Chaquopy's Android builds | Apache-2.0 OR BSD-3-Clause (cryptography), MIT (cffi, libffi) | `backend/requirements_android.txt` |
+| pydantic-core 2.50.5, built for Android by `setup/android_wheels.py`; wsproto 1.2.0 and the engine's other pure Python packages | MIT | `backend/requirements_android.txt` |
+| The family's shared Android files `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt`, copied unchanged but for the package line | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `android/app/src/main/java/ai/nodemode/formdepth/` |
+| Builders adapted from FormCAD and FormBlocks: `setup/android_wheels.py`, `setup/notices_android.py`, and the Android shell's layout from FormPDF's | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `setup/`, `android/` |

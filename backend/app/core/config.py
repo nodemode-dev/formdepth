@@ -10,7 +10,7 @@ VERSION = __version__
 FRONTEND_PORT = 5294
 BACKEND_PORT = 8294
 BACKEND_DIR = Path(__file__).resolve().parents[2]
-REPO_DIR = BACKEND_DIR.parent
+REPO_DIR = Path(os.environ["FORMDEPTH_RESOURCES"]) if os.environ.get("FORMDEPTH_RESOURCES") else BACKEND_DIR.parent
 PACKS_DIR = Path(getattr(sys, "_MEIPASS", BACKEND_DIR)) / "skills" if getattr(sys, "frozen", False) else REPO_DIR / "skills"
 
 

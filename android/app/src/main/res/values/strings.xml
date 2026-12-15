@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormDepth</string>
+    <string name="engine_failed">FormDepth could not start its engine: %1$s</string>
+    <string name="webview_old">FormDepth needs a newer Android System WebView. Update it from the Play Store, then open FormDepth again.</string>
+    <string name="open_failed">FormDepth could not take that file. It adds PNG, JPEG, WebP, BMP and TIFF pictures up to 512 MiB, shared from another app.</string>
+</resources>
