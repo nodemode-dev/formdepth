@@ -2,6 +2,10 @@
 
 Why the install, boot, build and check scripts are the way they are, newest first. Read before editing a script, and add an entry in the same commit as the change.
 
+## freeze_backend.bat passes the docs to PyInstaller again · 0.10.0
+
+The batch twin's PyInstaller line had no space between `--add-data "%ROOT%\backend\build\runtime;runtime"` and the next `--add-data`, so cmd.exe passed them as one word and the Windows freeze from `formdepth.bat` got a broken data argument (the manual and changelog bundle went missing or the freeze stopped). One space, nothing else; formcompiler's Windows build runs the bash script and was not affected.
+
 ## build_android, android_wheels.py and notices_android.py · 0.10.0
 
 `setup/build_android [VERSION]` builds `release-dist/formdepth-VERSION-android-arm64.apk` in five steps: the window, the one wheel no index publishes (pydantic-core, built by `android_wheels.py` with maturin against Chaquopy's libpython; it skips a wheel already in the folder), the engine, the window and the resources staged for Chaquopy (`formdepth_res` holds `docs/`, `skills/` and `CHANGELOG.md`, which the engine finds through `FORMDEPTH_RESOURCES`, since `REPO_DIR` is not the repository inside the app), the notices, and Gradle. `android_wheels.py` is FormCAD's builder as FormBlocks uses it. `notices_android.py` is FormBlocks' writer, except that the window's npm packages are read from their own licence files in `frontend/node_modules` for each entry of `package.json`'s dependencies, since FormDepth keeps no collected npm notices file. FormDepth for Android carries no model runtime and runs no other program, so the script fetches nothing from formai-binaries and `FORMAI_ANDROID_ALLOW_MISSING_BINARIES` changes nothing here. `release-dist/` is ignored.
