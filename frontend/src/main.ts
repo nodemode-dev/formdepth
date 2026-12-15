@@ -32,6 +32,9 @@ import './ui/status';
 import './dock-adapter';
 import './ui/menubar';
 import { claimKey } from './io/api';
+import { startAndroid } from './ui/android';
+import { runCommand } from './ui/run';
 
 bootScale();
+startAndroid((path) => { void runCommand('project.add', { path }); });
 void claimKey().finally(startApp);

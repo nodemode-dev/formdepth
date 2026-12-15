@@ -1,11 +1,13 @@
 import { onShellMounted } from '../app';
 import { depthApi } from '../io/depth-api';
 import { adjustSettings, onAdjust } from './adjust-panel';
+import { noView } from './android';
 import { q, setAttr, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { greyOf, maskChoice, onMasks } from './mask-state';
 import { onModule, registerModule } from './modules';
 import { projectStore } from './project-store';
+import { A } from './suite-strings';
 import type { ReliefOptions, ReliefScene, Shape, Tint, View } from './relief-scene';
 import { toneTable } from './tone';
 import { hasDepth, onVideo, video } from './video-state';
@@ -127,6 +129,11 @@ onShellMounted(() => {
   const load = async (): Promise<void> => {
     const s = currentSource();
     const key = sourceKey(s);
+    if (s && noView()) {
+      setHidden(empty, false);
+      setText(q(empty, '.ui-ws-empty-text'), A.android.noView);
+      return;
+    }
     setHidden(empty, !!s);
     if (!s) { setText(sourceNote, ''); setText(stats, ''); if (scene) { scene.setInput(null); rebuild(); } return; }
     if (key === loadedKey) { queueBuild(); return; }

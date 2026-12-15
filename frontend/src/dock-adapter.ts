@@ -7,7 +7,10 @@ import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
 import { outsideAgents } from './io/outside-agents';
 import { terminalApi, termSocket } from './io/terminal-api';
+import { onAndroid } from './ui/android';
 import { mountAssistant } from './ui/assistant';
+import { mountOllama } from './ui/ollama';
+import { mountTermux } from './ui/termux';
 import { comboOf, commands, keyLabel } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { holdPageFocus } from './ui/dock-focus';
@@ -96,6 +99,9 @@ function errorKind(err: unknown): DockErrorKind | null {
 }
 
 const assistantTab = { id: 'assistant', label: A.assistant.tab, icon: icon('assistant'), mount: (host: HTMLElement) => mountAssistant(host, () => commands.run('prefs.providers')) };
+const ollamaTab = { id: 'ollama', label: A.ollama.tab, icon: icon('assistant'), mount: mountOllama };
+const termuxTab = { id: 'termux', label: A.termux.tab, icon: icon('terminal'), mount: mountTermux };
+const desktopOnly = (): boolean => !onAndroid();
 
 function showAssistant(dock: Dock<Extra>): void {
   if (!dock.isOpen()) dock.toggle(true, 'none');
@@ -115,7 +121,7 @@ export function formdepthDock(): DockAdapter<Extra> {
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
-    tabs: () => ({ builtin: offered, own: [assistantTab] }),
+    tabs: () => (onAndroid() ? { builtin: [], own: [assistantTab, ollamaTab, termuxTab] } : { builtin: offered, own: [assistantTab] }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (key, english) => (A.programs[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
@@ -190,7 +196,7 @@ onShellMounted(({ hosts }) => {
       group: 'Window',
       run: () => {
         focus.invite();
-        dock.toggle();
+        dock.toggle(!dock.isOpen(), onAndroid() ? 'none' : 'shell');
       },
     },
     {
@@ -210,6 +216,7 @@ onShellMounted(({ hosts }) => {
       summary: A.dock.newTab.summary,
       icon: 'terminal',
       group: 'Window',
+      enabled: desktopOnly,
       run: () => {
         focus.invite();
         void dock.newTerminal();
@@ -221,6 +228,7 @@ onShellMounted(({ hosts }) => {
       summary: fill(A.dock.install.summary, { name: A.programs[kind] ?? kind }),
       icon: 'terminal',
       group: 'Window',
+      enabled: desktopOnly,
       run: () => {
         focus.invite();
         void dock.install(kind as Extra);
