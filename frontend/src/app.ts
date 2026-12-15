@@ -5,13 +5,14 @@ import { announceEntry } from './ui/desktop-entry';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { q, revealApp } from './ui/dom';
-import { icon } from './ui/icons';
 
 const SHELL = `<div class="ui-app">
 <header class="ui-topbar">
-<div class="ui-menu-wrap"><button class="ui-icon-btn ui-menu-btn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" aria-expanded="false">${icon('menu')}</button><div class="ui-menu" role="menu" aria-label="Menu" hidden></div></div>
+<img class="ui-mark" src="/formdepth-icon.png" alt="" width="18" height="18" draggable="false">
+<div class="ui-menu-wrap"><nav class="ui-menubar" role="menubar" aria-label="Menus"></nav><div class="ui-menu" role="menu" hidden></div></div>
 <span class="ui-brand">FormDepth</span>
 <div class="ui-topbar-tools"></div>
+<div class="ui-topbar-end"></div>
 </header>
 <aside class="ui-panel" aria-label="Commands"></aside>
 <main class="ui-main" aria-label="Notes"></main>
@@ -21,9 +22,10 @@ const SHELL = `<div class="ui-app">
 export interface ShellHosts {
   root: HTMLElement;
   topbar: HTMLElement;
-  menuButton: HTMLButtonElement;
+  menubar: HTMLElement;
   menu: HTMLElement;
   tools: HTMLElement;
+  end: HTMLElement;
   panel: HTMLElement;
   main: HTMLElement;
   status: HTMLElement;
@@ -45,13 +47,14 @@ function mountShell(appHost: HTMLElement): ShellHosts {
   if (appHost.childElementCount > 0) throw new Error('the shell is already mounted');
   appHost.innerHTML = SHELL;
   const root = q(appHost, '.ui-app');
-  if (document.documentElement.dataset.shell === 'mac') for (const part of ['.ui-topbar', '.ui-brand']) q(root, part).setAttribute('data-tauri-drag-region', '');
+  if (document.documentElement.dataset.shell) for (const part of ['.ui-topbar', '.ui-brand', '.ui-mark']) q(root, part).setAttribute('data-tauri-drag-region', '');
   return {
     root,
     topbar: q(root, '.ui-topbar'),
-    menuButton: q<HTMLButtonElement>(root, '.ui-menu-btn'),
+    menubar: q(root, '.ui-menubar'),
     menu: q(root, '.ui-menu'),
     tools: q(root, '.ui-topbar-tools'),
+    end: q(root, '.ui-topbar-end'),
     panel: q(root, '.ui-panel'),
     main: q(root, '.ui-main'),
     status: q(root, '.ui-status'),

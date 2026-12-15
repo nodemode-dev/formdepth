@@ -69,7 +69,7 @@
   if (OLED[theme]) root.setAttribute('data-oled', '');
   if (density) root.classList.add('ui-density-' + density);
 })();
-if ('__TAURI_INTERNALS__' in window && /^Mac/.test(navigator.platform || '')) document.documentElement.dataset.shell = 'mac';
+if ('__TAURI_INTERNALS__' in window) document.documentElement.dataset.shell = /^Mac/.test(navigator.platform || '') ? 'mac' : window.__FORMDEPTH_TITLEBAR__ === 'row' ? 'row' : 'own';
   </script>
   <link rel="stylesheet" href="/src/styles/fonts.css">
   <link rel="stylesheet" href="/src/styles/tokens.css">

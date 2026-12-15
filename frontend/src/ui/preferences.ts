@@ -7,6 +7,7 @@ import { icon } from './icons';
 import { noticeError } from './notice';
 import { mountProviders } from './providers-page';
 import { A } from './suite-strings';
+import { canChooseTitlebar, useDesktopTitlebar } from './titlebar';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
 import { onAppearance, setAccent, setDensity, setProfile } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_PRESETS } from './ui-scale';
@@ -22,6 +23,7 @@ const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
   General: group('Start', `<label class="ui-prefs-field ui-prefs-check"><span>Open on Home when FormDepth starts</span><input type="checkbox" data-f="startOnHome"></label>`)
+    + `<section class="ui-prefs-group ui-prefs-frame-group" hidden><h3 class="ui-prefs-label">${A.titlebar.group}</h3><label class="ui-prefs-field ui-prefs-check"><span>${A.titlebar.pref}</span><input type="checkbox" data-f="desktopTitlebar"></label>${note(A.titlebar.note)}</section>`
     + `<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-field ui-prefs-check"><span>Add to the applications menu (AppImage)</span><input type="checkbox" data-f="desktopEntry"></label>${note('The AppImage puts FormDepth, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.')}</section>`
     + group('Reset', `<div class="ui-prefs-field ui-prefs-run"><span>Every preference kept in this window goes back to how FormDepth comes: theme, accent, density, the Home side panel and these panels. Your projects are kept.</span><button class="ui-btn ui-btn-danger" type="button" data-reset>Reset All Preferences</button></div>`),
   Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
@@ -180,6 +182,10 @@ class PreferencesDialog extends Dialog {
     });
 
     mountProviders(q(box, '.ui-prefs-providers'));
+    const frameBox = q<HTMLInputElement>(box, '[data-f="desktopTitlebar"]');
+    setHidden(q(box, '.ui-prefs-frame-group'), !canChooseTitlebar());
+    frameBox.checked = document.documentElement.dataset.shell === 'row';
+    frameBox.addEventListener('change', () => { void useDesktopTitlebar(frameBox.checked).then((on) => { if (frameBox.checked !== on) frameBox.checked = on; }); });
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
       if (id) { this.close(); commands.run(id); }

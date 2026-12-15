@@ -9,7 +9,7 @@ import './ui/runtime-card';
 import './ui/manual-page';
 import './ui/preferences';
 import './ui/topbar';
-import './ui/menu';
+import './ui/titlebar';
 import './ui/modules';
 import './ui/workspace';
 import './ui/library';
@@ -30,6 +30,7 @@ import './ui/depth3d';
 import './ui/depth3d-panels';
 import './ui/status';
 import './dock-adapter';
+import './ui/menubar';
 import { claimKey } from './io/api';
 
 bootScale();

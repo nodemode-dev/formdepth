@@ -1,7 +1,35 @@
-.ui-topbar { position: relative; z-index: var(--z-chrome); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); min-width: 0; padding: 0 var(--space-2); border-bottom: var(--line-w) solid var(--line-0); background: var(--surface-1); }
-:root[data-shell="mac"] .ui-topbar { padding-left: var(--mac-buttons-w); }
-.ui-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-13); font-weight: var(--fw-bold); }
+.ui-topbar { position: relative; z-index: var(--z-chrome); display: grid; grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-3); min-width: 0; padding: 0 var(--space-2); border-bottom: var(--line-w) solid var(--line-0); background: var(--surface-1); }
+:root[data-shell="mac"] .ui-topbar { grid-template-columns: minmax(0, 1fr) auto; padding-left: var(--mac-buttons-w); }
+:root[data-shell="mac"] .ui-mark, :root[data-shell="mac"] .ui-menu-wrap { display: none; }
+:root[data-shell="own"] .ui-topbar { padding-right: 0; }
+.ui-mark { display: block; width: var(--icon-lg); height: var(--icon-lg); user-select: none; -webkit-user-drag: none; }
+.ui-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-size: var(--fs-13); font-weight: var(--fw-bold); text-align: center; }
+:root[data-shell="mac"] .ui-brand { text-align: left; }
 .ui-topbar-tools { display: flex; align-items: center; gap: var(--space-1); }
 .ui-topbar-gap { width: var(--space-2); }
-.ui-menu-wrap { position: relative; display: flex; }
-.ui-menu-btn[aria-expanded="true"] { background: var(--bg-hover); color: var(--text-primary); }
+.ui-topbar-end { display: flex; align-items: center; }
+.ui-topbar-end:empty { display: none; }
+.ui-menu-wrap { position: relative; display: flex; min-width: 0; }
+.ui-menubar { display: flex; align-items: center; gap: var(--space-hair); min-width: 0; }
+.ui-menubar-item { flex: none; height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); cursor: pointer; }
+.ui-menubar-item:hover, .ui-menubar-item:focus-visible, .ui-menubar-item[aria-expanded="true"] { outline: none; background: var(--bg-hover); color: var(--text-primary); }
+.ui-caption { display: flex; align-items: center; height: 100%; }
+.ui-cap-btn { display: inline-grid; place-items: center; width: calc(var(--ctl-md) + var(--space-3)); height: 100%; padding: 0; border: 0; background: transparent; color: var(--text-secondary); cursor: default; }
+.ui-cap-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ui-cap-close:hover { background: var(--danger); color: var(--text-primary); }
+.ui-cap-btn svg { width: var(--icon); height: var(--icon); }
+.ui-cap-restore, :root.is-maximized .ui-cap-max { display: none; }
+:root.is-maximized .ui-cap-restore { display: contents; }
+.ui-cap-max { display: contents; }
+:root[data-shell="row"] .ui-caption, :root[data-shell="row"] .ui-edges { display: none; }
+.ui-edges { display: none; }
+:root[data-shell="own"]:not(.is-maximized) .ui-edges { display: block; }
+.ui-edge { position: fixed; z-index: var(--z-overlay); }
+.ui-edge[data-edge="North"] { top: 0; left: var(--space-2); right: var(--space-2); height: var(--space-1); cursor: ns-resize; }
+.ui-edge[data-edge="South"] { bottom: 0; left: var(--space-2); right: var(--space-2); height: var(--space-1); cursor: ns-resize; }
+.ui-edge[data-edge="East"] { right: 0; top: var(--space-2); bottom: var(--space-2); width: var(--space-1); cursor: ew-resize; }
+.ui-edge[data-edge="West"] { left: 0; top: var(--space-2); bottom: var(--space-2); width: var(--space-1); cursor: ew-resize; }
+.ui-edge[data-edge="NorthEast"] { top: 0; right: 0; width: var(--space-2); height: var(--space-2); cursor: nesw-resize; }
+.ui-edge[data-edge="NorthWest"] { top: 0; left: 0; width: var(--space-2); height: var(--space-2); cursor: nwse-resize; }
+.ui-edge[data-edge="SouthEast"] { bottom: 0; right: 0; width: var(--space-2); height: var(--space-2); cursor: nwse-resize; }
+.ui-edge[data-edge="SouthWest"] { bottom: 0; left: 0; width: var(--space-2); height: var(--space-2); cursor: nesw-resize; }
