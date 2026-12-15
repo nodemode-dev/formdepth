@@ -3,18 +3,22 @@ from app.cmd.registry import CommandError
 from app.core import config
 from app.doc.document import document
 
-MODEL_WORK = {"depth.run", "depth.develop", "depth.normals", "depth.camera", "mask.make", "mask.redo", "mask.shape", "mask.track", "geometry.export",
-              "video.export", "video.probe", "export.result", "runtime.install", "model.download"}
+NOT_ON_ANDROID = {"mask.track": "Following a mask through a video", "video.export": "Exporting video", "video.probe": "Reading video",
+                  "runtime.install": "Installing PyTorch"}
 OTHER_APPS = {"bridge.send_blender", "bridge.send_formsculpt", "bridge.send_formvis", "bridge.send_formvfx", "bridge.formvfx_renders"}
 
 
-def android_refusal(name: str, title: str) -> str | None:
+def android_refusal(name: str, title: str, params=None) -> str | None:
     if not config.is_android():
         return None
-    if name in MODEL_WORK:
+    if name in NOT_ON_ANDROID:
+        return config.not_on_android(NOT_ON_ANDROID[name])
+    if name == "model.download":
         from app.depth import runtime
+        from app.models import catalogue
 
-        return runtime.ANDROID
+        model = catalogue.find(str((params or {}).get("id") or ""))
+        return None if model is None or runtime.available(model.runner) else runtime.ANDROID
     if name in OTHER_APPS:
         return config.not_on_android("%s (handing results to another app)" % title)
     return None
@@ -24,7 +28,7 @@ def run(name: str, params=None) -> dict:
     entry = registry.resolve(name)
     if entry is None:
         raise LookupError("There is no command %s. The catalogue lists every command." % name)
-    refused = android_refusal(entry.name, entry.title)
+    refused = android_refusal(entry.name, entry.title, params if isinstance(params, dict) else None)
     if refused:
         raise CommandError(refused)
     clean = entry.clean(params)

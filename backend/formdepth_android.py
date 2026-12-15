@@ -7,6 +7,7 @@ address and the window key on two lines; nothing is printed and no other program
 import logging
 import os
 import socket
+import sys
 import threading
 import time
 from pathlib import Path
@@ -36,6 +37,9 @@ def _environment(home: str, here: Path) -> Path:
     resources = here / "formdepth_res"
     if resources.is_dir():
         os.environ["FORMDEPTH_RESOURCES"] = str(resources)
+    shims = str(here / "app" / "android" / "shims")
+    if shims not in sys.path:
+        sys.path.append(shims)
     return data
 
 

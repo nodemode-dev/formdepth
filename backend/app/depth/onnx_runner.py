@@ -1,5 +1,7 @@
 import time
 
+from app.core import config
+from app.depth import window_infer
 from app.depth.result import DISPARITY, DepthResult, lower_bound
 from app.models import store
 from app.models.catalogue import Model
@@ -10,6 +12,12 @@ STD = (0.229, 0.224, 0.225)
 
 class OnnxDepth:
     def __init__(self, model: Model) -> None:
+        self.model = model
+        if config.is_android():
+            self.session = window_infer.Session(model, model.files[0].path)
+            self.input = ""
+            self.device = "onnxruntime-web"
+            return
         import onnxruntime
 
         weights = store.path(model, model.files[0].path)
@@ -34,4 +42,5 @@ class OnnxDepth:
         out = self.session.run(None, {self.input: batch})[0]
         plane = np.asarray(out, dtype=np.float32).reshape(out.shape[-2], out.shape[-1])
         full = cv2.resize(plane, (width, height), interpolation=cv2.INTER_LINEAR)
-        return DepthResult(full, DISPARITY, self.model.id, input_size, time.monotonic() - started, {"device": self.device, "net": [net_w, net_h]})
+        device = self.session.get_providers()[0] if config.is_android() else self.device
+        return DepthResult(full, DISPARITY, self.model.id, input_size, time.monotonic() - started, {"device": device, "net": [net_w, net_h]})
