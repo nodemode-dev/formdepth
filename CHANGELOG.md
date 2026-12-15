@@ -2,6 +2,32 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.10.0
+
+FormDepth comes to Android, gains a menu bar and its own titlebar, language model providers with an Assistant, and OpenCode, Grok Build and Ollama in the agent dock.
+
+### Added
+- FormDepth for Android (Android 14 or newer, 64-bit Arm): the same window and engine, on tablets, Samsung DeX, Chromebooks and phones. Download Depth Anything V2 Small and SAM 2.1 from the Models page, make depth maps and picture masks, develop them, make normal maps, meshes and point clouds, and turn them in the 3D view; the models run in the window, on the device's graphics where its WebView offers WebGPU and on its processor otherwise, and the results are the same project files as on a computer. Add pictures, also shared from other apps, and use the Assistant. On a wide screen with a mouse it is the desktop layout; on tablets and phones the menus and buttons are larger. The PyTorch models, video and sending to other apps are not available on Android, and FormDepth says so. The agent dock there has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build when they are installed in Termux.
+- A menu bar: File, Edit, View, Depth, Video, Commands, Window and Help, made from FormDepth's one list of commands, with their shortcuts. It replaces the single menu button.
+- On Linux and Windows, FormDepth's own titlebar: the menus inside it, the name in the middle, minimise, maximise or restore and close at the right, drag to move, double-click to maximise, and resize from every edge. On Linux, Preferences, General, "Use the desktop's titlebar" gives the window your desktop's titlebar instead, with the menus in a row under it.
+- On macOS the menus are in the menu bar at the top of the screen, and never in the window.
+- Preferences, Providers: choose a language model from OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or a provider of your own, with its address, model (typed, or picked from the provider's list) and key. Keys stay in the system keychain, or encrypted in a file only you can read where there is none, and go only to their own provider.
+- The Assistant: once you turn it on in Preferences, Providers, an Assistant tab in the agent dock (and Window, Assistant) lets the model you chose work through FormDepth's own commands. It is off until you turn it on.
+- OpenCode and Ollama in the agent dock, with Install buttons and Install commands; an OpenCode tab is connected to FormDepth with a key of its own, an Ollama tab runs the model chosen for Ollama. `./formdepth agents install` also sets FormDepth up for OpenCode.
+
+### Changed
+- Grok is now called Grok Build everywhere, after xAI's name for its coding agent.
+
+### Fixed
+- Windows: freezing the engine with `formdepth.bat` passed two of its data folders as one argument; they are separate again.
+
+For developers:
+
+- Android: `android/` (FormPDF's Kotlin and Chaquopy shell, minSdk 34, `ai.nodemode.formdepth`), `backend/formdepth_android.py`, `backend/requirements_android.txt` and `setup/build_android`, which writes `release-dist/formdepth-0.10.0-android-arm64.apk` with its own third-party notices. The family's shared `Termux.kt`, `EngineProvider.kt` (engine discovery, C9) and `SecretKey.kt` are copied unchanged but for the package line. ONNX Runtime, OpenCV and PyTorch have no Android build for Python 3.13: the ONNX runners hand each session run to the window (`app/depth/window_infer.py`, `/api/infer`, `frontend/src/ui/infer.ts` with onnxruntime-web 1.31.1, MIT) and keep the engine's pre- and post-processing and save path, OpenCV's calls go to FormDepth's own stand-in `app/android/shims/cv2.py` (Android only), and the PyTorch models, video and hand-offs refuse with `not_on_android:`. onnxruntime-web's WebAssembly file (about 29 MB) is in every build's window folder and loaded only on Android.
+- Keys go through the family's shared key store, `backend/app/core/form_secrets.py`; `keyring` and `cryptography` are now engine requirements. Providers live in `backend/app/services/providers.py` and `providers.json`, changed only through `/api/providers` with the window key; `POST /api/assistant` runs the MCP tools for the Assistant.
+- The menu bar is `MENUS` in `frontend/src/ui/menubar.ts` (the old `menu.ts` is gone); the shell's `titlebar.rs` builds the window's frame and the macOS menu bar (`titlebar_get`, `titlebar_set`, `menu_set`). OpenCode and Ollama are registered with the shared finder at run time; the shared dock module and finder are unchanged.
+- New interface text is in `frontend/src/ui/suite-strings.ts`. FormDepth ships in English only.
+
 ## 0.9.1
 
 The Depth bar keeps every file choice within reach in a narrow window or at a larger interface size.
