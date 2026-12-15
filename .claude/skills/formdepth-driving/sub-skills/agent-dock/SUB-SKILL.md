@@ -21,6 +21,12 @@ The agent dock is a panel of the FormDepth window with a terminal tab and one ta
 2. One command per step while the person follows along, so each undo step is one of yours. `formdepth_undo` takes back theirs and yours alike: undo only what you made.
 3. When the person is editing in the window at the same time, read `formdepth_get_doc` again before acting on an id.
 
+## The programs, and Android
+
+- On a computer the dock offers Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama, each connected as above (an OpenCode tab reads the `formdepth_tab` entry from a private config file; an Ollama tab runs a local model and has no MCP connection), plus the Assistant tab.
+- The Assistant tab is FormDepth's own: when the person has turned it on in Preferences, Providers, the provider they chose there answers through FormDepth's commands. It is not an MCP client you drive.
+- In FormDepth for Android there are no terminal or program tabs: the dock has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build only when Termux has them. Depth maps, masks, video and 3D exports refuse there with `not_on_android:`; say so to the person rather than retrying, and suggest FormDepth on a computer.
+
 ## When something is missing
 
 - A program that is not installed shows how to install it in its tab. FormDepth does not install it; the person does.

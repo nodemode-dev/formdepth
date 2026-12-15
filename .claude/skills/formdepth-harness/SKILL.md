@@ -26,6 +26,7 @@ The pack never repeats what the code can tell you. Command names come from the c
 | Adding a pane or another part of the window without a flash | `sub-skills/add-pane/SUB-SKILL.md` |
 | Adding or re-pinning a model, its licence group, vendored network code or a new runner | `sub-skills/add-model/SUB-SKILL.md` |
 | A hand-off to Blender, FormSculpt, FormVis or FormVFX, the shared geometry builder, an add-on under `integrations/` | `sub-skills/add-bridge/SUB-SKILL.md` |
+| FormDepth for Android, language model providers and the Assistant, provider keys, the dock's programs per platform, the menu bar, the titlebar and the macOS menu bar | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 
 For any task that edits files, load `laws-and-logs` as well as the specialist. It is short and its rules are not negotiable.
 
