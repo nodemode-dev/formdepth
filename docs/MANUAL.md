@@ -6,7 +6,7 @@ How to use FormDepth's window, part by part. This page follows the version on `m
 
 | Part | Where | What it is for |
 | --- | --- | --- |
-| Top bar | the top edge | the menu, the app's name, Home, Undo, Redo, Search Commands, the light and dark switch, Preferences and the agent dock |
+| Top bar | the top edge | the menu bar (File, Edit, View, Depth, Video, Commands, Window, Help), the app's name, Home, Undo, Redo, Search Commands, the light and dark switch, Preferences and the agent dock. On Linux and Windows it is the window's titlebar too, with minimise, maximise and close at the right; drag it to move the window and double-click it to maximise. On a Mac the menus are in the menu bar at the top of the screen instead |
 | Home | over the side panel and the main area | starting a project, recent projects and the models |
 | Workspace | the side panel and the main area | the work itself, in four modules: Depth, Library, Video and 3D, switched from the pill in the top bar or with Ctrl+1 to Ctrl+4 (Cmd on a Mac) |
 | Agent dock | at the bottom or the right | a terminal and the agent programs, each connected to FormDepth |
@@ -21,7 +21,7 @@ FormDepth opens on Home. Its side panel has four pages and two ways out:
 - **Models**: every model FormDepth can download, in two groups, with Download, Cancel and Remove.
 - **Manual**: this manual inside the window, with What changed (every version's notes) and Releasing beside it. The contents column on the left jumps to a section, and its search field keeps only the sections whose titles hold a word (Enter goes to the first). F1, or Manual in Search Commands, opens it from anywhere.
 - **Workspace** leaves Home; so do Home in the top bar and Open the workspace.
-- **Claude Code, Codex, Cursor, Antigravity, Grok** opens the agent dock.
+- **Claude Code, Codex, OpenCode, Grok Build, Ollama** opens the agent dock.
 
 Drag the side panel's edge to make it wider or narrower, or use the tab on its edge to hide it; FormDepth remembers both. In a window narrower than 720 pixels the pages are a row at the top instead.
 
@@ -139,13 +139,17 @@ From a terminal, `./formdepth cli depth run PICTURE... --model da3-small` writes
 
 ## Agents
 
-Claude Code, Codex, Cursor, Antigravity and Grok can do everything the window does, through FormDepth's MCP server, and you stay in charge in the window.
+Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity can do everything the window does, through FormDepth's MCP server, and you stay in charge in the window. Ollama runs a model on your own computer in a dock tab.
 
 | Where the agent runs | How it starts | Connected by |
 | --- | --- | --- |
 | A tab of the agent dock (Ctrl+J) | the dock's program buttons | the window itself, with a key for that tab |
-| A terminal in the checkout | `./formdepth claude`, `codex`, `cursor`, `antigravity` or `grok` | `./formdepth mcp`, named in `.mcp.json` (Claude Code and Grok), `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` |
-| Anywhere on this computer | the program as usual | `./formdepth agents install` registers FormDepth's server and its skill packs for that program |
+| A terminal in the checkout | `./formdepth claude`, `codex`, `cursor`, `antigravity` or `grok` | `./formdepth mcp`, named in `.mcp.json` (Claude Code and Grok Build), `.codex/config.toml`, `.cursor/mcp.json` and `.agents/mcp_config.json` |
+| Anywhere on this computer | the program as usual | `./formdepth agents install` registers FormDepth's server and its skill packs for that program (Claude Code, Codex, Cursor, Antigravity and OpenCode) |
+
+### The Assistant
+
+Preferences, Providers chooses a language model for the Assistant: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or a provider of your own (Add Your Own Provider: a name, an OpenAI-compatible address, a model and a key). Load Models fills the model list from the provider. Save Key keeps the key in the system keychain, or encrypted in a file only you can read where there is none; it is never shown again, only its last four characters. Turn on the Assistant there and the agent dock gains an Assistant tab (also Window, Assistant): ask it in plain words, and the model works through FormDepth's own commands, as a dock tab does. It is off until you turn it on, and it talks only to the provider you chose.
 
 What an agent may do without you:
 
@@ -162,6 +166,14 @@ An outside agent reads pictures and videos, and writes exports, only in the agen
 
 The tools are named `formdepth_` and the operation (`formdepth_depth_run`, `formdepth_mask_make`, `formdepth_bridge_send_blender`), with `formdepth_status` first and `formdepth_view` to see a picture, depth map, normal map, mask or mask overlay. The server also offers this manual, the changelog and the skill packs as resources, and three ready-made jobs as prompts (Picture to Blender, Mask the subject, Check a depth map; in Claude Code, `/mcp__formdepth__picture_to_blender` and the like). `./formdepth cli view` writes the same images from a script.
 
+## Android
+
+FormDepth for Android (Android 14 or newer) is the same window, with the engine inside the app. On a wide screen with a mouse it is the desktop layout; on tablets and phones the menus and buttons are larger, and every menu stays in the menu row, which you can swipe sideways. Share pictures to FormDepth from another app, or use Add Pictures, to add them to the project.
+
+Making depth maps, masks, video depth and 3D exports, downloading models and sending to other apps are not available on Android: their model runtime has no Android build, so no model runs on the device, and FormDepth says so when you try. Use FormDepth on a computer for them. The 3D view of a depth map made elsewhere works where the device offers WebGL2.
+
+The agent dock there has the Assistant, Ollama (type its address: another computer, or Termux on the device) and a Termux tab: Claude Code, Codex, OpenCode and Grok Build run inside [Termux](https://termux.dev) once you allow FormDepth to run commands in Termux and add `allow-external-apps=true` to `~/.termux/termux.properties`; the tab lists only the ones Termux has, and otherwise shows those two steps.
+
 ## Preferences
 
 Open it with the gear in the top bar, Preferences at the foot of Home's side panel, or Ctrl+Comma (Cmd+Comma on a Mac).
@@ -171,13 +183,15 @@ The section names float in a rail to the left, joined to the panel by a wire tha
 | Section | Setting | What it does |
 | --- | --- | --- |
 | General | Open on Home when FormDepth starts | on by default; off opens the workspace at the next start |
+| General | Use the desktop's titlebar (Linux) | on, your desktop draws the window's titlebar and FormDepth's menus sit in a row under it; off, FormDepth draws its own titlebar with the menus inside; kept for the next start |
 | General | Reset All Preferences | click twice to put every preference of this window back; your projects are kept |
 | Appearance | Theme | twenty-six themes, FORM-DARK first: FORM-DARK, Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Ember, Violet Haze, Slate, Mono Ink, Sand, Deep Ocean, Rose Noir, Terminal Green, High Contrast, AMOLED Black, Paper, Mist, Sage, Blossom, Graphite, Dusk, Fjord, Aurora, Cocoa; FORM-DARK for a new window |
 | Appearance | Accent | ten colours, FormDepth's red orange first (the accent for a new window), or any colour with the picker; text on the accent turns black or white, whichever reads |
 | Appearance | Density | Compact, Standard or Comfortable |
-| Appearance | Interface size | 75, 90, 100, 110, 125 or 150%, or your own from 50 to 200%; Ctrl or Cmd with `=`, `-` and `0` (Zoom In, Zoom Out and Actual Size in the commands menu) change it anywhere in the window |
+| Appearance | Interface size | 75, 90, 100, 110, 125 or 150%, or your own from 50 to 200%; Ctrl or Cmd with `=`, `-` and `0` (Zoom In, Zoom Out and Actual Size in the View menu) change it anywhere in the window |
 | Agents | Agent dock | show or hide the dock |
-| Agents | Outside agents | how Claude Code, Codex, Cursor, Antigravity and Grok reach FormDepth outside the window |
+| Agents | Outside agents | how Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity reach FormDepth outside the window |
+| Providers | Provider, address, model, key | the language model the Assistant uses, and turning the Assistant on (see The Assistant above) |
 
 AMOLED Black keeps every surface it can pure black, for screens that turn black pixels off. The light and dark switch in the top bar goes between Light and the dark theme you used last.
 
@@ -199,4 +213,4 @@ AMOLED Black keeps every surface it can pure black, for screens that turn black 
 | Shift-click, Alt-click | with a mask tool: a point to leave out |
 | Escape | with the Depth mask tool: forget the clicks |
 
-In the menu, the arrow keys move between rows and Home and End go to the first and last; a menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.
+In a menu, the arrow keys move between rows, Left and Right go to the next menu, and Home and End go to the first and last row; a menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.
