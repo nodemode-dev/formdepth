@@ -5,14 +5,15 @@ import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './d
 import { START_HOME_KEY } from './home';
 import { icon } from './icons';
 import { noticeError } from './notice';
+import { mountProviders } from './providers-page';
 import { A } from './suite-strings';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
 import { onAppearance, setAccent, setDensity, setProfile } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_PRESETS } from './ui-scale';
 
-const ORDER = ['General', 'Appearance', 'Agents'] as const;
+const ORDER = ['General', 'Appearance', 'Agents', 'Providers'] as const;
 type Section = typeof ORDER[number];
-const ICONS: Record<Section, string> = { General: 'sliders', Appearance: 'palette', Agents: 'agent' };
+const ICONS: Record<Section, string> = { General: 'sliders', Appearance: 'palette', Agents: 'agent', Providers: 'assistant' };
 const RAIL_KEY = 'formdepth.prefsRailCollapsed';
 const DENSITIES: ReadonlyArray<readonly [Density, string]> = [['compact', 'Compact'], ['standard', 'Standard'], ['comfortable', 'Comfortable']];
 
@@ -33,6 +34,7 @@ const BODY: Record<Section, string> = {
     + note('The size of every panel, menu and word in the window, kept on this computer. Ctrl or Cmd with = and - make it larger or smaller, and with 0 put it back to 100%.')),
   Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>${A.dock.lead}</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
+  Providers: group(A.providers.section, '<div class="ui-prefs-providers"></div>'),
 };
 
 class PreferencesDialog extends Dialog {
@@ -177,6 +179,7 @@ class PreferencesDialog extends Dialog {
       if (entry.checked !== s.enabled) entry.checked = s.enabled;
     });
 
+    mountProviders(q(box, '.ui-prefs-providers'));
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
       if (id) { this.close(); commands.run(id); }
@@ -350,4 +353,11 @@ commands.add({
   group: 'Window',
   keys: 'Mod+,',
   run: () => { dialog ??= new PreferencesDialog(); dialog.show(); },
+}, {
+  id: 'prefs.providers',
+  title: A.providers.cmd.title,
+  summary: A.providers.cmd.summary,
+  icon: 'assistant',
+  group: 'Window',
+  run: () => { dialog ??= new PreferencesDialog(); dialog.show('Providers'); },
 });

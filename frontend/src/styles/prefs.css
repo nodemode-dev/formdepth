@@ -54,6 +54,10 @@
 .ui-prefs-check input { accent-color: var(--accent-color); }
 .ui-prefs-note { margin: var(--space-hair) 0 0; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.45; }
 .ui-prefs-note code { font-family: var(--font-mono); color: var(--text-secondary); }
+.ui-prefs-providers { display: flex; flex-direction: column; gap: var(--space-2); }
+.ui-prefs-row[hidden], .ui-prefs-providers .ui-btn[hidden] { display: none; }
+.ui-prefs-inline { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.ui-prefs-inline > .ui-input { flex: 1 1 auto; }
 :root[data-oled] .ui-prefs-pages, :root[data-oled] .ui-prefs-nav, :root[data-oled] .ui-prefs-group, :root[data-oled] .ui-prefs-fold { background: var(--bg-primary); }
 
 .ui-prefs-themes { display: grid; grid-template-columns: repeat(8, var(--swatch)); gap: var(--space-2); }

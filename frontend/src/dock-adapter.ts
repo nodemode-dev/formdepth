@@ -7,6 +7,7 @@ import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
 import { outsideAgents } from './io/outside-agents';
 import { terminalApi, termSocket } from './io/terminal-api';
+import { mountAssistant } from './ui/assistant';
 import { comboOf, commands, keyLabel } from './ui/commands';
 import { anyDialogOpen } from './ui/dialogs';
 import { holdPageFocus } from './ui/dock-focus';
@@ -94,6 +95,13 @@ function errorKind(err: unknown): DockErrorKind | null {
   return null;
 }
 
+const assistantTab = { id: 'assistant', label: A.assistant.tab, icon: icon('assistant'), mount: (host: HTMLElement) => mountAssistant(host, () => commands.run('prefs.providers')) };
+
+function showAssistant(dock: Dock<Extra>): void {
+  if (!dock.isOpen()) dock.toggle(true, 'none');
+  [...document.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')].find((tab) => tab.textContent?.trim() === A.assistant.tab)?.click();
+}
+
 export function formdepthDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'make a depth map of the selected picture', start: WORDS.start },
@@ -107,7 +115,7 @@ export function formdepthDock(): DockAdapter<Extra> {
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
-    tabs: () => ({ builtin: offered }),
+    tabs: () => ({ builtin: offered, own: [assistantTab] }),
     classes: { iconButton: 'ui-icon-btn', button: 'ui-btn', primaryButton: 'ui-btn ui-btn-primary', input: 'ui-input', select: 'ui-input', note: 'ui-note' },
     t: (key, english) => (A.programs[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: string) => WORDS[name as keyof typeof WORDS] ?? ''),
     onTheme: (handler) => { onTheme(() => handler()); },
@@ -183,6 +191,17 @@ onShellMounted(({ hosts }) => {
       run: () => {
         focus.invite();
         dock.toggle();
+      },
+    },
+    {
+      id: 'dock.assistant',
+      title: A.assistant.cmd.title,
+      summary: A.assistant.cmd.summary,
+      icon: 'assistant',
+      group: 'Window',
+      run: () => {
+        focus.invite();
+        showAssistant(dock);
       },
     },
     {

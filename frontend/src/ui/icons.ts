@@ -26,6 +26,7 @@ export const ICONS: Record<string, string> = {
   video: s('<rect x="3" y="5.5" width="13" height="13" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>'),
   cube: s('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'),
   agent: s('<rect x="4.5" y="7" width="15" height="11.5" rx="3"/><path d="M12 7V4M9.2 12.2v1.2M14.8 12.2v1.2M9.5 16h5"/>'),
+  assistant: s('<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>'),
   cloudOff: s('<path d="M7 18.5h10a4 4 0 0 0 .9-7.9A6 6 0 0 0 7.2 8.6 5 5 0 0 0 7 18.5z"/><path d="M4 4l16 16"/>'),
   upload: s('<path d="M12 15V4.5M7.5 9l4.5-4.5L16.5 9"/><path d="M4.5 15v4.5h15V15"/>'),
   folder: s('<path d="M3.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9.5A1.5 1.5 0 0 0 19 8h-7l-2-2.5H5A1.5 1.5 0 0 0 3.5 7z"/>'),
