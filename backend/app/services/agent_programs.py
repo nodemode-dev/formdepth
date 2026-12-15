@@ -99,6 +99,8 @@ def codex_signed_in(path: str) -> bool | None:
 
 
 def report(fresh: bool = False) -> dict:
+    if config.is_android():
+        return {}
     if not fresh and _cache["value"] is not None and time.time() - _cache["at"] < CACHE_SECONDS:
         return _cache["value"]
     out = {}

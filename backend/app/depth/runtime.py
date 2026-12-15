@@ -124,7 +124,18 @@ def report(fresh: bool = False) -> dict:
         return dict(_seen)
 
 
+def available() -> bool:
+    return not config.is_android()
+
+
+ANDROID = ("not_on_android: depth maps, masks, video depth and 3D exports are not available in FormDepth for Android. Their model "
+           "runtime (ONNX Runtime, OpenCV and PyTorch) has no Android build, so no model can run on this device. Use FormDepth on a "
+           "computer to make them; on Android you can add pictures, look through the library and use the Assistant with a provider.")
+
+
 def ready(runner: str) -> bool:
+    if not available():
+        return False
     seen = report()
     if not all(seen["imaging"][n] for n in ("numpy", "PIL", "cv2")):
         return False
@@ -136,6 +147,8 @@ def ready(runner: str) -> bool:
 
 
 def how(torch: bool) -> str:
+    if not available():
+        return "Use FormDepth on a computer for it."
     if not frozen():
         return "Run %s%s, then restart FormDepth." % (INSTALL, " --torch" if torch else "")
     if torch:
@@ -144,6 +157,8 @@ def how(torch: bool) -> str:
 
 
 def missing(runner: str) -> str:
+    if not available():
+        return ANDROID
     if RUNNERS[runner] == "onnx":
         return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. " + how(False)
     if runner == "sam-torch":

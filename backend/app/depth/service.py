@@ -17,6 +17,8 @@ class Refused(ValueError):
 
 
 def check(model_id: str, task: str = catalogue.DEPTH):
+    if not runtime.available():
+        raise Refused(runtime.ANDROID)
     model = catalogue.find(model_id)
     if model is None:
         raise Refused("There is no model %s. model.list gives every id." % model_id)
