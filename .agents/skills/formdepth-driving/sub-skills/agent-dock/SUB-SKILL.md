@@ -25,7 +25,7 @@ The agent dock is a panel of the FormDepth window with a terminal tab and one ta
 
 - On a computer the dock offers Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama, each connected as above (an OpenCode tab reads the `formdepth_tab` entry from a private config file; an Ollama tab runs a local model and has no MCP connection), plus the Assistant tab.
 - The Assistant tab is FormDepth's own: when the person has turned it on in Preferences, Providers, the provider they chose there answers through FormDepth's commands. It is not an MCP client you drive.
-- In FormDepth for Android there are no terminal or program tabs: the dock has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build only when Termux has them. Depth maps, masks, video and 3D exports refuse there with `not_on_android:`; say so to the person rather than retrying, and suggest FormDepth on a computer.
+- In FormDepth for Android there are no terminal or program tabs: the dock has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build only when Termux has them. Depth maps with `dav2-small` and picture masks with `sam21-tiny` or `sam21-base-plus` work there (the window must be open, since the model runs in it); the PyTorch models, video and sends to other apps refuse with `not_on_android:`. Say so to the person rather than retrying, and suggest FormDepth on a computer for them.
 
 ## When something is missing
 

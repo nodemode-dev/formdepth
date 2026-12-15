@@ -170,7 +170,9 @@ The tools are named `formdepth_` and the operation (`formdepth_depth_run`, `form
 
 FormDepth for Android (Android 14 or newer) is the same window, with the engine inside the app. On a wide screen with a mouse it is the desktop layout; on tablets and phones the menus and buttons are larger, and every menu stays in the menu row, which you can swipe sideways. Share pictures to FormDepth from another app, or use Add Pictures, to add them to the project.
 
-Making depth maps, masks, video depth and 3D exports, downloading models and sending to other apps are not available on Android: their model runtime has no Android build, so no model runs on the device, and FormDepth says so when you try. Use FormDepth on a computer for them. The 3D view of a depth map made elsewhere works where the device offers WebGL2.
+Depth maps and masks work on Android with the ONNX models: download Depth Anything V2 Small and SAM 2.1 Tiny or Base Plus on the Models page, then make depth and masks as on a computer. The model runs in the window, on the device's graphics where its WebView offers WebGPU, else on its processor, so keep FormDepth open while it works; a first run loads the model, which takes a little longer. Developing, normal maps, meshes and point clouds and the 3D view (where the device offers WebGL2) work too.
+
+Not available on Android, and FormDepth says so when you try: the models that need PyTorch (Depth Anything 3, V2 Base and Large, MoGe-2, Video Depth Anything), video of any kind (Android runs no FFmpeg for an app), and sending to other apps. Use FormDepth on a computer for them.
 
 The agent dock there has the Assistant, Ollama (type its address: another computer, or Termux on the device) and a Termux tab: Claude Code, Codex, OpenCode and Grok Build run inside [Termux](https://termux.dev) once you allow FormDepth to run commands in Termux and add `allow-external-apps=true` to `~/.termux/termux.properties`; the tab lists only the ones Termux has, and otherwise shows those two steps.
 

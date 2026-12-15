@@ -1,6 +1,6 @@
 # FormDepth for Android
 
-FormDepth on Android tablets, Samsung DeX, Chromebooks and other large-screen Android devices, and on phones. It is the same window and the same engine as the desktop app, without the model runtime.
+FormDepth on Android tablets, Samsung DeX, Chromebooks and other large-screen Android devices, and on phones. It is the same window and the same engine as the desktop app; the ONNX models run in the window with onnxruntime-web.
 
 ## How it works
 
@@ -11,13 +11,14 @@ FormDepth on Android tablets, Samsung DeX, Chromebooks and other large-screen An
 | Keys | The engine's window key goes only to pages from the engine's own address (a document-start script limited to that origin). Provider keys are sealed in `secrets.sealed` in the data folder with a data key that `SecretKey.kt` wraps with an Android Keystore key; if that key cannot be unwrapped the engine does not start and the app says why. |
 | Files | Pictures handed over with View, Send or Send several are copied in from `content:` addresses only (never `file:`), at most 512 MiB each, into `FormDepth/Inbox`, and added to the project. Add Pictures opens Android's own picker. |
 | Shell | `app/src/main/java/ai/nodemode/formdepth/`: `MainActivity` (the WebView, pictures shared in, the file picker, the Termux bridge), `Engine` (starts Python once per process), `Files`, and the family's shared `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt`, copied unchanged but for their package line. |
-| Packages | `backend/requirements_android.txt`: numpy, Pillow, cryptography and cffi from Chaquopy's index, pydantic-core built by `setup/android_wheels.py`, the rest pure Python. |
+| Packages | `backend/requirements_android.txt`: numpy, Pillow, matplotlib, cryptography and cffi from Chaquopy's index, pydantic-core built by `setup/android_wheels.py`, the rest pure Python. OpenCV has no build there, so `backend/app/android/shims/cv2.py`, FormDepth's own stand-in on numpy and Pillow, answers the OpenCV calls of the picture paths (resizing, reading and writing PNG, JPEG and TIFF, blurs, the edge-keeping smoothing, grow and shrink). |
+| Models | ONNX Runtime has no Python build for Android, so the engine hands each ONNX run to the window (`app/depth/window_infer.py`, `/api/infer`), which runs the same model file with onnxruntime-web 1.31.1: WebGPU where the WebView offers it, else WebAssembly. The engine does everything around the run (the picture, the network's input, scaling the output back, the files) and saves through its normal path, so projects are the same as on a computer. |
 
 ## What works and what does not
 
-- Works: adding pictures, the project and the library, viewing pictures and depth maps made elsewhere, the 3D view (WebGL2), the Models list, Preferences, Providers and the Assistant.
-- Not available on Android, each saying so in plain words: making depth maps, masks, video depth and 3D exports, because ONNX Runtime, OpenCV and PyTorch have no Android build for Python 3.13, so no model can run on the device; downloading models and installing PyTorch; video, since Android runs no FFmpeg from an app's storage; the hand-offs to Blender, FormSculpt, FormVis and FormVFX; terminal tabs, the agent programs in the dock and Chat with Claude Code. FormDepth has no cloud depth provider, so these point to FormDepth on a computer.
-- Rendering: the 3D view uses WebGL2, which current Android WebViews offer; without it the rest of the window still works.
+- Works: downloading Depth Anything V2 Small and SAM 2.1 (Tiny and Base Plus) from the Models page, as on a computer; depth maps of pictures with Depth Anything V2 Small, in every format (16-bit PNG, float TIFF, EXR, 8-bit and colour PNG), developing and tone, normal maps and the camera; picture masks with SAM 2.1, with grow, feather and invert; meshes and point clouds (`geometry.export`) and copying results; adding pictures, the project and the library, the 3D view (WebGL2), Preferences, Providers and the Assistant. The FormDepth window must be open for a model to run.
+- Not available on Android, each saying so in plain words: the PyTorch models (Depth Anything 3, V2 Base and Large, MoGe-2, Video Depth Anything) and installing PyTorch, since PyTorch has no Android build; video (adding a video, video depth, following a mask through a video, exporting video), since Android runs no FFmpeg from an app's storage and video depth is a PyTorch model; the hand-offs to Blender, FormSculpt, FormVis and FormVFX; terminal tabs, the agent programs in the dock and Chat with Claude Code.
+- Rendering: the 3D view uses WebGL2, which current Android WebViews offer; without it the rest of the window still works. Model runs use WebGPU where the WebView has it, else WebAssembly on the CPU (one thread, since the page is not cross-origin isolated).
 
 ## Layouts
 
