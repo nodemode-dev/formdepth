@@ -64,6 +64,7 @@ export function startAndroid(add: (path: string) => void): void {
     const form = formFactor();
     if (root.getAttribute('data-form') !== form) root.setAttribute('data-form', form);
   });
+  void import('./infer').then((m) => m.startInfer());
   const gl = document.createElement('canvas').getContext('webgl2');
   root.setAttribute('data-render', gl ? 'webgl2' : 'none');
   gl?.getExtension('WEBGL_lose_context')?.loseContext();

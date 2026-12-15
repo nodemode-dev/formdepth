@@ -71,6 +71,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | @tauri-apps/api 2.12.5 | Apache-2.0 OR MIT | `frontend/package.json` |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
 | three 0.187.0 (three.js, with its `examples/jsm` OrbitControls) | MIT, Copyright (c) 2010-2026 three.js authors; the 3D module's viewer, loaded only when the module is first shown. Its type package @types/three 0.187.0 (MIT) and what that pulls in (@tweenjs/tween.js, @types/stats.js, @types/webxr, fflate, meshoptimizer: MIT; @dimforge/rapier3d-compat: Apache-2.0) are compile-time only and never shipped | `frontend/package.json` |
+| onnxruntime-web 1.31.1, with onnxruntime-common 1.31.1, long 5.3.2, platform 1.3.6, protobufjs 7.6.6 and its @protobufjs helpers, flatbuffers 25.9.23 and guid-typescript 1.0.9 | MIT (onnxruntime-web, onnxruntime-common, platform), Apache-2.0 (long, flatbuffers), BSD-3-Clause (protobufjs and @protobufjs), ISC (guid-typescript); Copyright (c) Microsoft Corporation for ONNX Runtime. Runs FormDepth's ONNX models in the window in FormDepth for Android only, loaded only there; its WebAssembly file is in every build's window folder but never loaded on a computer | `frontend/package.json`, `frontend/src/ui/infer.ts` |
 | @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 
 ### Engine (backend)
@@ -101,7 +102,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 
 ### Android app
 
-The APK carries its own `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_android.py` on every build from what is installed into it. It carries no model weights and no model runtime.
+The APK carries its own `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_android.py` on every build from what is installed into it. It carries no model weights: Depth Anything V2 Small and SAM 2.1 are downloaded from their publishers when the person asks, as on a computer, and run in the window with onnxruntime-web.
 
 | Work | Licence | Where |
 | --- | --- | --- |
@@ -109,6 +110,8 @@ The APK carries its own `THIRD-PARTY-NOTICES.txt`, written by `setup/notices_and
 | AndroidX AppCompat 1.7.1, Activity 1.10.1 and WebKit 1.14.0; the Kotlin 2.2.21 standard library | Apache-2.0 | `android/app/build.gradle.kts` |
 | numpy 1.26.2 from Chaquopy's repository, with chaquopy-openblas, chaquopy-libgfortran and chaquopy-libcxx as separate shared libraries | BSD-3-Clause (numpy, OpenBLAS), GPL-3.0 with the GCC Runtime Library Exception (libgfortran), Apache-2.0 WITH LLVM-exception (libc++) | `backend/requirements_android.txt` |
 | Pillow 11.0.0 from Chaquopy's repository, with its image libraries (libjpeg, libpng, libwebp, libtiff, freetype as Chaquopy builds them) | MIT-CMU (HPND) for Pillow; each library's own permissive licence, listed in the APK's notices | `backend/requirements_android.txt` |
+| matplotlib 3.8.4, contourpy 1.0.7 and kiwisolver 1.4.7 from Chaquopy's repository, with cycler, fonttools, pyparsing, python-dateutil and six | Matplotlib License (PSF-based), BSD-3-Clause (contourpy, kiwisolver, cycler), MIT (fonttools, pyparsing, six), Apache-2.0 OR BSD-3-Clause (python-dateutil) | `backend/requirements_android.txt` |
+| FormDepth's own stand-in for the OpenCV calls of its picture paths (`backend/app/android/shims/cv2.py`), written on numpy and Pillow; OpenCV itself is not in the APK | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `backend/app/android/shims/` |
 | cryptography 42.0.8 and cffi 1.17.1 (with chaquopy-libffi), Chaquopy's Android builds | Apache-2.0 OR BSD-3-Clause (cryptography), MIT (cffi, libffi) | `backend/requirements_android.txt` |
 | pydantic-core 2.50.5, built for Android by `setup/android_wheels.py`; wsproto 1.2.0 and the engine's other pure Python packages | MIT | `backend/requirements_android.txt` |
 | The family's shared Android files `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt`, copied unchanged but for the package line | Apache-2.0, Copyright 2026 NodeAgentc, Inc. | `android/app/src/main/java/ai/nodemode/formdepth/` |
