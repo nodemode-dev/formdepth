@@ -79,7 +79,7 @@ async function sendNative(): Promise<void> {
       if (e.sep) return [{ native: 'separator' }];
       if (e.native) return [{ native: e.native }];
       const c = e.cmd ? commands.get(e.cmd) : undefined;
-      return c ? [{ id: c.id, label: c.title, accel: accel(c.keys), enabled: true }] : [];
+      return c && commands.enabled(c) ? [{ id: c.id, label: c.title, accel: accel(c.keys), enabled: true }] : [];
     }),
   }));
   const core = await import('@tauri-apps/api/core');
