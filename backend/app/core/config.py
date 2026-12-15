@@ -87,6 +87,14 @@ def is_desktop() -> bool:
     return os.environ.get("FORMDEPTH_DESKTOP") == "1"
 
 
+def is_android() -> bool:
+    return os.environ.get("FORMDEPTH_PLATFORM") == "android" or hasattr(sys, "getandroidapilevel")
+
+
+def not_on_android(what: str) -> str:
+    return f"not_on_android: {what} is not available in FormDepth for Android. Use FormDepth on a computer for it."
+
+
 def cors_origins() -> list[str]:
     raw = os.environ.get("FORMDEPTH_CORS_ORIGINS")
     if raw:

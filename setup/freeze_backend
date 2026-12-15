@@ -62,6 +62,7 @@ PYTHONPATH="$src/backend${PYTHONPATH:+$sep$PYTHONPATH}" pyinstaller --noconfirm 
   --add-data "$src/backend/build/runtime${sep}runtime" \
   --add-data "$src/docs${sep}docs_bundle/docs" --add-data "$src/CHANGELOG.md${sep}docs_bundle" \
   --paths "$src/backend" --collect-submodules app --collect-submodules uvicorn \
+  --collect-submodules keyring --copy-metadata keyring \
   --exclude-module torch --exclude-module torchvision --exclude-module scipy \
   --additional-hooks-dir "$src/backend/freeze_hooks" \
   ${extra[@]+"${extra[@]}"} \

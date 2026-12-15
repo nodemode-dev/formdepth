@@ -2,6 +2,12 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Keys go through the family's shared key store · 0.10.0 (app/core/form_secrets.py, app/services/keys.py, app/main.py, app/core/config.py, requirements.txt, ../setup/freeze_backend)
+
+- FormDepth kept no keys before; the provider keys of 0.10.0 are its first, so there is nothing earlier to seal or remove. `form_secrets.py` is the family's file, copied byte for byte from the sprint's shared folder and never edited here (CONTRACTS C5, key storage rule): the system keychain through `keyring` first; only where none answers, an AES-GCM file (0600) whose key lives in the user config folder, never beside the sealed file; on Android a data key the app unwraps with the Android Keystore, and no key at all means no key store, never a new one. A key that does not decrypt is an error the person sees, never "no key".
+- `keys.py` is the one door to it: `start()` configures the store once when the engine starts (with `formdepth` as the keychain service and the data folder), before any key is read; on Android `formdepth_android.py` calls it with the Keystore's data key and the lifespan does not. `kept()` says keychain or file for the Providers page.
+- `keyring` and `cryptography` are plain requirements on every system, never optional; the freeze collects keyring's backends and its metadata, since keyring finds its backends through entry points. `config.is_android()` and `not_on_android()` arrive here too, for the Android engine.
+
 ## Small fixes met on the way · 0.9.0 (app/services/agent_programs.py, app/services/terminal.py)
 
 A prompt sent to a Claude Code tab that was already running was typed as keystrokes with its line breaks as `\n`, so a prompt of several lines could be sent at its first line; it now arrives as one bracketed paste, then Enter, as a first prompt typed when the tab is ready does. A new shell tab was numbered by counting every shell-kind tab, Install tabs included, so the first terminal after an install was "Terminal 2"; only tabs named Terminal count now. The note a dock tab's program gets still said its tools act on "the notes shown there", the template's words; it names the project, its pictures, video, depth maps and masks, with no parentheses, so cmd.exe passes it as it is.
