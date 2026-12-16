@@ -48,6 +48,8 @@ def install_line() -> str:
 
 
 def require(name: str = "ffmpeg") -> str:
+    if hasattr(sys, "getandroidapilevel") or os.environ.get("FORMDEPTH_PLATFORM") == "android":
+        raise Missing("not_on_android: video is not available in FormDepth for Android: Android runs no FFmpeg from an app's own storage, and this build carries none. Use FormDepth on a computer for video.")
     found = find(name)
     if not found:
         raise Missing("ffmpeg_missing: video needs FFmpeg, a separate program FormDepth does not bundle. Install it with %s, or point FORMDEPTH_%s at it, then try again." % (install_line(), name.upper()))

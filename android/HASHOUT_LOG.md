@@ -1,0 +1,19 @@
+# HASHOUT_LOG · Android shell (android/)
+
+Living record of decisions for FormDepth for Android, newest first. Read before editing.
+
+## Depth and masks run on Android, in the window · 0.10.0 (../backend/app/depth/window_infer.py, ../backend/app/routers/infer.py, ../backend/app/android/shims/cv2.py, ../frontend/src/ui/infer.ts, ../backend/requirements_android.txt)
+
+- The first Android build left the model runtime out; depth is FormDepth's core feature, so it now runs there. ONNX Runtime has no Python build for Android, but onnxruntime-web runs in the WebView, so the engine hands each ONNX session run to the window and keeps everything else: the shell needs no change, and the Kotlin side is the same as before. Details in backend/HASHOUT_LOG.md and frontend/HASHOUT_LOG.md.
+- Video stays out: adding a video needs FFmpeg, which Android will not run from an app's storage and the APK does not carry, and video depth is a PyTorch model. So View and Send still take pictures only.
+- matplotlib (with contourpy and kiwisolver) now comes from Chaquopy's index for the colour maps; the APK grows by about 15 MB for it and by about 29 MB for onnxruntime-web's WebAssembly file in the window.
+
+## FormDepth for Android · 0.10.0 (the whole folder, ../setup/build_android, ../setup/android_wheels.py, ../setup/notices_android.py, ../backend/formdepth_android.py)
+
+- The shell is FormPDF's frame as CONTRACTS C5 lays it out (Kotlin, Chaquopy 17.2.0 with Python 3.13, a WebView on the engine's own loopback address; AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3, Java 17, minSdk 34, target and compile SDK 35, arm64-v8a), taken from FormBlocks' copy of it with FormDepth's names, engine entry and file types. The application id is `ai.nodemode.formdepth`, formcompiler's `catalog.identifier`.
+- FormDepth is in group B. Chaquopy's index for Python 3.13 has numpy, Pillow and cryptography, which come from there; pydantic-core is built by `setup/android_wheels.py` (FormCAD's builder, as FormBlocks uses it). ONNX Runtime, OpenCV and PyTorch have no build there (OpenCV's last is for Python 3.10, PyTorch's for 3.8), and building them for Android is not within reason here; see the entry above for how the ONNX models run anyway. FormDepth runs no other program, so no executable goes into `jniLibs` and no formai-binaries set is fetched; `useLegacyPackaging` stays false.
+- `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt` are the family's shared files, copied unchanged but for the package line; there is no custom permission (shared CHANGES.md), and `EngineProvider.clear()` runs when the engine stops, fails to start or its thread ends.
+- Keys: `Engine.kt` loads the data key with `FormSecretKey.load(context, "formdepth-secrets")`, hands it to `formdepth_android.start` and zeroes its copy. A `SecretKeyError` stops the start and its message is shown as it is; nothing deletes the wrapped key or the Keystore entry to try again (shared SECRETS.md).
+- View, Send and Send several take the picture types FormDepth reads (PNG, JPEG, WebP, BMP, TIFF), `content:` addresses only, copied with a 512 MiB cap into the Inbox, where the window adds them to the project with `project.add`. A name with none of those endings and a type we do not know is refused rather than guessed. Videos are not offered: video needs FFmpeg, which the APK does not carry. The window's own Add Pictures input works through `onShowFileChooser`, which opens Android's picker for pictures. Results and exports stay in the app's own storage, so it needs no save sheet.
+- The glES 3.0 feature is not required: the 3D view needs WebGL2, but the rest of the window works without it.
+- `network_security_config.xml` allows clear text only to `127.0.0.1` for the WebView; provider requests, Ollama at any address included, are made by the engine's Python, which that file does not govern.

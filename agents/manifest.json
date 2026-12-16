@@ -152,6 +152,7 @@
         "add-model",
         "add-pane",
         "add-router",
+        "android-providers-menus",
         "install-and-boot",
         "laws-and-logs",
         "verify"
@@ -169,9 +170,12 @@
       "chat",
       "claude-code",
       "codex",
+      "opencode",
+      "grok",
       "cursor",
       "antigravity",
-      "grok",
+      "ollama",
+      "assistant",
       "outside-agents"
     ]
   },

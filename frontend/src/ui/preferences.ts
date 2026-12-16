@@ -5,13 +5,16 @@ import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './d
 import { START_HOME_KEY } from './home';
 import { icon } from './icons';
 import { noticeError } from './notice';
+import { mountProviders } from './providers-page';
+import { A } from './suite-strings';
+import { canChooseTitlebar, useDesktopTitlebar } from './titlebar';
 import { ACCENTS, readAppearance, THEMES, type Density } from './theme-profiles';
 import { onAppearance, setAccent, setDensity, setProfile } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_PRESETS } from './ui-scale';
 
-const ORDER = ['General', 'Appearance', 'Agents'] as const;
+const ORDER = ['General', 'Appearance', 'Agents', 'Providers'] as const;
 type Section = typeof ORDER[number];
-const ICONS: Record<Section, string> = { General: 'sliders', Appearance: 'palette', Agents: 'agent' };
+const ICONS: Record<Section, string> = { General: 'sliders', Appearance: 'palette', Agents: 'agent', Providers: 'assistant' };
 const RAIL_KEY = 'formdepth.prefsRailCollapsed';
 const DENSITIES: ReadonlyArray<readonly [Density, string]> = [['compact', 'Compact'], ['standard', 'Standard'], ['comfortable', 'Comfortable']];
 
@@ -20,6 +23,7 @@ const note = (text: string): string => `<p class="ui-prefs-note">${text}</p>`;
 
 const BODY: Record<Section, string> = {
   General: group('Start', `<label class="ui-prefs-field ui-prefs-check"><span>Open on Home when FormDepth starts</span><input type="checkbox" data-f="startOnHome"></label>`)
+    + `<section class="ui-prefs-group ui-prefs-frame-group" hidden><h3 class="ui-prefs-label">${A.titlebar.group}</h3><label class="ui-prefs-field ui-prefs-check"><span>${A.titlebar.pref}</span><input type="checkbox" data-f="desktopTitlebar"></label>${note(A.titlebar.note)}</section>`
     + `<section class="ui-prefs-group ui-prefs-entry-group" hidden><h3 class="ui-prefs-label">Applications menu</h3><label class="ui-prefs-field ui-prefs-check"><span>Add to the applications menu (AppImage)</span><input type="checkbox" data-f="desktopEntry"></label>${note('The AppImage puts FormDepth, with its icon, in your desktop\'s applications menu and keeps the entry pointing at the file when it moves. Off removes the entry.')}</section>`
     + group('Reset', `<div class="ui-prefs-field ui-prefs-run"><span>Every preference kept in this window goes back to how FormDepth comes: theme, accent, density, the Home side panel and these panels. Your projects are kept.</span><button class="ui-btn ui-btn-danger" type="button" data-reset>Reset All Preferences</button></div>`),
   Appearance: group('Theme', `<div class="ui-prefs-field is-top"><span>Theme</span><div><div class="ui-prefs-themes" role="group" aria-label="Themes"></div><div class="ui-prefs-note ui-prefs-theme-name"></div></div></div>`)
@@ -30,8 +34,9 @@ const BODY: Record<Section, string> = {
     + group('Interface size', `<div class="ui-prefs-field"><span>Size</span><div class="ui-seg ui-prefs-scale" data-seg="scale">${UI_SCALE_PRESETS.map((v) => `<button type="button" data-scale="${v}" aria-pressed="false">${Math.round(v * 100)}%</button>`).join('')}</div></div>`
     + `<label class="ui-prefs-field"><span>Custom, 50 to 200%</span><input class="ui-input ui-prefs-scale-num" type="number" min="50" max="200" step="5" inputmode="numeric" aria-label="Custom interface size in percent"></label>`
     + note('The size of every panel, menu and word in the window, kept on this computer. Ctrl or Cmd with = and - make it larger or smaller, and with 0 put it back to 100%.')),
-  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>A terminal, Claude Code, Codex, Cursor, Antigravity and Grok in the window, each connected to FormDepth.</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
+  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>${A.dock.lead}</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
     + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
+  Providers: group(A.providers.section, '<div class="ui-prefs-providers"></div>'),
 };
 
 class PreferencesDialog extends Dialog {
@@ -176,6 +181,11 @@ class PreferencesDialog extends Dialog {
       if (entry.checked !== s.enabled) entry.checked = s.enabled;
     });
 
+    mountProviders(q(box, '.ui-prefs-providers'));
+    const frameBox = q<HTMLInputElement>(box, '[data-f="desktopTitlebar"]');
+    setHidden(q(box, '.ui-prefs-frame-group'), !canChooseTitlebar());
+    frameBox.checked = document.documentElement.dataset.shell === 'row';
+    frameBox.addEventListener('change', () => { void useDesktopTitlebar(frameBox.checked).then((on) => { if (frameBox.checked !== on) frameBox.checked = on; }); });
     box.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
       if (id) { this.close(); commands.run(id); }
@@ -349,4 +359,11 @@ commands.add({
   group: 'Window',
   keys: 'Mod+,',
   run: () => { dialog ??= new PreferencesDialog(); dialog.show(); },
+}, {
+  id: 'prefs.providers',
+  title: A.providers.cmd.title,
+  summary: A.providers.cmd.summary,
+  icon: 'assistant',
+  group: 'Window',
+  run: () => { dialog ??= new PreferencesDialog(); dialog.show('Providers'); },
 });

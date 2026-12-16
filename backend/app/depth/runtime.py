@@ -94,6 +94,8 @@ def _torch() -> dict:
 
 
 def _onnx() -> dict:
+    if config.is_android():
+        return {"present": True, "version": "onnxruntime-web", "providers": ["WebGPU or WebAssembly, in the window"]}
     if not _has("onnxruntime"):
         return {"present": False}
     try:
@@ -124,7 +126,21 @@ def report(fresh: bool = False) -> dict:
         return dict(_seen)
 
 
+WINDOW_RUNNERS = ("onnx", "sam-onnx")
+
+
+def available(runner: str = "") -> bool:
+    return not config.is_android() or runner in WINDOW_RUNNERS
+
+
+ANDROID = ("not_on_android: on Android FormDepth runs only its ONNX models, Depth Anything V2 Small for depth and SAM 2.1 for "
+           "picture masks, in the window with WebGPU or WebAssembly. This one needs PyTorch, which has no Android build; use "
+           "FormDepth on a computer for it.")
+
+
 def ready(runner: str) -> bool:
+    if not available(runner):
+        return False
     seen = report()
     if not all(seen["imaging"][n] for n in ("numpy", "PIL", "cv2")):
         return False
@@ -136,6 +152,8 @@ def ready(runner: str) -> bool:
 
 
 def how(torch: bool) -> str:
+    if not available():
+        return "Use FormDepth on a computer for it."
     if not frozen():
         return "Run %s%s, then restart FormDepth." % (INSTALL, " --torch" if torch else "")
     if torch:
@@ -144,6 +162,8 @@ def how(torch: bool) -> str:
 
 
 def missing(runner: str) -> str:
+    if not available(runner):
+        return ANDROID
     if RUNNERS[runner] == "onnx":
         return "runtime_missing: this model needs ONNX Runtime and the imaging packages, which are not installed in FormDepth's engine. " + how(False)
     if runner == "sam-torch":

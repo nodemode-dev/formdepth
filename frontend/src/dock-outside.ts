@@ -2,10 +2,11 @@ import type { StoredChoice } from './dock/adapter';
 import { outsideAgents } from './io/outside-agents';
 import { Dialog } from './ui/dialogs';
 import { el, patchList, q, setHidden, setText } from './ui/dom';
+import { A } from './ui/suite-strings';
 
 const WORDS = {
   title: 'Outside agents',
-  lead: 'An agent outside this window is an AI program on this computer, such as Claude Code, Codex, Cursor, Antigravity or Grok started in a terminal, that reaches FormDepth through its MCP server. Reading your notes needs no answer; a change does.',
+  lead: A.outside.lead,
   choices: [
     ['ask', 'Ask me each time', 'A question appears in the middle of the window, and nothing changes until you answer it.'],
     ['allowed', 'Allow every outside agent', 'Changes are made without a question. The Outside agents tab of the dock still shows each call.'],

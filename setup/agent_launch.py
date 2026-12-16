@@ -93,6 +93,7 @@ def lookup():
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
+    module.PROGRAMS["grok"]["title"] = "Grok Build"
     return module
 
 

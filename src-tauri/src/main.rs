@@ -13,6 +13,7 @@ mod packaged;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
@@ -207,9 +208,13 @@ fn open_main(handle: &tauri::AppHandle, port: u16, key: Option<String>) {
         .inner_size(width, height)
         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
         .disable_drag_drop_handler()
-        .initialization_script(match &key {
-            Some(value) => format!("if (window.location.origin === {url:?}) {{ window.__FORMDEPTH_TOKEN = {value:?}; }}"),
-            None => String::new(),
+        .decorations(titlebar::decorated(handle))
+        .initialization_script({
+            let frame = titlebar::mode(handle);
+            match &key {
+                Some(value) => format!("if (window.location.origin === {url:?}) {{ window.__FORMDEPTH_TITLEBAR__ = {frame:?}; window.__FORMDEPTH_TOKEN = {value:?}; }}"),
+                None => format!("if (window.location.origin === {url:?}) {{ window.__FORMDEPTH_TITLEBAR__ = {frame:?}; }}"),
+            }
         })
         .on_navigation({
             let handle = handle.clone();
@@ -265,7 +270,8 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set, titlebar::menu_set])
+        .on_menu_event(|handle, event| titlebar::chosen(handle, event.id().as_ref()))
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(Backend(Mutex::new(None)))

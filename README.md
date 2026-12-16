@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v0.9.1" src="https://img.shields.io/badge/status-Live%20--%20v0.9.1-2ea043?style=flat-square">
-  <img alt="version 0.9.1" src="https://img.shields.io/badge/version-0.9.1-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.10.0" src="https://img.shields.io/badge/status-Live%20--%20v0.10.0-2ea043?style=flat-square">
+  <img alt="version 0.10.0" src="https://img.shields.io/badge/version-0.10.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI-3776ab?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -56,7 +56,7 @@
     <td width="25%" valign="top"><h3>Your models</h3>No model ships with FormDepth. Each one downloads from its publisher when you want it; free ones are marked, non-commercial ones wait for you to accept their licence.</td>
     <td width="25%" valign="top"><h3>Depth to 3D</h3>Depth in 8 and 16 bits or full float, metric depth in metres, normals, point clouds and meshes with the camera that took the picture.</td>
     <td width="25%" valign="top"><h3>Masks</h3>Click what to keep and SAM 2.1 cuts it out, on a picture or followed through a video, and every export can use it.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>Every operation is an MCP tool for Claude Code, Codex, Cursor, Antigravity and Grok, and every change waits for you in the window.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>Every operation is an MCP tool for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity, and every change waits for you in the window.</td>
   </tr>
 </table>
 
@@ -139,13 +139,25 @@ The window, the command line and the MCP server call the same command catalogue,
 ./formdepth cli depth run PICTURE...  # depth maps beside the pictures, no window needed
 ./formdepth cli view ITEM --kind depth --result ID   # a project picture, map or mask as an image file
 ./formdepth claude | codex | cursor | antigravity | grok   # start an agent here with the server attached
-./formdepth agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor and Antigravity
+./formdepth agents install [--dry-run]   # register the server with Claude Code, Codex, Cursor, Antigravity and OpenCode
 ./formdepth agents sync | check       # write or check agents/manifest.json, the command reference and the mirrors
 ```
 
-A checkout already names the server for Claude Code and Grok ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formdepth-harness` for changing this code, `formdepth-driving` for using the running app and `formdepth-blender` for the Blender and FormSculpt hand-offs. The server offers the manual, the changelog and the packs as `formdepth://` resources, and three prompts. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `input_too_large`, `range_too_long`, `ffmpeg_missing`, `formvfx_not_running`. A depth run that would need more memory than the computer can spare is refused before it starts, so an agent cannot run a Mac out of memory. See [`AGENTS.md`](AGENTS.md).
+A checkout already names the server for Claude Code and Grok Build ([`.mcp.json`](.mcp.json)), Cursor ([`.cursor/mcp.json`](.cursor/mcp.json)), Codex ([`.codex/config.toml`](.codex/config.toml)) and Antigravity ([`.agents/mcp_config.json`](.agents/mcp_config.json)). Three skill packs live in [`skills/`](skills): `formdepth-harness` for changing this code, `formdepth-driving` for using the running app and `formdepth-blender` for the Blender and FormSculpt hand-offs. The server offers the manual, the changelog and the packs as `formdepth://` resources, and three prompts. Refusals carry codes an agent can act on: `licence_not_accepted`, `model_not_installed`, `runtime_missing`, `flat_map`, `input_too_large`, `range_too_long`, `ffmpeg_missing`, `formvfx_not_running`, and on Android `not_on_android`. A depth run that would need more memory than the computer can spare is refused before it starts, so an agent cannot run a Mac out of memory. See [`AGENTS.md`](AGENTS.md).
 
-In the window, the agent dock (Ctrl+J, Cmd+J on a Mac) has a terminal, Chat, Claude Code, Codex, Cursor, Antigravity and Grok, each connected to FormDepth with a key of its own. A program that is not on the computer gets an Install button, which runs its maker's own install command in a dock tab, the command shown, and opens the program when it is done.
+In the window, the agent dock (Ctrl+J, Cmd+J on a Mac) has a terminal, Chat, Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama, each connected to FormDepth with a key of its own (Ollama runs a local model and needs none). A program that is not on the computer gets an Install button, which runs its maker's own install command in a dock tab, the command shown, and opens the program when it is done.
+
+## Providers and the Assistant
+
+Preferences, Providers chooses a language model: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or any OpenAI-compatible provider of your own, with its address, model (typed, or picked from the provider's list) and key. Keys stay in the system keychain, or, where there is none, encrypted in a file only you can read with its key kept apart; they go only to the provider they belong to. Turn on the Assistant there and the agent dock gains an Assistant tab, where the chosen model works through FormDepth's own commands, as any agent does. It is off until you turn it on.
+
+## Menus and the titlebar
+
+The menu bar (File, Edit, View, Depth, Video, Commands, Window and Help) is built from FormDepth's one command list. On Linux and Windows it sits in FormDepth's own titlebar, with the name in the middle and minimise, maximise and close at the right; on Linux, Preferences, General, "Use the desktop's titlebar" gives the window your desktop's own titlebar instead, with the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen, never in the window.
+
+## Android
+
+FormDepth for Android runs on Android 14 or newer (64-bit Arm), on tablets, Samsung DeX, Chromebooks and phones: the same window and engine, the engine inside the app. It makes depth maps of pictures with Depth Anything V2 Small and picture masks with SAM 2.1, downloaded from the Models page as on a computer and run in the window with onnxruntime-web (WebGPU where the device offers it, else WebAssembly), and saves them in the same project files; it also develops maps, makes normal maps, meshes and point clouds, adds pictures (also shared from other apps), and has the 3D view (WebGL2), Preferences, Providers and the Assistant. Not available there, and the app says so: the PyTorch models, since PyTorch has no Android build, and video, since Android runs no FFmpeg from an app's storage; use FormDepth on a computer for them. The dock there has the Assistant, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build when they are installed in Termux. Every menu stays in the menu row, which scrolls sideways on a narrow screen. `setup/build_android` builds the APK; [`android/README.md`](android/README.md) has the details. Android builds are made by FormCompiler and start as experimental.
 
 ## Extensions
 
@@ -158,7 +170,7 @@ FormDepth does not host Form extensions yet: it has no Extensions menu, and Form
 - **Models:** the catalogue, store, downloads and licence record in `backend/app/models/`; runners, writers and the job queue in `backend/app/depth/`; masks in `backend/app/masks/`. Depth Anything 3's, V2's, Video Depth Anything's and SAM 2's network code is vendored unchanged in `backend/vendor/` with its Apache-2.0 licence, so no GPL package enters the engine.
 - **Video:** FFmpeg and FFprobe, found on your computer and run as separate programs (never bundled).
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
-- **Network:** nothing on its own: no account, no telemetry, no update check. The one exception is a model you choose to download, fetched from its publisher at the pinned revision and checked against its SHA-256; a non-commercial model is never fetched before you accept its licence. The links to FormVFX, FormVis, FormSculpt and Blender talk only to apps on this computer.
+- **Network:** nothing on its own: no account, no telemetry, no update check. The one exception is a model you choose to download, fetched from its publisher at the pinned revision and checked against its SHA-256; a non-commercial model is never fetched before you accept its licence. The Assistant, when you turn it on, talks only to the provider you chose, and loading a provider's model list asks only that provider. The links to FormVFX, FormVis, FormSculpt and Blender talk only to apps on this computer.
 
 ## Download
 

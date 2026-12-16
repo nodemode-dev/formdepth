@@ -1,5 +1,7 @@
 import time
 
+from app.core import config
+from app.depth import window_infer
 from app.models import store
 from app.models.catalogue import Model
 
@@ -11,6 +13,12 @@ SKIPPED = ("CoreMLExecutionProvider",)
 
 class OnnxSam:
     def __init__(self, model: Model) -> None:
+        self.model = model
+        if config.is_android():
+            self.encoder = window_infer.Session(model, "onnx/vision_encoder.onnx")
+            self.decoder = window_infer.Session(model, "onnx/prompt_encoder_mask_decoder.onnx")
+            self.device = "onnxruntime-web"
+            return
         import onnxruntime
 
         options = onnxruntime.SessionOptions()

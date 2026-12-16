@@ -4,7 +4,7 @@ description: "Use to operate a running FormDepth through its MCP server (./formd
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.8.3"
+  pack-version: "0.10.0"
   audience: operating agent
 ---
 
