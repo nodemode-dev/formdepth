@@ -131,7 +131,12 @@ export function enhanceSelect(select: HTMLSelectElement): void {
   select.addEventListener('change', paint);
   new MutationObserver(paint).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'title', 'aria-label', 'label'] });
   btn.addEventListener('click', () => { if (pop) shut(); else open(); });
-  btn.addEventListener('keydown', (e) => { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !pop) { e.preventDefault(); open(); } });
+  btn.addEventListener('keydown', (e) => {
+    if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.stopPropagation();
+    if (e.key.startsWith('Arrow') && !pop) { e.preventDefault(); open(); }
+  });
+  if (select.name) btn.dataset.name = select.name;
   select.classList.add('ui-dd-native');
   select.tabIndex = -1;
   setAttr(select, 'aria-hidden', 'true');

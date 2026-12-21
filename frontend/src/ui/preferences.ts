@@ -239,7 +239,7 @@ class PreferencesDialog extends Dialog {
     this.open(this.nav.querySelector<HTMLElement>('.is-active') ?? undefined);
     this.place();
     expandGears(true);
-    if (section) this.scrollTo(section, 'auto');
+    if (this.current) this.scrollTo(this.current, 'auto');
     this.queueWire();
   }
 
