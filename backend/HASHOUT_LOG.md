@@ -2,6 +2,10 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## A key saved before the list of keys shows at once · 0.11.0 (app/core/key_index.py, app/services/keys.py)
+
+`adopt()` ran only when Preferences asked, and only while `keys.json` was absent, so a key saved by an earlier version read as missing until then, or for good when another key was used first. The first `summary()` of a run now adopts, and `adopt()` goes by the marker `.adopted` inside `keys.json`, merging the store's names under what the file already says. A keychain that refuses leaves no marker, so Preferences asks again. `keys.summary()` runs `ready()` first and reads as no key when the store cannot start.
+
 ## Key status never opens the keychain, and the window's marks live in the data folder · 0.11.0 (app/core/key_index.py, app/core/window_flags.py, app/services/keys.py, app/services/providers.py, app/routers/system.py)
 
 `GET /api/providers` read every provider's key to say whether it was kept, so opening Preferences could raise a keychain prompt on a Mac. `key_index.py` is the family's wrapper round `form_secrets.py` (which stays unchanged): `keys.json` lists the names kept and their last four characters, never a key, and status answers come from it. A key is read only when a feature uses it, then held for the session. Every wrapper in `keys.py` calls `adopt()` first, once: keys saved before `keys.json` existed are listed by name from the store's own index (their last four characters show after the next use). Without that call before the first `get` or `put`, the file would start with one name and hide the others.

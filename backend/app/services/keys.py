@@ -42,6 +42,10 @@ def put(name: str, value: str) -> None:
 
 
 def summary(name: str) -> tuple[bool, str]:
+    try:
+        ready()
+    except SecretsError:
+        return False, ""
     return key_index.summary(name)
 
 
