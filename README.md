@@ -134,7 +134,8 @@ Other tools are welcome as well: the FormDepth Link add-on brings a send into **
 The window, the command line and the MCP server call the same command catalogue, so what you can click an agent can run. Reads go through; every change waits for your answer in the window, and a model download or a send to another app is asked every time.
 
 ```sh
-./formdepth mcp                       # the MCP server on stdio
+./formdepth run mcp                   # the MCP server on stdio (mcp alone works too)
+./formdepth run mcp --check           # one line: the version and how many tools it offers
 ./formdepth cli help                  # the command line over the same catalogue
 ./formdepth cli depth run PICTURE...  # depth maps beside the pictures, no window needed
 ./formdepth cli view ITEM --kind depth --result ID   # a project picture, map or mask as an image file

@@ -39,7 +39,7 @@ Resources: the manual, the changelog and the skill packs. Prompts: Picture to Bl
 
 | Transport | How |
 | --- | --- |
-| stdio | `./formdepth mcp` (`setup/mcp`); bridges to a running engine, or runs headless |
+| stdio | `./formdepth run mcp` (`setup/mcp`; `mcp` alone works too), or `formdepth-engine run mcp` from an installed app; bridges to a running engine, or runs headless. `run mcp --check` prints one line with the version and the number of tools |
 | HTTP | `/mcp` on the engine at 127.0.0.1:8294, with an agent key |
 
 ## Connecting each program
