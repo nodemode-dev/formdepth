@@ -53,6 +53,7 @@ onShellMounted(({ hosts }) => {
   theme.dataset.part = 'theme';
   const home = button('view.home');
   const prefs = button('prefs.open');
+  prefs.title = 'Preferences';
   prefs.dataset.prefsOpen = '';
   prefs.setAttribute('aria-haspopup', 'dialog');
   prefs.setAttribute('aria-expanded', 'false');

@@ -2,6 +2,7 @@ import { onShellMounted } from './app';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEvent, DockErrorKind, DockKind, DockTerminal } from './dock/adapter';
 import { Dock } from './dock/dock';
 import { openOutsideAgents } from './dock-outside';
+import { showDockTourAgain, tourMayStart, watchDockTour } from './dock-tour';
 import { ApiError, keyHeaders } from './io/api';
 import { chatApi, chatSocket } from './io/chat-api';
 import { live } from './io/live';
@@ -17,6 +18,7 @@ import { holdPageFocus } from './ui/dock-focus';
 import { el, isMac, setAttr, setClass } from './ui/dom';
 
 const DOCK_KEYS = 'Mod+J';
+const DOCK_STORE = 'formdepth.agentDock';
 
 const windowKeyFromTerminal = (e: KeyboardEvent): boolean => {
   if (!isMac) return false;
@@ -24,6 +26,7 @@ const windowKeyFromTerminal = (e: KeyboardEvent): boolean => {
   return /^Mod\+[^+]+$/.test(combo) && commands.forCombo(combo) !== undefined;
 };
 import { icon } from './ui/icons';
+import { notice, noticeError } from './ui/notice';
 import { A, fill } from './ui/suite-strings';
 import { onTheme } from './ui/themes';
 
@@ -111,13 +114,13 @@ function showAssistant(dock: Dock<Extra>): void {
 export function formdepthDock(): DockAdapter<Extra> {
   return {
     words: { app: WORDS.app, noun: WORDS.noun, lead: LEAD, example: 'make a depth map of the selected picture', start: WORDS.start },
-    strings: { grok: A.programs.grok },
+    strings: { grok: A.programs.grok, tourClose: A.dock.tour.skip },
     placement: {
       mode: 'own',
-      storage: { key: 'formdepth.agentDock' },
+      storage: { key: DOCK_STORE },
       sizes: { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 520, maxWidthShare: 0.6, defaultWidth: 560, keepWidth: 640 },
     },
-    firstRun: () => !anyDialogOpen(),
+    firstRun: tourMayStart,
     chordLabel: () => keyLabel(DOCK_KEYS),
     isDockChord: (e) => comboOf(e) === DOCK_KEYS,
     passKey: windowKeyFromTerminal,
@@ -179,6 +182,7 @@ onShellMounted(({ hosts }) => {
   const focus = holdPageFocus();
   const dock = new Dock(formdepthDock());
   agentDock = dock;
+  watchDockTour(DOCK_STORE, () => agentDock, anyDialogOpen);
   dock.mount(hosts.root, hosts.status);
   void engineOffers().then((kinds) => {
     if (kinds.join() === offered.join()) return;
@@ -222,6 +226,14 @@ onShellMounted(({ hosts }) => {
         void dock.newTerminal();
       },
     },
+    {
+      id: 'dock.tourAgain',
+      title: A.dock.tour.again,
+      summary: A.dock.tour.summary,
+      icon: 'info',
+      group: 'Window',
+      run: () => { void showDockTourAgain().then((now) => { if (!now) notice(A.dock.tour.next); }, noticeError); },
+    },
     ...INSTALLS.map((kind) => ({
       id: `dock.install.${kind}`,
       title: fill(A.dock.install.title, { name: A.programs[kind] ?? kind }),
@@ -238,7 +250,7 @@ onShellMounted(({ hosts }) => {
   const button = el<HTMLButtonElement>(`<button class="ui-icon-btn" type="button" data-cmd="dock.toggle">${icon('terminal')}</button>`);
   button.title = `${A.dock.title} · ${keyLabel(DOCK_KEYS)}`;
   button.setAttribute('aria-label', A.dock.title);
-  hosts.tools.append(button);
+  hosts.tools.insertBefore(button, hosts.tools.querySelector('[data-prefs-open]'));
   const paint = (): void => {
     const open = dock.isOpen();
     setClass(button, 'is-on', open);

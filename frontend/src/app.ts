@@ -5,11 +5,12 @@ import { announceEntry } from './ui/desktop-entry';
 import { anyDialogOpen } from './ui/dialogs';
 import { docStore } from './ui/doc-store';
 import { q, revealApp } from './ui/dom';
+import { enhanceAllSelects } from './ui/dropdown';
 
 const SHELL = `<div class="ui-app">
 <header class="ui-topbar">
 <img class="ui-mark" src="/formdepth-icon.png" alt="" width="18" height="18" draggable="false">
-<div class="ui-menu-wrap"><nav class="ui-menubar" role="menubar" aria-label="Menus"></nav><div class="ui-menu" role="menu" hidden></div></div>
+<div class="ui-menu-wrap"><nav class="ui-menubar" role="menubar" aria-label="Menus"></nav></div>
 <span class="ui-brand">FormDepth</span>
 <div class="ui-topbar-tools"></div>
 <div class="ui-topbar-end"></div>
@@ -23,7 +24,6 @@ export interface ShellHosts {
   root: HTMLElement;
   topbar: HTMLElement;
   menubar: HTMLElement;
-  menu: HTMLElement;
   tools: HTMLElement;
   end: HTMLElement;
   panel: HTMLElement;
@@ -52,7 +52,6 @@ function mountShell(appHost: HTMLElement): ShellHosts {
     root,
     topbar: q(root, '.ui-topbar'),
     menubar: q(root, '.ui-menubar'),
-    menu: q(root, '.ui-menu'),
     tools: q(root, '.ui-topbar-tools'),
     end: q(root, '.ui-topbar-end'),
     panel: q(root, '.ui-panel'),
@@ -95,6 +94,7 @@ export function startApp(): void {
   bindCommandButtons(hosts.root);
   bindShortcuts();
   for (const fn of mountHooks.splice(0)) fn(context);
+  enhanceAllSelects();
   void catalogue.refresh();
   live.onState((s) => { if (s === 'open') void catalogue.refresh(); });
   docStore.start();

@@ -1,3 +1,4 @@
+import { forgetDockTour, showDockTourAgain } from '../dock-tour';
 import { commands } from './commands';
 import { onEntry, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
@@ -5,6 +6,7 @@ import { el, q, setAttr, setClass, setHidden, setText, store, stored } from './d
 import { START_HOME_KEY } from './home';
 import { icon } from './icons';
 import { noticeError } from './notice';
+import { expandGears, markTab, movableFrame, railKeys } from './prefs-frame';
 import { mountProviders } from './providers-page';
 import { A } from './suite-strings';
 import { canChooseTitlebar, useDesktopTitlebar } from './titlebar';
@@ -16,6 +18,7 @@ const ORDER = ['General', 'Appearance', 'Agents', 'Providers'] as const;
 type Section = typeof ORDER[number];
 const ICONS: Record<Section, string> = { General: 'sliders', Appearance: 'palette', Agents: 'agent', Providers: 'assistant' };
 const RAIL_KEY = 'formdepth.prefsRailCollapsed';
+const SPOT_KEY = 'formdepth.dialogSpots';
 const DENSITIES: ReadonlyArray<readonly [Density, string]> = [['compact', 'Compact'], ['standard', 'Standard'], ['comfortable', 'Comfortable']];
 
 const group = (label: string, rows: string): string => `<section class="ui-prefs-group"><h3 class="ui-prefs-label">${label}</h3>${rows}</section>`;
@@ -34,8 +37,8 @@ const BODY: Record<Section, string> = {
     + group('Interface size', `<div class="ui-prefs-field"><span>Size</span><div class="ui-seg ui-prefs-scale" data-seg="scale">${UI_SCALE_PRESETS.map((v) => `<button type="button" data-scale="${v}" aria-pressed="false">${Math.round(v * 100)}%</button>`).join('')}</div></div>`
     + `<label class="ui-prefs-field"><span>Custom, 50 to 200%</span><input class="ui-input ui-prefs-scale-num" type="number" min="50" max="200" step="5" inputmode="numeric" aria-label="Custom interface size in percent"></label>`
     + note('The size of every panel, menu and word in the window, kept on this computer. Ctrl or Cmd with = and - make it larger or smaller, and with 0 put it back to 100%.')),
-  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>${A.dock.lead}</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div>`)
-    + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
+  Agents: group('Agent dock', `<div class="ui-prefs-field ui-prefs-run"><span>${A.dock.lead}</span><button class="ui-btn" type="button" data-run="dock.toggle">Show or Hide</button></div><div class="ui-prefs-field ui-prefs-run"><span>${A.dock.tour.label}</span><button class="ui-btn" type="button" data-tour>${A.dock.tour.again}</button></div><p class="ui-prefs-note ui-prefs-tour-note" role="status"></p>`)
+    + group('Outside agents', note('An agent program outside the window reaches FormDepth through its MCP server: <code>./formdepth run mcp</code>, or <code>./formdepth agents install</code> to register it with Claude Code, Codex, Cursor and Antigravity. Anything that changes your files asks you here first.')),
   Providers: group(A.providers.section, '<div class="ui-prefs-providers"></div>'),
 };
 
@@ -61,6 +64,8 @@ class PreferencesDialog extends Dialog {
   private wireD = '';
   private portY = -1;
   private resetArmed = false;
+  private readonly place: () => void;
+  private readonly tourNote: HTMLElement;
 
   constructor() {
     super('Preferences', 'prefs');
@@ -98,18 +103,8 @@ class PreferencesDialog extends Dialog {
     this.frame.append(this.rail, wire, this.port);
     this.shade = q<SVGPathElement>(wire, '.ui-prefs-wire-shade');
     this.line = q<SVGPathElement>(wire, '.ui-prefs-wire-line');
-    this.nav.addEventListener('keydown', (e) => {
-      const keys: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-      const tabs = Array.from(this.nav.children) as HTMLElement[];
-      const at = tabs.indexOf(document.activeElement as HTMLElement);
-      const step = keys[e.key];
-      const to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step !== undefined && at >= 0 ? (at + step + tabs.length) % tabs.length : -1;
-      const tab = tabs[to];
-      if (!tab) return;
-      e.preventDefault();
-      tab.focus();
-      tab.click();
-    });
+    railKeys(this.nav);
+    this.place = movableFrame(this.frame, q(this.frame, '.ui-dialog-head'), SPOT_KEY);
     box.addEventListener('scroll', () => this.queueSpy(), { passive: true });
     new ResizeObserver(() => this.queueWire()).observe(this.frame);
     window.addEventListener('resize', () => this.queueWire());
@@ -190,10 +185,14 @@ class PreferencesDialog extends Dialog {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-run]')?.dataset.run;
       if (id) { this.close(); commands.run(id); }
     });
+    this.tourNote = q(box, '.ui-prefs-tour-note');
+    q(box, '[data-tour]').addEventListener('click', () => {
+      showDockTourAgain().then((now) => { if (now) this.close(); else setText(this.tourNote, A.dock.tour.next); }, noticeError);
+    });
     this.reset.addEventListener('click', () => {
       if (!this.resetArmed) { this.armReset(true); return; }
       try { for (const k of Object.keys(localStorage)) if (k.startsWith('formdepth.') || k === 'nodemode_ui_settings') localStorage.removeItem(k); } catch { return; }
-      location.reload();
+      void forgetDockTour().catch(() => undefined).then(() => location.reload());
     });
     this.reset.addEventListener('blur', () => this.armReset(false));
     const done = el<HTMLButtonElement>('<button class="ui-btn ui-btn-primary" type="button">Done</button>');
@@ -236,19 +235,17 @@ class PreferencesDialog extends Dialog {
     this.armReset(false);
     if (this.startOnHome.checked !== (stored(START_HOME_KEY) !== '0')) this.startOnHome.checked = stored(START_HOME_KEY) !== '0';
     this.mark(section ?? (this.current || ORDER[0]));
-    this.open(this.themes.querySelector<HTMLElement>('.is-active') ?? undefined);
-    this.gears(true);
+    setText(this.tourNote, A.dock.tour.note);
+    this.open(this.nav.querySelector<HTMLElement>('.is-active') ?? undefined);
+    this.place();
+    expandGears(true);
     if (section) this.scrollTo(section, 'auto');
     this.queueWire();
   }
 
   override close(): void {
     super.close();
-    this.gears(false);
-  }
-
-  private gears(on: boolean): void {
-    for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-prefs-open]'))) setAttr(b, 'aria-expanded', String(on));
+    expandGears(false);
   }
 
   private go(name: Section, behavior: ScrollBehavior): void {
@@ -263,7 +260,7 @@ class PreferencesDialog extends Dialog {
     for (const tab of Array.from(this.nav.children) as HTMLElement[]) {
       const on = tab.dataset.section === name;
       setClass(tab, 'is-active', on);
-      setAttr(tab, 'aria-selected', String(on));
+      markTab(tab, on);
     }
     this.queueWire();
   }
