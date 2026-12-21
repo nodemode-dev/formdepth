@@ -23,7 +23,7 @@ FormDepth opens on Home. Its side panel has four pages and two ways out:
 - **Workspace** leaves Home; so do Home in the top bar and Open the workspace.
 - **Claude Code, Codex, OpenCode, Grok Build, Ollama** opens the agent dock.
 
-Drag the side panel's edge to make it wider or narrower, or use the tab on its edge to hide it; FormDepth remembers both. In a window narrower than 720 pixels the pages are a row at the top instead.
+Drag the side panel's edge to make it wider or narrower (double-click it for the first width, or focus it and use the arrow keys), or use the tab on its edge to hide it; FormDepth remembers both. In a window narrower than 720 pixels the pages are a row at the top instead.
 
 ## Models
 
@@ -192,6 +192,7 @@ The section names float in a rail to the left, joined to the panel by a wire tha
 | Appearance | Density | Compact, Standard or Comfortable |
 | Appearance | Interface size | 75, 90, 100, 110, 125 or 150%, or your own from 50 to 200%; Ctrl or Cmd with `=`, `-` and `0` (Zoom In, Zoom Out and Actual Size in the View menu) change it anywhere in the window |
 | Agents | Agent dock | show or hide the dock |
+| Agents | Agent dock tour | Show Agent Dock Tour Again; by itself the short tour comes only the first time the dock is opened |
 | Agents | Outside agents | how Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity reach FormDepth outside the window |
 | Providers | Provider, address, model, key | the language model the Assistant uses, and turning the Assistant on (see The Assistant above) |
 
@@ -215,4 +216,4 @@ AMOLED Black keeps every surface it can pure black, for screens that turn black 
 | Shift-click, Alt-click | with a mask tool: a point to leave out |
 | Escape | with the Depth mask tool: forget the clicks |
 
-In a menu, the arrow keys move between rows, Left and Right go to the next menu, and Home and End go to the first and last row; a menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.
+On Linux and Windows, Alt goes to the menu bar, Alt with a menu's first letter opens it, and F10 opens File. In a menu, the arrow keys move between rows, Right opens a submenu or goes to the next menu, Left goes back, Home and End go to the first and last row, typed letters jump to a row, and Escape steps back; a menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.

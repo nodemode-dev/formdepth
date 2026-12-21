@@ -21,7 +21,8 @@ The section names sit in a rail on the left. Click a name, or use the arrow keys
 | Appearance | Density | Compact, Standard or Comfortable |
 | Appearance | Interface size | 75, 90, 100, 110, 125 or 150%, or your own from 50 to 200% |
 | Agents | Agent dock | **Show or Hide** the dock |
-| Agents | Outside agents | how agent programs outside the window reach FormDepth (`./formdepth mcp`, `./formdepth agents install`) |
+| Agents | Agent dock tour | **Show Agent Dock Tour Again**; by itself the short tour comes only the first time the dock is opened |
+| Agents | Outside agents | how agent programs outside the window reach FormDepth (`./formdepth run mcp`, `./formdepth agents install`) |
 | Providers | provider, address, model, key, the Assistant switch | see [[Manual-Assistant-and-Agents]] |
 
 AMOLED Black keeps every surface it can pure black. The light and dark switch in the top bar (and View, Switch Light and Dark) goes between Light and the dark theme you used last.
@@ -61,7 +62,7 @@ On a Mac read Cmd for Ctrl and Option for Alt.
 
 FormDepth never takes the system's or text editing's own keys (Ctrl+Q, Ctrl+W, Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and the like): a command asking for one gets no key.
 
-In a menu, the arrow keys move between rows, Left and Right go to the next menu, and Home and End go to the first and last row. A menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.
+On Linux and Windows, Alt goes to the menu bar, Alt with a menu's first letter opens it, and F10 opens File. In a menu, the arrow keys move between rows, Right opens a submenu or goes to the next menu, Left goes back, Home and End go to the first and last row, typed letters jump to a row, and Escape steps back. A menu longer than the room under the bar scrolls, and a small pill at its bottom says more rows are below.
 
 ## The titlebar
 
