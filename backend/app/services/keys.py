@@ -1,10 +1,10 @@
 """Model provider keys through the family's shared store (app/core/form_secrets.py, CONTRACTS.md C5).
 
 start() runs once when the engine starts, before any key is read. FormDepth kept no keys before 0.10.0, so there is
-nothing earlier to move into the store.
+nothing earlier to move into the store. Status answers come from app/core/key_index.py, which never opens the keychain.
 """
 
-from app.core import config, form_secrets
+from app.core import config, form_secrets, key_index
 
 SecretsError = form_secrets.SecretsError
 _started: dict = {"done": False}
@@ -23,19 +23,31 @@ def ready() -> None:
     start()
 
 
-def get(name: str) -> str | None:
+def adopt() -> None:
     ready()
-    return form_secrets.get(name)
+    key_index.adopt()
+
+
+def get(name: str) -> str | None:
+    adopt()
+    return key_index.get(name)
 
 
 def put(name: str, value: str) -> None:
-    ready()
+    adopt()
     if value:
-        form_secrets.set(name, value)
+        key_index.put(name, value)
     else:
-        form_secrets.delete(name)
+        key_index.delete(name)
+
+
+def summary(name: str) -> tuple[bool, str]:
+    try:
+        ready()
+    except SecretsError:
+        return False, ""
+    return key_index.summary(name)
 
 
 def kept() -> str:
-    ready()
-    return "keychain" if form_secrets.where()["store"] == "system" else "file"
+    return "keychain" if key_index.store() == "system" else "file"

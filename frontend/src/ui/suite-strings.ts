@@ -8,6 +8,14 @@ export const A = {
     newTab: { title: 'New Terminal Tab', summary: 'Open a new shell tab in the agent dock.' },
     install: { title: 'Install {name}', summary: 'Run the maker\'s install command for {name} in a new terminal tab of the agent dock, the command shown, and open {name} when it is done.' },
     lead: 'A terminal, Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama in the window, each connected to FormDepth.',
+    tour: {
+      label: 'Agent dock tour',
+      again: 'Show Agent Dock Tour Again',
+      summary: 'Show the short tour of the agent dock once more: now when the dock is open, else the next time you open it.',
+      note: 'The tour shows by itself only the first time the agent dock is opened.',
+      next: 'The tour starts the next time you open the agent dock.',
+      skip: 'Skip',
+    },
   },
   home: {
     agents: 'Blender through the FormDepth Link add-on, FormSculpt through its GoF folder, FormVis as layers and FormVFX both ways, and Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity doing all of it over MCP, asking you first.',
@@ -57,6 +65,7 @@ export const A = {
     window: 'Window',
     help: 'Help',
     noEngine: 'The engine has not sent its commands yet.',
+    install: 'Install an Agent Program',
   },
   titlebar: {
     title: 'Use the Desktop\'s Titlebar',

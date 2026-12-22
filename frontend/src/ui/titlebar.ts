@@ -45,9 +45,10 @@ commands.add({
   id: 'view.desktopTitlebar',
   title: T.title,
   summary: T.summary,
-  icon: 'settings',
+  icon: 'maximize',
   group: 'Window',
   enabled: canChooseTitlebar,
+  checked: () => frame() === 'row',
   run: () => { void useDesktopTitlebar(frame() !== 'row'); },
 });
 

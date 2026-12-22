@@ -2,6 +2,26 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Menus and lists as in FormVis · 0.11.0 (src/ui/popup.ts, src/ui/menu-rows.ts, src/ui/menubar.ts, src/ui/dropdown.ts, src/styles/popup.css, src/app.ts, index.html; src/styles/menu.css removed)
+
+The bar had one shared drop-down element with no submenus, Alt or F10. `popup.ts` is FormVis's `PopupMenu` and `MenuBar` as FormMark carries them, with this window's classes: a card for each menu in the overlay root, at most 75% of the window tall and never over the bar, rows that scroll inside it with the fade and the pill, submenus that turn left at the edge, a tick column in every row, and Alt, Alt with a letter, F10, arrows, Home, End, typed letters and Escape. Menus that do not fit fold into More. `MENUS` keeps its shape and still feeds the macOS bar (a submenu is laid flat there). The Commands menu, 46 rows in one list, is grouped by the first word of the command name; the Install commands are one submenu.
+
+`dropdown.ts` shows every `select` as the app's own list, those added later too. The `select` stays in the page and stays the truth, so no caller changed: a choice sets its value and fires `change`, and an observer follows options, `disabled` and `hidden` set in code. The card is made on opening and removed on closing. `--z-context` is a new layer above a dialog, for a list opened inside one. `data-native` opts a select out.
+
+## Preferences moves, its rail takes keys, and the gear is the family's · 0.11.0 (src/ui/prefs-frame.ts, src/ui/preferences.ts, src/styles/prefs.css, src/styles/tokens.css, src/ui/icons.ts, src/ui/topbar.ts, src/dock-adapter.ts)
+
+The two panels and their wire were there. Added: dragging by the head (`formdepth.dialogSpots`, always reachable), one tab stop on the rail with Up, Down, Home and End, Tab kept inside, the family's sizes (760 by 720, a 232 px rail 28 px away, 76 px folded), and below 900 px the icon rail instead of no rail. Opening puts the focus on the current tab. `settings` is FormDeck's filled gear, the last button of the top bar after the dock's; the desktop titlebar command no longer borrows it.
+
+## The agent dock's tour shows once · 0.11.0 (src/dock-tour.ts, src/dock-adapter.ts, src/ui/preferences.ts)
+
+The shared dock keeps its "seen" in the page's storage, and closing the dock during the tour did not set it. The dock module is locked by its manifest, so `dock-tour.ts` closes both gaps from outside: `firstRun` answers from the engine's mark, and an observer on the tour's own node sets the mark whenever a tour ends (Done, Skip, Esc, the dock closed on it). An older window's own "seen" is carried over. Until the mark has been read the tour does not start. "Show Agent Dock Tour Again" (Preferences, Agents, and the Window menu) clears both. Reset All Preferences clears it too.
+
+## Home's side panel and the splash match the family · 0.11.0 (src/ui/side-panel.ts, src/ui/home.ts, src/styles/home.css, public/splash.html)
+
+The panel already resized and hid; `side-panel.ts` adds the double click and Enter back to 232 px, the arrows, Home and End on the seam, and keeps the old width when a drag hides it. The heading greets by the time of day, Workspace sits with the pages, the drop zone's third button is Use your agent (Preferences is at the foot of the panel), and the brand has two lines. FormDeck's row Back to decks is left out: Home covers the workspace here and Open the workspace does the same.
+
+The splash has FormVis's colours and font list, no font file, and a bar in the mark's colours. The mark's file has clear space round it, so it stays 88 px with 8 px taken back above and below, which draws it at 72. The time is still 2.6 seconds in both places.
+
 ## The window runs the ONNX models on Android · 0.10.0 (src/ui/infer.ts, src/ui/android.ts, package.json)
 
 On Android the engine has no ONNX Runtime, so it hands each session run to the window (backend/HASHOUT_LOG.md). `infer.ts` listens for live `infer` events, claims each run, reads its inputs and the model file from the engine with the window key, runs it with onnxruntime-web 1.31.1 (MIT, pinned exactly; its dependencies long, platform, protobufjs, flatbuffers, guid-typescript and onnxruntime-common are MIT, Apache-2.0, BSD-3-Clause or ISC, listed in NOTICE.md), and posts the outputs back. Runs go one at a time. The provider is WebGPU when the WebView gives a GPU adapter, else WebAssembly; WebAssembly uses one thread, since the engine's page is not cross-origin isolated. The two most recent sessions are kept, so a second depth run or a second click of a mask skips loading the model. Nothing of this loads on a computer or before the first paint: `startAndroid` imports `infer.ts` only on Android, and `onnxruntime-web/webgpu` is imported only when the first run arrives. It puts no node in the page; progress and results come through the depth and mask events the window already shows. Vite copies onnxruntime-web's WebAssembly file (about 29 MB) into every build's assets, the desktop's too, where it is never fetched.

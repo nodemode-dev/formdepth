@@ -26,6 +26,7 @@
     "allow-desktop-entry-set",
     "allow-ui-scale-get",
     "allow-ui-scale-set",
+    "allow-window-store-set",
     "core:webview:allow-set-webview-zoom"
   ]
 }

@@ -49,7 +49,7 @@ An outside agent reads and writes files only in the agent folder (agent-output i
 
 ## The Commands menu
 
-On Linux, Windows, Android and in a browser, the Commands menu lists every command in the engine's catalogue by title, the same list agents see. A command that needs values ends in "..." and asks for them in a form. On macOS this menu is not shown; use Search Commands (Cmd+K).
+On Linux, Windows, Android and in a browser, the Commands menu lists every command in the engine's catalogue by title, in groups (Depth, Masks, Models and so on), the same commands agents see. A command that needs values ends in "..." and asks for them in a form. On macOS this menu is not shown; use Search Commands (Cmd+K).
 
 ## Related
 

@@ -2,6 +2,8 @@ import json
 import os
 import sys
 
+import engine_start
+
 PORT_NAME = "engine.port"
 KEPT_PORT_NAME = "window.port"
 
@@ -167,6 +169,7 @@ def port_taken(host: str, port: int) -> bool:
 
 
 def main() -> int:
+    engine_start.prepare()
     if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
         return run_cli(sys.argv[1:])
     if len(sys.argv) > 1 and sys.argv[1] in ("--help", "-h", "--version"):
@@ -192,6 +195,8 @@ def main() -> int:
         return cannot_start(f"{err} Close that copy first, or start this one with --user-data-dir naming another folder.", 2)
     except OSError as err:
         return cannot_start(unwritable.format(data, err.strerror or err), 4)
+    runtime.start_logging(data, "starting")
+    starting = engine_start.watch_start("formdepth")
     port = int(os.environ.get("FORMDEPTH_PORT", "0") or 0)
     host = os.environ.get("FORMDEPTH_HOST", "127.0.0.1")
     if port and port_taken(host, port):
@@ -221,6 +226,7 @@ def main() -> int:
         print("[formdepth] warning: FORMDEPTH_HOST=%s makes the engine listen beyond this computer; it answers only requests whose Host is 127.0.0.1 or localhost" % host, file=sys.stderr, flush=True)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host=host, port=port, log_level="info"))
     announce_port(server, data, reuse)
+    starting.set()
     try:
         server.run()
     finally:

@@ -11,8 +11,10 @@
 .ui-topbar-end:empty { display: none; }
 .ui-menu-wrap { position: relative; display: flex; min-width: 0; }
 .ui-menubar { display: flex; align-items: center; gap: var(--space-hair); min-width: 0; }
-.ui-menubar-item { flex: none; height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); cursor: pointer; }
-.ui-menubar-item:hover, .ui-menubar-item:focus-visible, .ui-menubar-item[aria-expanded="true"] { outline: none; background: var(--bg-hover); color: var(--text-primary); }
+.ui-menubar-btn { flex: none; height: var(--ctl-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-12); cursor: default; }
+.ui-menubar-btn[hidden] { display: none; }
+.ui-menubar-btn:hover, .ui-menubar-btn:focus-visible, .ui-menubar-btn.is-open { outline: none; background: var(--bg-hover); color: var(--text-primary); }
+.is-menu-mnemonics .ui-menubar-btn::first-letter { text-decoration: underline; }
 .ui-caption { display: flex; align-items: center; height: 100%; }
 .ui-cap-btn { display: inline-grid; place-items: center; width: calc(var(--ctl-md) + var(--space-3)); height: 100%; padding: 0; border: 0; background: transparent; color: var(--text-secondary); cursor: default; }
 .ui-cap-btn:hover { background: var(--bg-hover); color: var(--text-primary); }

@@ -2,6 +2,36 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.11.0
+
+The window works the way the other Form apps do, the agent dock's tour shows only once, and one command starts the MCP server.
+
+### Added
+- The menu bar takes the keyboard on Linux and Windows: Alt goes to it, Alt with a letter opens that menu, F10 opens File, and typing jumps to a row.
+- The Commands menu is in groups (Depth, Masks, Models, Video and so on) that open beside it. In a narrow window, menus that do not fit are under More.
+- Preferences can be dragged by its title and opens where you left it. Up, Down, Home and End move through its sections, and a narrow window keeps the section list as icons.
+- Show Agent Dock Tour Again, in Preferences, Agents and in the Window menu.
+- Home's side panel: double-click its edge for the first width, or use the arrow keys on it.
+- `./formdepth run mcp` starts the MCP server, the same words in every Form app, and `./formdepth run mcp --check` says in one line how many tools it offers. `./formdepth mcp` still works.
+
+### Changed
+- The agent dock's tour comes by itself only the first time you open the dock. Done, Skip or closing the dock ends it for good, also after a restart or an update.
+- Every list you pick from (models, providers, sorting) is FormDepth's own, in the theme's colours, with a search field when it is long.
+- Preferences has the family's gear, at the end of the top bar.
+- The theme, the side panel's width and the other choices kept in the window stay when FormDepth starts on another port.
+- Home greets you, and has a button for your agent.
+
+### Fixed
+- Windows: two ways a start could hang are closed. The engine no longer asks a Windows service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormDepth. When a start takes longer than 30 seconds, the log says at which step.
+- Opening Preferences no longer reads your saved keys from the system keychain, so no password question comes up. A key is read only when it is used.
+
+For developers:
+
+- `backend/engine_start.py` is the family's start file. `agents/manifest.json` has `mcp.launch`, written by `./formdepth agents sync`.
+- `backend/app/core/key_index.py` answers key status from `keys.json` (names and last four characters); `backend/app/core/window_flags.py` keeps the tour's mark behind `/api/window/flags`; `src-tauri/src/window_store.rs` keeps the page's storage.
+- Menus are `popup.ts` and `menu-rows.ts`, lists `dropdown.ts`, in `frontend/src/ui`; `data-native` keeps a select as the system draws it.
+- The checks keep pip's downloads between runs.
+
 ## 0.10.0
 
 FormDepth comes to Android, gains a menu bar and its own titlebar, language model providers with an Assistant, and OpenCode, Grok Build and Ollama in the agent dock.
