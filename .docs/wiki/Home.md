@@ -2,7 +2,7 @@
 
 FormDepth is the Form family's depth app. It makes depth maps, masks and 3D from pictures and video on your own computer, with Depth Anything 3 and V2, Video Depth Anything, MoGe-2 and SAM 2.1, and hands the results to Blender, FormSculpt, FormVis and FormVFX. No model ships inside it: each downloads from its publisher when you ask, pinned to one revision and checked by SHA-256. A Python and FastAPI engine on 127.0.0.1 owns every project and runs every command; a vanilla TypeScript window shows the engine's state; a Tauri 2 shell wraps both as a desktop app; an Android shell carries the same engine and window to Android 14 devices. Agents drive the same command catalogue over MCP, and every change they ask for waits for you in the window.
 
-**Current version:** v0.11.0 · **Stack:** Python 3.12 and FastAPI (engine), TypeScript and Vite with no framework (window), Rust and Tauri 2 (desktop shell), Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser, from a checkout), Android (in testing)
+**Current version:** v0.11.1 · **Stack:** Python 3.12 and FastAPI (engine), TypeScript and Vite with no framework (window), Rust and Tauri 2 (desktop shell), Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser, from a checkout), Android (in testing)
 
 ## Status at a glance
 
