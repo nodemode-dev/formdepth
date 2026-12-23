@@ -1,4 +1,5 @@
 import { startApp } from './app';
+import { hideBrowserMenu } from './ui/browser-menu';
 import { bootScale } from './ui/ui-scale';
 import './ui/themes';
 import './ui/interface-size';
@@ -35,6 +36,7 @@ import { claimKey } from './io/api';
 import { startAndroid } from './ui/android';
 import { runCommand } from './ui/run';
 
+hideBrowserMenu();
 bootScale();
 startAndroid((path) => { void runCommand('project.add', { path }); });
 void claimKey().finally(startApp);

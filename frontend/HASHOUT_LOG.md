@@ -2,6 +2,13 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Right-click no longer opens the browser's menu · 0.11.1 (src/ui/browser-menu.ts, src/main.ts, public/splash.html, ../src-tauri/src/window_state.rs)
+
+- The window is a web page in a web view, so a right-click opened the browser's Back, Refresh, Save as and Print. `browser-menu.ts` is the family's module, unchanged, and `main.ts` calls it before anything is drawn. It listens on `document` as the event bubbles, so a control that handles its own right-click runs first.
+- The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches. The terminal is kept because xterm moves its text box under the pointer, so the menu there is Cut, Copy and Paste.
+- Android is skipped: a long press there selects text, and there is no browser menu.
+- The splash and the macOS crash page are pages of their own without the module, so each has the one line itself.
+
 ## Menus and lists as in FormVis · 0.11.0 (src/ui/popup.ts, src/ui/menu-rows.ts, src/ui/menubar.ts, src/ui/dropdown.ts, src/styles/popup.css, src/app.ts, index.html; src/styles/menu.css removed)
 
 The bar had one shared drop-down element with no submenus, Alt or F10. `popup.ts` is FormVis's `PopupMenu` and `MenuBar` as FormMark carries them, with this window's classes: a card for each menu in the overlay root, at most 75% of the window tall and never over the bar, rows that scroll inside it with the fade and the pill, submenus that turn left at the edge, a tick column in every row, and Alt, Alt with a letter, F10, arrows, Home, End, typed letters and Escape. Menus that do not fit fold into More. `MENUS` keeps its shape and still feeds the macOS bar (a submenu is laid flat there). The Commands menu, 46 rows in one list, is grouped by the first word of the command name; the Install commands are one submenu.

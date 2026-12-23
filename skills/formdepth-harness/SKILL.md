@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormD
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.11.0"
+  pack-version: "0.11.1"
   audience: developer agent
 ---
 

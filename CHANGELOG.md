@@ -2,6 +2,17 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.11.1
+
+A small fix: right-click no longer brings up the browser's menu.
+
+### Fixed
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste.
+
+For developers:
+
+- `frontend/src/ui/browser-menu.ts` is the family's shared file, called first in `main.ts`.
+
 ## 0.11.0
 
 The window works the way the other Form apps do, the agent dock's tour shows only once, and one command starts the MCP server.
