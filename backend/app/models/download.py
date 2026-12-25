@@ -1,5 +1,7 @@
 import hashlib
 import os
+import re
+import shutil
 import threading
 import time
 import urllib.error
@@ -81,6 +83,14 @@ def _fetch(model: Model, file: File, stop: threading.Event, report) -> None:
     store.mark_verified(model, file.path)
 
 
+def _drop_old_revisions(model: Model) -> None:
+    current = store.folder(model)
+    for other in current.parent.iterdir():
+        # Deletes a whole folder: only ever one named like a Hub commit, never a link.
+        if other.name != current.name and re.fullmatch(r"[0-9a-f]{40}", other.name) and other.is_dir() and not other.is_symlink():
+            shutil.rmtree(other, ignore_errors=True)
+
+
 def _work(model: Model, stop: threading.Event) -> None:
     base = 0
     last = {"t": 0.0}
@@ -95,6 +105,7 @@ def _work(model: Model, stop: threading.Event) -> None:
         for file in model.files:
             _fetch(model, file, stop, report)
             base += file.size
+        _drop_old_revisions(model)
         _publish(model, "installed", have=model.size)
     except Cancelled:
         _publish(model, "cancelled", have=store.have(model))
