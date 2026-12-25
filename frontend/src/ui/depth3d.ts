@@ -69,7 +69,7 @@ let sideHost: HTMLElement | null = null;
 export function on3dMounted(fn: (side: HTMLElement) => void): void { if (sideHost) fn(sideHost); else mounted.push(fn); }
 
 async function pixels(blob: Blob, w: number, h: number): Promise<Uint8ClampedArray> {
-  const bmp = await createImageBitmap(blob);
+  const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
   const c = new OffscreenCanvas(w, h);
   const g = c.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D;
   g.drawImage(bmp, 0, 0, w, h);
