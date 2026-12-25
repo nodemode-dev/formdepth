@@ -133,7 +133,7 @@ onShellMounted(({ hosts }) => {
       running = false;
       const missed = Array.isArray(msg.failed) ? msg.failed.length : 0;
       if (s === 'failed') { setText(status, 'Failed'); noticeError(new Error(String(msg.error ?? 'The run failed.'))); }
-      else setText(status, s === 'stopped' ? `Stopped after ${done}` : `Done: ${done} of ${total}${missed ? `, ${missed} not done` : ''}`);
+      else setText(status, s === 'stopped' ? `Stopped after ${done}` : missed ? `${missed} of ${total} failed` : `Done: ${done} of ${total}`);
     }
     paintButtons();
   });
