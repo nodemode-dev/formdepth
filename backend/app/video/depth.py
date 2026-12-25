@@ -53,7 +53,6 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
     folder = store.item_dir(item_id) / "results" / rid.replace("@", "-")
     work = folder / "work"
     shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
     started = time.monotonic()
     low, high = float("inf"), float("-inf")
     kind = ""
@@ -68,6 +67,7 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
         whole = vda_runner.infer(model, paths, size, float(entry.get("fps") or 25))
         temporal = 0.0
     try:
+        work.mkdir(parents=True)
         for n, index in enumerate(range(first, last + 1)):
             if stop.is_set():
                 raise Stopped()
