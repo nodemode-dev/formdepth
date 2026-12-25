@@ -41,7 +41,7 @@ def probe(doc, path: str) -> dict:
 @command(
     "video.export",
     "Export Depth Video",
-    "Write a video result out of the project: mp4 (a depth video through FFmpeg, grey or through a colour map), png16 or png8 (one numbered picture per frame) or exr (the raw numbers per frame), with the same adjustments depth.develop takes.",
+    "Write a video result out of the project: mp4 (a depth video through FFmpeg, grey or through a colour map), png16 or png8 (one numbered picture per frame) or exr (float values per frame rebuilt from the 16-bit sequence and cut to the run's range, metres for metric models), with the same adjustments depth.develop takes for every kind but exr.",
     params=(
         Param("item", "string", "The video item's id from project.list.", True, 20),
         Param("result", "string", "The video result's id (model@size).", True, 80),

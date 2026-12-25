@@ -26,6 +26,8 @@ Files are named after the picture, in the run's folder inside the project.
 
 Developed files go into the map's developed folder, and the colour-map set into a maps folder inside it. A normal map is written beside the developed files. Masks are kept in the project beside the results.
 
+A video's EXR frames, from Video's Export, are not the model's own numbers: they are float values rebuilt from the run's 16-bit sequence, after Steadying, and cut to the one range of the whole run (metres for metric models, relative values otherwise).
+
 ## Exports
 
 | From | Formats | Where, at first |

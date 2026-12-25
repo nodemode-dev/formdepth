@@ -23,7 +23,7 @@ const KINDS: Array<[string, string, string]> = [
   ['mp4', 'MP4', 'A depth video through FFmpeg, grey or through the colour map'],
   ['png16', 'PNG 16', 'One 16-bit picture per frame, 0 to 65535'],
   ['png8', 'PNG 8', 'One 8-bit picture per frame'],
-  ['exr', 'EXR', 'The model\'s own values per frame, metres for metric models'],
+  ['exr', 'EXR', 'Float frames rebuilt from the 16-bit sequence, cut to the run\'s range; metres for metric models'],
 ];
 
 const EXPORT = `<div class="st-stack">
