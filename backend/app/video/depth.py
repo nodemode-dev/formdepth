@@ -57,6 +57,7 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
     low, high = float("inf"), float("-inf")
     kind = ""
     previous = None
+    guessed = False
     whole = None
     if model.extra.get("video"):
         from app.video import vda_runner
@@ -79,6 +80,7 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
                 clean(result)
                 values = result.values
                 kind = result.kind
+                guessed = bool(result.extra.get("focalGuessed")) and "camera" not in result.extra
             if previous is not None and whole is None and (temporal > 0 or kind != METRES):
                 values = _align(values, previous)
                 if temporal > 0:
@@ -122,5 +124,6 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
         "preview": str(seq / PATTERN8),
         "seconds": round(time.monotonic() - started, 3),
         "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        **({"extra": {"focalGuessed": True}} if guessed else {}),
     }
     return store.add_result(item_id, record)

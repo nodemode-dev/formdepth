@@ -41,7 +41,8 @@ const ROW = `<button class="ui-side-result" type="button" role="option" aria-sel
 
 function fill(node: HTMLElement, r: DepthResultEntry, on: boolean): void {
   setText(q(node, '.ui-side-result-name'), modelStore.find(r.model)?.title ?? r.model);
-  const unit = r.unit === 'metres' ? `${r.low.toFixed(2)} to ${r.high.toFixed(2)} m` : 'relative';
+  const guessed = r.extra?.focalGuessed && !r.extra.camera ? ' (focal length guessed)' : '';
+  const unit = r.unit === 'metres' ? `${r.low.toFixed(2)} to ${r.high.toFixed(2)} m${guessed}` : 'relative';
   setText(q(node, '.ui-side-result-meta'), `${r.inputSize} px · ${r.seconds.toFixed(1)} s · ${unit} · ${Object.keys(r.files).length} files`);
   setClass(node, 'is-selected', on);
   setAttr(node, 'aria-selected', String(on));
