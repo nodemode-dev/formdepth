@@ -44,14 +44,18 @@ class Project:
 
     def load(self) -> None:
         path = self.folder / FILE_NAME
+        self.damaged, self.locked = "", False
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             self.damaged = next((p.name for p in self.folder.glob(FILE_NAME + aside.SUFFIX + "*")), "")
             return
-        except (OSError, ValueError):
+        except OSError:
+            self.damaged, self.locked = FILE_NAME, True
+            return
+        except ValueError:
             data = None
-        if not isinstance(data, dict) or data.get("format") != FORMAT:
+        if not isinstance(data, dict) or data.get("format") != FORMAT or not isinstance(data.get("items", []), list):
             kept = aside.keep(path)
             self.damaged, self.locked = kept or FILE_NAME, kept is None
             return
@@ -74,9 +78,20 @@ class Project:
             return str(self.folder / "items" / Path(*tail.split("/")))
         return value
 
-    def _save(self) -> None:
+    def retry(self) -> None:
+        with self.lock:
+            if not self.locked:
+                return
+            self.load()
+            if not self.locked:
+                events.publish({"type": "project", "revision": self.revision})
+
+    def _writable(self) -> None:
         if self.locked:
-            raise ProjectError("%s could not be read or set aside, so nothing is written over it. Close whatever holds it and restart FormDepth." % FILE_NAME)
+            raise ProjectError("%s could not be read, so nothing is saved over it. Close whatever holds it and try again." % FILE_NAME)
+
+    def _save(self) -> None:
+        self._writable()
         self.revision += 1
         body = {"format": FORMAT, "version": 1, "revision": self.revision, "next": self.next_id, "nextMask": self.next_mask, "items": self.items, "results": self.results, "masks": self.masks}
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -107,6 +122,7 @@ class Project:
         from app.depth import images
 
         with self.lock:
+            self._writable()
             if len(self.items) >= MAX_ITEMS:
                 raise ProjectError("A project holds up to %d pictures. Remove some first." % MAX_ITEMS)
             while self.item_dir("i%d" % self.next_id).exists():
@@ -253,4 +269,7 @@ def project() -> Project:
     with _project_lock:
         if _project["value"] is None:
             _project["value"] = Project(config.data_dir() / "project")
-        return _project["value"]
+        found = _project["value"]
+    if found.locked:
+        found.retry()
+    return found
