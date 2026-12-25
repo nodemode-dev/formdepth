@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 
 from app.depth import service
-from app.depth.result import DISPARITY
+from app.depth.result import DISPARITY, METRES
 from app.project.store import project
 from app.video import frames
 
@@ -79,9 +79,10 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
             clean(result)
             values = result.values
             kind = result.kind
-        if previous is not None and temporal > 0:
+        if previous is not None and whole is None and (temporal > 0 or kind != METRES):
             values = _align(values, previous)
-            values = (1.0 - temporal) * values + temporal * previous
+            if temporal > 0:
+                values = (1.0 - temporal) * values + temporal * previous
         previous = values
         low = min(low, float(np.percentile(values, 0.5)))
         high = max(high, float(np.percentile(values, 99.5)))
