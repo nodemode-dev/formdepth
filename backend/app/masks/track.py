@@ -187,8 +187,12 @@ def _run(job: dict) -> None:
         model = catalogue.find(job["model"]) if job["model"] else None
         how = _with_torch(job, model, seed, work, shape, report) if model is not None else _with_onnx(job, seed, work, shape, report)
         record = store_.mask(job["item"], job["mask"])
-        shutil.rmtree(folder, ignore_errors=True)
+        earlier = folder.with_name("track.old")
+        shutil.rmtree(earlier, ignore_errors=True)
+        if folder.exists():
+            os.replace(folder, earlier)
         os.replace(work, folder)
+        shutil.rmtree(earlier, ignore_errors=True)
         record["track"] = {"first": job["first"], "last": job["last"], "start": job["start"], "how": how, "model": job["model"] or job["imageModel"],
                            "pattern": str(folder / ALPHA), "raw": str(folder / RAW), "seconds": round(time.monotonic() - started, 2), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
         store_.put_mask(job["item"], record)
