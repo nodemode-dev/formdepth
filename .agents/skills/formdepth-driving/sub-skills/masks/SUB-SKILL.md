@@ -28,7 +28,7 @@ Without a video model, `mask.track` still works by masking each frame again from
 
 ## Following a mask through a video
 
-`formdepth_mask_track {item, mask, first, last}` follows a video mask from the frame it was drawn on through `first` to `last` (at most 600 frames; the range must hold the drawn frame). It answers at once; poll `formdepth_mask_status`, no more than every few seconds, until `running` is null, then read the mask's `track` in `formdepth_project_list`. About 3 seconds a frame on a CPU: say how long before a long range. `formdepth_mask_stop` keeps the frames done so far. Redoing the mask deletes its track.
+`formdepth_mask_track {item, mask, first, last}` follows a video mask from the frame it was drawn on through `first` to `last` (at most 600 frames; the range must hold the drawn frame). It answers at once; poll `formdepth_mask_status`, no more than every few seconds, until `running` is null, then read the mask's `track` in `formdepth_project_list`. About 3 seconds a frame on a CPU: say how long before a long range. `formdepth_mask_stop` discards the unfinished track and keeps an earlier one, which a new track replaces only when it finishes. Redoing the mask deletes its track.
 
 ## Using a mask
 

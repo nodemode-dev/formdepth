@@ -113,7 +113,7 @@ def track_mask(doc, item: str, mask: str, first: int = 0, last: int = -1, model:
         raise CommandError(str(exc))
 
 
-@command("mask.stop", "Stop Following Mask", "Stop the mask being followed through a video after the frame it is on; the frames done so far are kept.", unlocked=True)
+@command("mask.stop", "Stop Following Mask", "Stop the mask being followed through a video after the frame it is on; the unfinished track is discarded and an earlier one is kept.", unlocked=True)
 def stop_track(doc) -> dict:
     from app.masks import track
 
