@@ -73,7 +73,7 @@ Developed files go in the map's `developed` folder, beside the run's own files; 
 
 ## Library
 
-A grid of the project's pictures and videos. All, Pictures and Videos narrow it; type in the filter to match names; sort by the order added, name, size or number of depth maps; the Size slider sets the cards' width. Click a card to choose it, double-click or press Enter to open it in Depth (a picture) or Video (a video). The bin on a card removes it from the project.
+A grid of the project's pictures and videos. All, Pictures and Videos narrow it; type in the filter to match names; sort by the order added, name, size or number of depth maps; the Size slider sets the cards' width. Click a card to choose it, double-click or press Enter to open it in Depth (a picture) or Video (a video). The bin on a card removes it from the project. Here and in the filmstrip, FormDepth asks first when it has depth maps or masks, because they are deleted with it and cannot be brought back.
 
 ## Video
 
