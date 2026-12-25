@@ -3,6 +3,7 @@ import { catalogue, type CatalogueCommand } from '../io/catalogue';
 import { showAnswer } from './answer';
 import { noticeError } from './notice';
 import { ParamForm } from './param-form';
+import { askClearProject } from './remove-item';
 
 export async function runCommand(name: string, params: Record<string, unknown> = {}): Promise<boolean> {
   try {
@@ -27,6 +28,7 @@ export async function redo(): Promise<void> {
 let form: ParamForm | null = null;
 
 export function invoke(cmd: CatalogueCommand): void {
+  if (cmd.name === 'project.clear') { askClearProject(() => { void runCommand(cmd.name); }); return; }
   if (!cmd.params.length) { void runCommand(cmd.name); return; }
   form ??= new ParamForm(runCommand);
   form.show(cmd);

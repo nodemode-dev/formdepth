@@ -28,6 +28,36 @@ class RemoveDialog extends Dialog {
   }
 }
 
+class ClearDialog extends Dialog {
+  private readonly cancel = el<HTMLButtonElement>('<button class="ui-btn" type="button">Cancel</button>');
+  private run: () => void = () => undefined;
+
+  constructor() {
+    super('Clear Project');
+    const yes = el<HTMLButtonElement>('<button class="ui-btn ui-btn-danger" type="button">Remove everything</button>');
+    this.cancel.addEventListener('click', () => this.close());
+    yes.addEventListener('click', () => { this.close(); this.run(); });
+    this.body.append(el('<p class="ui-note">Remove every picture and video from the project? All depth maps and masks, with every file made from them, will be deleted. This cannot be undone. Your original files elsewhere are not touched.</p>'));
+    this.foot.append(this.cancel, yes);
+  }
+
+  ask(run: () => void): void {
+    this.run = run;
+    this.open(this.cancel);
+  }
+}
+
+let clearing: ClearDialog | null = null;
+
+export function askClearProject(run: () => void): void {
+  const made = projectStore.snapshot.items.some((i) => projectStore.results(i.id).length || projectStore.masks(i.id).length);
+  if (!made) { run(); return; }
+  window.setTimeout(() => {
+    clearing ??= new ClearDialog();
+    clearing.ask(run);
+  }, 0);
+}
+
 let dialog: RemoveDialog | null = null;
 
 export function askRemoveItem(id: string): void {
