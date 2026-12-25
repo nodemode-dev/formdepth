@@ -124,13 +124,16 @@ onShellMounted(({ hosts }) => {
     const s = String(msg.status ?? '');
     const done = Number(msg.done ?? 0);
     const total = Number(msg.total ?? 0);
-    if (s === 'queued' || s === 'running' || s === 'item' || s === 'item_failed') {
+    if (s === 'queued' || s === 'running' || s === 'item' || s === 'item_failed' || s === 'frame') {
       running = true;
-      setText(status, total > 1 ? `Picture ${Math.min(done + 1, total)} of ${total}` : 'Working');
+      if (s === 'frame') setText(status, `Frame ${Number(msg.frame ?? 0)} of ${Number(msg.frames ?? 1)}`);
+      else setText(status, total > 1 ? `Picture ${Math.min(done + 1, total)} of ${total}` : 'Working');
+      if (s === 'item_failed') noticeError(new Error(String(msg.error ?? 'That picture was not done.')));
     } else {
       running = false;
+      const missed = Array.isArray(msg.failed) ? msg.failed.length : 0;
       if (s === 'failed') { setText(status, 'Failed'); noticeError(new Error(String(msg.error ?? 'The run failed.'))); }
-      else setText(status, s === 'stopped' ? `Stopped after ${done}` : `Done: ${done} of ${total}`);
+      else setText(status, s === 'stopped' ? `Stopped after ${done}` : `Done: ${done} of ${total}${missed ? `, ${missed} not done` : ''}`);
     }
     paintButtons();
   });
