@@ -44,7 +44,7 @@ A model whose runtime is missing still downloads; its card says it needs PyTorch
 
 ## Workspace
 
-Drop pictures (PNG, JPEG, WebP, BMP, TIFF) or videos (MP4, MOV, M4V, WebM, MKV, AVI) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps. A video's frames are read once as it is added, which takes a few seconds per minute; video needs FFmpeg on your computer (the FFmpeg card on the Models page says whether it is found and how to install it).
+Drop pictures (PNG, JPEG, WebP, BMP, TIFF) or videos (MP4, MOV, M4V, WebM, MKV, AVI) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps. A picture can be up to 200 MB and a video up to 8 GB. A video's frames are read once as it is added, which takes a few seconds per minute; video needs FFmpeg on your computer (the FFmpeg card on the Models page says whether it is found and how to install it). If the project's own list (`project.json`) cannot be read, FormDepth says so and keeps the old file beside it as `project.json.unreadable`; your pictures and maps stay in the project folder.
 
 Every module's side columns are made of sections. Click a section's heading to fold it, Alt-click to keep only that one open, and drag a heading to put the sections in another order; FormDepth remembers both. A slider takes a drag (hold Shift for fine steps), the arrow keys, or a typed number in its box; double-click its track to put it back.
 

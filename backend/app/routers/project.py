@@ -1,3 +1,4 @@
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -5,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 
-from app.project.store import MAX_BYTES, ProjectError, project
+from app.project.store import ProjectError, project, upload_cap
 
 router = APIRouter(tags=["project"])
 TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".bmp": "image/bmp", ".tif": "image/tiff", ".tiff": "image/tiff"}
@@ -21,18 +22,28 @@ async def upload(request: Request) -> dict:
     name = unquote(request.headers.get("x-file-name", "")).strip()
     if not name:
         raise HTTPException(status_code=422, detail="A dropped picture needs its file name in X-File-Name.")
+    cap = upload_cap(name)
+    too_large = "%s is larger than %d MB." % (name, cap >> 20)
     size = request.headers.get("content-length", "")
-    if size.isdigit() and int(size) > MAX_BYTES:
-        raise HTTPException(status_code=413, detail="%s is larger than %d MB." % (name, MAX_BYTES >> 20))
-    data = bytearray()
-    async for chunk in request.stream():
-        data += chunk
-        if len(data) > MAX_BYTES:
-            raise HTTPException(status_code=413, detail="%s is larger than %d MB." % (name, MAX_BYTES >> 20))
+    if size.isdigit() and int(size) > cap:
+        raise HTTPException(status_code=413, detail=too_large)
+    store = project()
     try:
-        return {"item": await run_in_threadpool(project().add_bytes, name, bytes(data))}
+        store.folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".upload-", dir=store.folder) as holding:
+            upload_path = Path(holding) / "upload"
+            got = 0
+            with open(upload_path, "wb") as out:
+                async for chunk in request.stream():
+                    got += len(chunk)
+                    if got > cap:
+                        raise HTTPException(status_code=413, detail=too_large)
+                    await run_in_threadpool(out.write, chunk)
+            return {"item": await run_in_threadpool(store.add_file, name, upload_path)}
     except ProjectError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    except OSError as exc:
+        raise HTTPException(status_code=507, detail="%s could not be saved (%s)." % (name, exc.strerror or type(exc).__name__))
 
 
 def _file(path: Path) -> FileResponse:

@@ -4,7 +4,7 @@ import os
 import threading
 from pathlib import Path
 
-from app.core import config
+from app.core import aside, config
 from app.doc import events
 
 FILE_NAME = "notes.json"
@@ -22,14 +22,18 @@ class Document:
         self.next_id = 1
         self.undo_stack: list[tuple[str, list[dict], list[dict]]] = []
         self.redo_stack: list[tuple[str, list[dict], list[dict]]] = []
+        self.locked = False
         self.load()
 
     def load(self) -> None:
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except FileNotFoundError:
             return
+        except (OSError, ValueError):
+            data = None
         if not isinstance(data, dict) or data.get("format") != FORMAT:
+            self.locked = aside.keep(self.path) is None
             return
         notes = data.get("notes")
         if isinstance(notes, list):
@@ -54,6 +58,8 @@ class Document:
         os.replace(part, path)
 
     def save(self) -> None:
+        if self.locked:
+            raise OSError("%s could not be read or set aside, so nothing is written over it." % self.path.name)
         self._write(self.path, {"format": FORMAT, "version": 1, "revision": self.revision, "next": self.next_id, "notes": self.notes})
         self._write(self.history_path(), {"revision": self.revision, "undo": self.undo_stack, "redo": self.redo_stack})
 
