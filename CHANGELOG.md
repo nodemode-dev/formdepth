@@ -2,6 +2,40 @@
 
 Every release of FormDepth, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers.
 
+## 0.11.2
+
+25 December 2026. Your depth maps, masks and project file are kept with more care, and video depth, exported 3D and metres are right in more cases.
+
+### Added
+- Depth maps says "focal length guessed" beside the metres of Depth Anything 3 Metric Large when the file does not say its focal length, as with screenshots and videos. A 26 mm lens is assumed then, and every distance can be off by the same factor.
+- A narrow Black point and White point range looks stepped on the stage. Adjust now says that this is only the 8-bit preview and that the written files are not stepped.
+
+### Changed
+- Stop, while a mask is followed through a video, discards the unfinished track and keeps the earlier one. Before, following a mask again deleted the earlier track first.
+- Video's Export says what its EXR frames hold: float values rebuilt from the run's 16-bit sequence and cut to its range, not the model's own numbers. The files are the same as before.
+
+### Fixed
+- Removing a picture or video that has depth maps or masks asks first and says that it cannot be undone, and so does clearing a project that has any. Before, one click deleted everything made from it.
+- A damaged project file is kept as `project.json.unreadable` and FormDepth says so. Before, the Library was empty without a word, and the next change wrote over the file.
+- A project file that cannot be read for a moment, because another program holds it, is left alone, and the project comes back by itself.
+- Videos up to 8 GB can be dropped on the window or chosen. Before, everything over 200 MB was refused.
+- Video depth with Steadying at 0 no longer flickers: each frame's scale is still matched to the one before.
+- A video depth run that fails no longer leaves its working files, often gigabytes, in the project.
+- GLB, PLY and OBJ files have the right normals when Adjust or Near is white changed the shape. Before, they could be lit from the wrong side.
+- A video started in the Depth module counts its frames until it is done. Before, the bar said it was done after the first one.
+- When a picture in a batch fails, the reason is shown and the bar says how many failed.
+- Develop with Grey chosen writes a grey Colour PNG. Before, it used another colour map.
+- Grey works in the run bar's Colour PNG, in a video's MP4 through the colour map and in 3D coloured by the map. Before, FormDepth answered that there is no colour map gray.
+- The 3D module turns a photo the way its depth map is turned, in every web view.
+- When a model moves to a newer revision, the older files are removed once the new ones are downloaded and checked.
+
+For developers:
+
+- `GET /api/project` has `damaged`: empty, the name of the file that was kept, or `project.json` while it cannot be read. `backend/app/core/aside.py` does the renaming.
+- `POST /api/project/items` streams to a temporary folder in the project; the limit follows the file's ending.
+- A video result made by Depth Anything 3 Metric Large has `extra.focalGuessed`.
+- The words of `mask.stop` and `video.export` changed; the driving pack follows.
+
 ## 0.11.1
 
 A small fix: right-click no longer brings up the browser's menu.
