@@ -2,6 +2,22 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Removing asks first when something was made · 0.11.2 (src/ui/remove-item.ts, src/ui/workspace.ts, src/ui/library.ts, src/ui/run.ts)
+
+The bin in the filmstrip and in the Library, and Clear Project, deleted depth maps and masks at once, and project changes are not undo steps. The question is in the window, not in the engine: an agent's `project.remove` already waits for the person's consent, and the command line keeps answering at once. A picture with no maps and no masks still goes with one click. Clear Project opens its dialog on the next tick, because the menu and the palette give the focus back as they close.
+
+## The window waits for a project file it cannot read · 0.11.2 (src/ui/project-store.ts)
+
+The engine reports `damaged`: the name of the file it kept, or `project.json` itself while it cannot read it. In the second case the window asks again every five seconds, since nothing else may ask while the Library is empty, and says when the project is back. Each state is told once.
+
+## Small truths in the Depth module · 0.11.2 (src/ui/run-bar.ts, src/ui/results-side.ts, src/ui/adjust-panel.ts, src/ui/develop-panel.ts, src/ui/depth3d.ts)
+
+- The run bar treats `frame` as running and counts frames, so a video started there no longer reads as done after one frame. A failed picture shows the engine's reason, and the last line is "1 of 5 failed": the longer sentence did not fit the bar's 120 px.
+- "(focal length guessed)" follows the metres when the result has `focalGuessed` and no camera of its own.
+- The stage tones an 8-bit preview, so a range under 0.1 shows steps the written files do not have. The Adjust panel says so in a line whose room is always kept, so the sections below do not move.
+- Develop always sends the colour map's name, grey included; the engine's own default is for callers that send none.
+- `depth3d.ts` decodes the picture with `imageOrientation: 'from-image'`, as the Depth viewer does, so the texture and the relief turn together whatever the web view's default is.
+
 ## Right-click no longer opens the browser's menu · 0.11.1 (src/ui/browser-menu.ts, src/main.ts, public/splash.html, ../src-tauri/src/window_state.rs)
 
 - The window is a web page in a web view, so a right-click opened the browser's Back, Refresh, Save as and Print. `browser-menu.ts` is the family's module, unchanged, and `main.ts` calls it before anything is drawn. It listens on `document` as the event bubbles, so a control that handles its own right-click runs first.
