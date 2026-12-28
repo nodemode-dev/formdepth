@@ -12,7 +12,7 @@ How changes are made to FormDepth: the laws in `CLAUDE.md`, the checks CI runs, 
 | No comments in code | Near-zero comments and no commented-out code. Why a thing is so goes into the `HASHOUT_LOG.md` beside the code (`frontend/`, `backend/`, `src-tauri/`, `setup/`, `android/`, `integrations/`), newest entry first, in the same commit |
 | No emoji, no long dashes | none in code, documents, commit messages or interface text |
 | Versions | `x.yy.z` with dots, bumped by hand at every version site in one commit ([[Releasing]]) |
-| Commits | author and committer `nodemode-ai <mackin@nodemode.ai>`, passed per commit; no attribution trailers. Style: `type(scope): lowercase sentence (x.y.z)` |
+| Commits | nodemode-ai's own work: author and committer `nodemode-ai <mackin@nodemode.ai>`, passed per commit. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No attribution trailers. Style: `type(scope): lowercase sentence (x.y.z)` |
 | Clean room | functional specs and public sources only; never another product's source, help text or artwork |
 | Licences | permissive dependencies pinned to an exact version, each with a `NOTICE.md` row; never GPL or AGPL in a build |
 | Planning documents | DEV_PLAN, BUILD_NOTES, TEST_PLAN and a root HASHOUT_LOG live in the planning sidecar, not in this tree |
@@ -37,7 +37,7 @@ Read `CLAUDE.md` before changing code; its laws bind people and agents alike. Th
 1. Branch from `main`: `feat/<topic>`, `fix/<topic>`, `docs/<topic>` or `chore/<topic>`.
 2. Make the change by hand. Add its `HASHOUT_LOG.md` entry. If a person can see it, update `docs/MANUAL.md`; if it changes a command, run `./formdepth agents sync`.
 3. Run what CI runs: `npm run typecheck` and `npm run build` in `frontend/`, the engine's self-check and tests, `./formdepth agents check`.
-4. Commit as nodemode-ai. The owner signs and pushes with `formpr` (or `fpush`), which opens the pull request.
+4. Commit under your own name and GitHub email (nodemode-ai's own work as nodemode-ai), and open the pull request from your fork. The owner signs and pushes nodemode-ai's work with `formpr` (or `fpush`), which opens its pull request.
 5. The pull request merges into main with a merge commit when CI passes. Never squash, never rebase-merge.
 
 ## Related
