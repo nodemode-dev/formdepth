@@ -2,6 +2,10 @@
 
 Why the window is the way it is. Newest entry first.
 
+## Vite 8.3.8 · 0.11.2 (package.json, package-lock.json)
+
+GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite.
+
 ## Removing asks first when something was made · 0.11.2 (src/ui/remove-item.ts, src/ui/workspace.ts, src/ui/library.ts, src/ui/run.ts)
 
 The bin in the filmstrip and in the Library, and Clear Project, deleted depth maps and masks at once, and project changes are not undo steps. The question is in the window, not in the engine: an agent's `project.remove` already waits for the person's consent, and the command line keeps answering at once. A picture with no maps and no masks still goes with one click. Clear Project opens its dialog on the next tick, because the menu and the palette give the focus back as they close.
