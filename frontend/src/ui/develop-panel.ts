@@ -67,7 +67,7 @@ onShellMounted(({ hosts }) => {
     if (!item || !result || !formats.length) { if (!formats.length) notice('Tick at least one file to write.'); return; }
     const colourMap = stored('formdepth.colourMap') ?? '';
     const params: Record<string, unknown> = { item, result, formats: formats.join(','), maps, ...adjustSettings() };
-    if (colourMap && colourMap !== 'gray') params.colour_map = colourMap;
+    if (colourMap) params.colour_map = colourMap;
     const cut = maskChoice(item);
     if (cut) Object.assign(params, cut);
     const through = cut ? ` through ${projectStore.masks(item).find((m) => m.id === cut.mask)?.name ?? cut.mask} (${cut.mask_mode})` : '';

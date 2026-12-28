@@ -1,10 +1,10 @@
 import { onShellMounted } from '../app';
-import { depthApi, type ProjectItem, type ProjectSnapshot } from '../io/depth-api';
+import type { ProjectItem, ProjectSnapshot } from '../io/depth-api';
 import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { registerModule, showModule } from './modules';
-import { noticeError } from './notice';
 import { projectStore } from './project-store';
+import { askRemoveItem } from './remove-item';
 import { Slider } from './slider';
 import { select, selectedItem, thumbnail } from './workspace';
 
@@ -98,7 +98,7 @@ onShellMounted(() => {
     const id = t.closest<HTMLElement>('.st-card')?.dataset.key;
     const item = id ? projectStore.item(id) : undefined;
     if (!item) return;
-    if (t.closest('.st-card-remove')) { void depthApi.removeItem(item.id).catch(noticeError); return; }
+    if (t.closest('.st-card-remove')) { askRemoveItem(item.id); return; }
     select(item.id);
     paint();
   });

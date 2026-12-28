@@ -43,8 +43,11 @@ onShellMounted(({ hosts }) => {
   const invert = el<HTMLLabelElement>('<label class="st-check"><input type="checkbox"><span>Invert (far is white)</span></label>');
   const box = invert.querySelector('input') as HTMLInputElement;
 
+  const narrow = el<HTMLParagraphElement>('<p class="st-note">Stepped here only: the stage is 8-bit, written files are not.</p>');
+
   const apply = (persist: boolean): void => {
     if (current.far - current.near < 0.01) current.far = Math.min(1, current.near + 0.01);
+    narrow.style.visibility = current.far - current.near < 0.1 ? 'visible' : 'hidden';
     view.setTone(current);
     for (const fn of listeners) fn({ ...current });
     if (persist) store(KEY, JSON.stringify(current));
@@ -65,6 +68,7 @@ onShellMounted(({ hosts }) => {
   box.checked = current.invert;
   box.addEventListener('change', () => { current.invert = box.checked; apply(true); });
   panel.body.appendChild(invert);
+  panel.body.appendChild(narrow);
   setAll = (next: DepthSettings): void => {
     current = { ...PLAIN, ...next };
     for (const [id, slider] of sliders) slider.set((current as unknown as Record<string, number>)[id]);

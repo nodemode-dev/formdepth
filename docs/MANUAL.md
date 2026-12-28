@@ -44,7 +44,7 @@ A model whose runtime is missing still downloads; its card says it needs PyTorch
 
 ## Workspace
 
-Drop pictures (PNG, JPEG, WebP, BMP, TIFF) or videos (MP4, MOV, M4V, WebM, MKV, AVI) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps. A video's frames are read once as it is added, which takes a few seconds per minute; video needs FFmpeg on your computer (the FFmpeg card on the Models page says whether it is found and how to install it).
+Drop pictures (PNG, JPEG, WebP, BMP, TIFF) or videos (MP4, MOV, M4V, WebM, MKV, AVI) anywhere on the window, or use Choose files (Ctrl+O, Cmd+O on a Mac) or Open a folder. FormDepth copies each into its project, so moving the original later does not lose its maps. A picture can be up to 200 MB and a video up to 8 GB. A video's frames are read once as it is added, which takes a few seconds per minute; video needs FFmpeg on your computer (the FFmpeg card on the Models page says whether it is found and how to install it). If the project's own list (`project.json`) is damaged, FormDepth says so and keeps the old file beside it as `project.json.unreadable`; your pictures and maps stay in the project folder. If the file cannot be read just then, because another program holds it, FormDepth leaves it alone, saves nothing over it and keeps trying.
 
 Every module's side columns are made of sections. Click a section's heading to fold it, Alt-click to keep only that one open, and drag a heading to put the sections in another order; FormDepth remembers both. A slider takes a drag (hold Shift for fine steps), the arrow keys, or a typed number in its box; double-click its track to put it back.
 
@@ -58,7 +58,7 @@ The module for one picture at a time.
 | Strip | the project's pictures and videos along the bottom with how many maps each has; click or use the arrow keys to choose one, the bin removes it from the project. Choosing a video opens Video |
 | Navigator | the whole picture small, the part on the stage outlined; click to move there |
 | Presets | twelve starting points: Plain, Clean relief, Stencil layers, Fog pass, Near subject, Background only, High contrast, and the Spectral, Turbo, Thermal, Terrain and Contours looks. Each sets the Adjust sliders and the colour map, which you can take further |
-| Depth maps | every map made for the chosen picture: its model, input size, time, unit and number of files; click one to show it |
+| Depth maps | every map made for the chosen picture: its model, input size, time, unit and number of files; click one to show it. "Focal length guessed" beside the metres of Depth Anything 3 Metric Large means the file did not say its focal length, which screenshots, many edited copies and all videos do not, so a 26 mm lens was assumed: the shape holds, but every distance can be too long or too short by the same factor |
 | Stage | the chosen picture and its depth map; scroll to zoom about the pointer, drag to move, double-click to fit. Under it: Depth, Picture, Wipe (drag the divider), Side or Normals (the map's normal map, once made in Geometry and links), the zoom, 1:1 and Fit |
 | Adjust | Smoothing (keeps edges), Near and Far (what becomes black and white), Gamma, Contrast, Brightness, Levels (steps, for stencils) and Invert. The stage, the histogram, the Video module and the 3D module all follow these at once; the reset tool puts them back |
 | Masks | Off, Click or Box. Click what to keep, Shift-click (or Alt-click) what to leave out, or drag a box in Box; the mask shows at once over the picture with its score. Escape or Clear forgets the clicks. Keep as mask saves it, Replace makes the selected mask again. Each mask has a name you can type over, its share of the picture and a bin; Grow, Feather and Invert change the selected one. Show depth: Whole, Subject or Background; with Subject or Background, Develop and 3D write only that part, and Fit stretches the depth range over it |
@@ -73,7 +73,7 @@ Developed files go in the map's `developed` folder, beside the run's own files; 
 
 ## Library
 
-A grid of the project's pictures and videos. All, Pictures and Videos narrow it; type in the filter to match names; sort by the order added, name, size or number of depth maps; the Size slider sets the cards' width. Click a card to choose it, double-click or press Enter to open it in Depth (a picture) or Video (a video). The bin on a card removes it from the project.
+A grid of the project's pictures and videos. All, Pictures and Videos narrow it; type in the filter to match names; sort by the order added, name, size or number of depth maps; the Size slider sets the cards' width. Click a card to choose it, double-click or press Enter to open it in Depth (a picture) or Video (a video). The bin on a card removes it from the project. Here and in the filmstrip, FormDepth asks first when it has depth maps or masks, because they are deleted with it and cannot be brought back.
 
 ## Video
 
@@ -130,6 +130,8 @@ The files, written beside each picture in the project and named after it:
 | `_depth_raw.exr` | the model's own numbers: metres for Metric Large and Nested, relative values otherwise |
 | `_depth_<map>.png` | the map through the chosen colour map |
 | `_alpha.png` | written beside files developed through a mask: the mask as a grey matte. Masked PNG and TIFF files are 0 outside it, EXR files hold no number (NaN) there, and colour files carry it as their transparency |
+
+A video's EXR frames, from Video's Export, are not the model's own numbers: they are float values rebuilt from the run's 16-bit sequence, after Steadying, and cut to the one range of the whole run (metres for metric models, relative values otherwise).
 
 A picture with no depth to measure (one flat colour) is refused with `flat_map` and the rest of a batch goes on.
 

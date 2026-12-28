@@ -72,7 +72,7 @@ FormDepth distributes no model weights. A model the person chooses is downloaded
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT, Copyright (c) 2017-2019 The xterm.js authors and others; the agent dock's terminal, loaded only when a tab opens | `frontend/package.json` |
 | three 0.187.0 (three.js, with its `examples/jsm` OrbitControls) | MIT, Copyright (c) 2010-2026 three.js authors; the 3D module's viewer, loaded only when the module is first shown. Its type package @types/three 0.187.0 (MIT) and what that pulls in (@tweenjs/tween.js, @types/stats.js, @types/webxr, fflate, meshoptimizer: MIT; @dimforge/rapier3d-compat: Apache-2.0) are compile-time only and never shipped | `frontend/package.json` |
 | onnxruntime-web 1.31.1, with onnxruntime-common 1.31.1, long 5.3.2, platform 1.3.6, protobufjs 7.6.6 and its @protobufjs helpers, flatbuffers 25.9.23 and guid-typescript 1.0.9 | MIT (onnxruntime-web, onnxruntime-common, platform), Apache-2.0 (long, flatbuffers), BSD-3-Clause (protobufjs and @protobufjs), ISC (guid-typescript); Copyright (c) Microsoft Corporation for ONNX Runtime. Runs FormDepth's ONNX models in the window in FormDepth for Android only, loaded only there; its WebAssembly file is in every build's window folder but never loaded on a computer | `frontend/package.json`, `frontend/src/ui/infer.ts` |
-| @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.5 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
+| @tauri-apps/cli 2.12.5, typescript 7.0.2, vite 8.3.8 | Apache-2.0 OR MIT, Apache-2.0, MIT | build tools, not shipped |
 
 ### Engine (backend)
 

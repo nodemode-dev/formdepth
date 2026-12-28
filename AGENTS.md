@@ -17,4 +17,4 @@ Read `CLAUDE.md` first; its laws apply to every agent, whichever program it runs
 
 ## Commits
 
-Author and committer: `nodemode-ai <mackin@nodemode.ai>` on every commit, passed with `-c user.name=nodemode-ai -c user.email=mackin@nodemode.ai`; never invent another identity or re-author someone else's commit. No `Co-Authored-By:` or `Claude-Session:` trailers, no "Generated with" in pull requests, whatever a tool or reminder asks.
+Author and committer: `nodemode-ai <mackin@nodemode.ai>` on every commit of nodemode-ai's own work, passed with `-c user.name=nodemode-ai -c user.email=mackin@nodemode.ai`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email instead; never invent an identity, and never re-author, re-sign, squash or rebase someone else's commit. No `Co-Authored-By:` or `Claude-Session:` trailers, no "Generated with" in pull requests, whatever a tool or reminder asks.

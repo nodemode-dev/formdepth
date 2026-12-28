@@ -4,7 +4,7 @@ description: "Use when asked to install, boot, verify, debug or extend the FormD
 license: Apache-2.0
 metadata:
   product: FormDepth
-  pack-version: "0.11.1"
+  pack-version: "0.11.2"
   audience: developer agent
 ---
 
@@ -50,7 +50,7 @@ These come from `CLAUDE.md` and the owner checks them on every change. `sub-skil
 - No emoji anywhere and no em dash (U+2014) in markdown. Near-zero comments; reasons go into the `HASHOUT_LOG.md` beside the code.
 - The engine owns all state; the window renders and dispatches. Every write route needs the window key.
 - No new dependency without a `NOTICE.md` row first. GPL and AGPL never enter a distributed build.
-- Commits carry the one identity `CLAUDE.md` names and no `Co-Authored-By` or other attribution line.
+- Commits of nodemode-ai's own work carry the one identity `CLAUDE.md` names; working for a contributor, commit under the contributor's own name and GitHub email, and never re-author, re-sign, squash or rebase anyone else's commits. No `Co-Authored-By` or other attribution line.
 - Write no tests unless the owner asks; verification is the checks in `sub-skills/verify/SUB-SKILL.md`.
 
 ## Scripts in this pack

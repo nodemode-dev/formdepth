@@ -10,7 +10,7 @@ The Depth module works on one picture at a time: you make its depth map, shape i
 | Strip | the project's pictures and videos along the bottom, with how many maps each has. Click or use the arrow keys to choose one; the bin removes it from the project. Choosing a video opens Video |
 | Navigator | the whole picture small, with the part on the stage outlined; click to move there |
 | Presets | twelve starting points: Plain, Clean relief, Stencil layers, Fog pass, Near subject, Background only, High contrast, Spectral, Turbo, Thermal, Terrain and Contours. Each sets the Adjust sliders and the colour map, which you can take further |
-| Depth maps | every map made for this picture: model, input size, time, unit and number of files. Click one to show it |
+| Depth maps | every map made for this picture: model, input size, time, unit and number of files. Click one to show it. "Focal length guessed" beside the metres of Depth Anything 3 Metric Large means the file did not say its focal length, so a 26 mm lens was assumed and every distance can be off by the same factor |
 | Stage | the picture and its map. Scroll to zoom about the pointer, drag to move, double-click to fit. Under it: Depth, Picture, Wipe (drag the divider), Side, Normals (once a normal map is made), the zoom, 1:1 and Fit |
 | Adjust | Smoothing (keeps edges), Near and Far (what becomes black and white), Gamma, Contrast, Brightness, Levels (steps, for stencils) and Invert. The stage, the histogram, Video and 3D all follow these at once; the reset tool puts them back |
 | Masks | the mask tool (below) |

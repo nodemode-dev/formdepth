@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 
 from app.depth import service
-from app.depth.result import DISPARITY
+from app.depth.result import DISPARITY, METRES
 from app.project.store import project
 from app.video import frames
 
@@ -53,11 +53,11 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
     folder = store.item_dir(item_id) / "results" / rid.replace("@", "-")
     work = folder / "work"
     shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
     started = time.monotonic()
     low, high = float("inf"), float("-inf")
     kind = ""
     previous = None
+    guessed = False
     whole = None
     if model.extra.get("video"):
         from app.video import vda_runner
@@ -67,41 +67,44 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
         paths = [frames.frame_path(store.item_dir(item_id), index) for index in range(first, last + 1)]
         whole = vda_runner.infer(model, paths, size, float(entry.get("fps") or 25))
         temporal = 0.0
-    for n, index in enumerate(range(first, last + 1)):
-        if stop.is_set():
-            shutil.rmtree(work, ignore_errors=True)
-            raise Stopped()
-        if whole is not None:
-            values = np.nan_to_num(whole[n], nan=0.0)
-            kind = DISPARITY
-        else:
-            result = service.estimate(model_id, frames.frame_path(store.item_dir(item_id), index), size)
-            clean(result)
-            values = result.values
-            kind = result.kind
-        if previous is not None and temporal > 0:
-            values = _align(values, previous)
-            values = (1.0 - temporal) * values + temporal * previous
-        previous = values
-        low = min(low, float(np.percentile(values, 0.5)))
-        high = max(high, float(np.percentile(values, 99.5)))
-        np.save(work / ("%06d.npy" % (index + 1)), values.astype(np.float16))
-        report(n + 1, last - first + 1)
-    if high - low <= 1e-6:
+    try:
+        work.mkdir(parents=True)
+        for n, index in enumerate(range(first, last + 1)):
+            if stop.is_set():
+                raise Stopped()
+            if whole is not None:
+                values = np.nan_to_num(whole[n], nan=0.0)
+                kind = DISPARITY
+            else:
+                result = service.estimate(model_id, frames.frame_path(store.item_dir(item_id), index), size)
+                clean(result)
+                values = result.values
+                kind = result.kind
+                guessed = bool(result.extra.get("focalGuessed")) and "camera" not in result.extra
+            if previous is not None and whole is None and (temporal > 0 or kind != METRES):
+                values = _align(values, previous)
+                if temporal > 0:
+                    values = (1.0 - temporal) * values + temporal * previous
+            previous = values
+            low = min(low, float(np.percentile(values, 0.5)))
+            high = max(high, float(np.percentile(values, 99.5)))
+            np.save(work / ("%06d.npy" % (index + 1)), values.astype(np.float16))
+            report(n + 1, last - first + 1)
+        if high - low <= 1e-6:
+            raise ValueError("flat_map: every frame of %s gave the same value." % entry["name"])
+        seq = folder / SEQ
+        shutil.rmtree(seq, ignore_errors=True)
+        seq.mkdir(parents=True)
+        near_high = kind == DISPARITY
+        for path in sorted(work.glob("*.npy")):
+            unit = np.clip((np.load(path).astype(np.float32) - low) / (high - low), 0.0, 1.0)
+            if near_high != near_white:
+                unit = 1.0 - unit
+            number = int(path.stem)
+            cv2.imwrite(str(seq / (PATTERN16 % number)), np.round(unit * 65535.0).astype(np.uint16))
+            cv2.imwrite(str(seq / (PATTERN8 % number)), np.round(unit * 255.0).astype(np.uint8))
+    finally:
         shutil.rmtree(work, ignore_errors=True)
-        raise ValueError("flat_map: every frame of %s gave the same value." % entry["name"])
-    seq = folder / SEQ
-    shutil.rmtree(seq, ignore_errors=True)
-    seq.mkdir(parents=True)
-    near_high = kind == DISPARITY
-    for path in sorted(work.glob("*.npy")):
-        unit = np.clip((np.load(path).astype(np.float32) - low) / (high - low), 0.0, 1.0)
-        if near_high != near_white:
-            unit = 1.0 - unit
-        number = int(path.stem)
-        cv2.imwrite(str(seq / (PATTERN16 % number)), np.round(unit * 65535.0).astype(np.uint16))
-        cv2.imwrite(str(seq / (PATTERN8 % number)), np.round(unit * 255.0).astype(np.uint8))
-    shutil.rmtree(work, ignore_errors=True)
     record = {
         "id": rid,
         "model": model_id,
@@ -121,5 +124,6 @@ def run(item_id: str, model_id: str, input_size: int | None, near_white: bool, t
         "preview": str(seq / PATTERN8),
         "seconds": round(time.monotonic() - started, 3),
         "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        **({"extra": {"focalGuessed": True}} if guessed else {}),
     }
     return store.add_result(item_id, record)

@@ -9,6 +9,7 @@ FAVOURITES = (
 )
 _lock = threading.Lock()
 _luts: dict = {}
+_twins: dict[str, str] = {}
 
 
 def _build() -> dict:
@@ -24,6 +25,7 @@ def _build() -> dict:
         lut = np.round(matplotlib.colormaps[name](ramp)[:, :3] * 255.0).astype(np.uint8)
         key = lut.tobytes()
         if key in seen:
+            _twins.update({name: seen[key], name + "_r": seen[key] + "_r"})
             continue
         seen[key] = name
         out[name] = lut
@@ -43,7 +45,8 @@ def names() -> list[str]:
 
 
 def lut(name: str):
-    table = luts().get(name)
+    known = luts()
+    table = known.get(_twins.get(name, name))
     if table is None:
         raise ValueError("There is no colour map %s. depth.colour_maps lists them." % name)
     return table

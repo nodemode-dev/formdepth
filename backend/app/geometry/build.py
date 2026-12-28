@@ -92,7 +92,7 @@ def make(item: str, result: str, options: Options) -> Made:
         elif metres is not None:
             normal_map = normals.from_depth(metres, cam, True)
         else:
-            normal_map = normals.from_depth(None, cam, False, normalise.unit(depth, True)[0], options.scale)
+            normal_map = normals.from_depth(None, cam, False, shaped, options.scale)
     rgb = picture.rgb if options.colour == "picture" else maps.apply(shaped, options.colour_map or "Spectral_r") if options.colour == "map" else None
     shape = relief.build(shaped, rgb, options.step, options.scale, options.edge, options.kind == "mesh", metres, picture.focal_px, cut.weight if cut is not None else None, cam if metres is not None else None, normal_map)
     if options.decimate:

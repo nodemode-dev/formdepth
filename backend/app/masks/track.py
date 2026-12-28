@@ -163,14 +163,16 @@ def _run(job: dict) -> None:
     from app.project.store import project
 
     store_ = project()
+    work = None
     try:
         record = store_.mask(job["item"], job["mask"])
         seed = cv2.imread(record["files"]["mask"], cv2.IMREAD_GRAYSCALE) > 0
         shape = Shape.of({k: record.get(k) for k in ("invert", "grow", "feather")})
         folder = store_.mask_dir(job["item"]) / job["mask"] / "track"
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        _write(folder, job["start"], seed, shape)
+        work = folder.with_name("track.part")
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True)
+        _write(work, job["start"], seed, shape)
         total = job["last"] - job["first"] + 1
         last_tick = {"t": 0.0}
 
@@ -183,8 +185,14 @@ def _run(job: dict) -> None:
         _publish(job, "running", frames=total)
         started = time.monotonic()
         model = catalogue.find(job["model"]) if job["model"] else None
-        how = _with_torch(job, model, seed, folder, shape, report) if model is not None else _with_onnx(job, seed, folder, shape, report)
+        how = _with_torch(job, model, seed, work, shape, report) if model is not None else _with_onnx(job, seed, work, shape, report)
         record = store_.mask(job["item"], job["mask"])
+        earlier = folder.with_name("track.old")
+        shutil.rmtree(earlier, ignore_errors=True)
+        if folder.exists():
+            os.replace(folder, earlier)
+        os.replace(work, folder)
+        shutil.rmtree(earlier, ignore_errors=True)
         record["track"] = {"first": job["first"], "last": job["last"], "start": job["start"], "how": how, "model": job["model"] or job["imageModel"],
                            "pattern": str(folder / ALPHA), "raw": str(folder / RAW), "seconds": round(time.monotonic() - started, 2), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
         store_.put_mask(job["item"], record)
@@ -194,6 +202,8 @@ def _run(job: dict) -> None:
     except Exception as exc:
         _publish(job, "failed", error="%s" % exc if isinstance(exc, (TrackError, ValueError)) else "%s: %s" % (type(exc).__name__, exc))
     finally:
+        if work is not None:
+            shutil.rmtree(work, ignore_errors=True)
         with _lock:
             _state["job"] = None
 

@@ -2,6 +2,39 @@
 
 Living record of decisions and removed context for the engine, newest first. Read before editing.
 
+## Metric Large's metres say when the focal length was guessed · 0.11.2 (app/depth/da3_runner.py, app/video/depth.py, app/geometry/camera.py)
+
+Depth Anything 3 Metric Large gives depth that becomes metres only through a focal length, and its network has no camera head (`da3metric-large.yaml` has no `cam_dec`), so there are no intrinsics of its own to use. The scale stays the EXIF focal length, or a 26 mm lens when there is none, and `extra.focalGuessed` tells which. A video's record had no `extra`, so it now carries `focalGuessed` as well. A result with `extra.camera` (MoGe-2) also sets `focalGuessed`, but there the model estimated the lens itself, so the window goes by both fields.
+
+## Only a damaged project file is set aside · 0.11.2 (app/core/aside.py, app/project/store.py, app/doc/document.py, app/routers/project.py)
+
+- `project.json` and `notes.json` that were read and do not parse, or have the wrong shape, are renamed to `.unreadable` (a number is added rather than overwriting an earlier one), because the next save would have replaced the only list of what is in `items/`. The index is not rebuilt from the folders.
+- A file that cannot be read (`OSError`) is a different case: the file may be sound and only held by another program. It stays where it is, the project is `locked`, every write is refused with the reason, and `project()` and `document()` read it again on each use. A successful retry publishes a `project` event. `snapshot()["damaged"]` is `project.json` while locked and the kept file's name after a rename.
+- `retry()` runs outside `_project_lock`: a thread that holds the project's own lock may call `project()`, and taking the two in the other order would stop both.
+- `_new` skips an item number whose folder exists, so a new picture never lands among the files of a project that could not be read.
+- A dropped file has the limit of its kind (`upload_cap`: 200 MB, video 8 GB) and is streamed into a temporary folder inside the project, then moved, so 8 GB never sits in memory and the move stays on one disk.
+
+## A mask's earlier track lives until the new one is in place · 0.11.2 (app/masks/track.py, app/cmd/commands/masks.py)
+
+Following a mask writes to `track.part`. On success the earlier `track` is moved to `track.old`, the new one takes its name, and only then is the old one deleted. Deleting first would lose both on Windows when a frame is open elsewhere. Stop and a failure discard `track.part`; keeping part of a track was the other choice, but its range would not match the frames, and exports trust the range.
+
+## Video depth: scales are matched at Steadying 0, and the work folder never stays · 0.11.2 (app/video/depth.py, app/video/export.py)
+
+- A relative model gives each frame its own scale, so `_align` always runs for one; only the leaning on the frame before follows the slider. Metric depth at 0 is left alone, since its frames share a unit already, and so is Video Depth Anything, which matches its frames itself.
+- `work/` is made when the first frame is written and removed in `finally`. It is the only place the raw frames exist, which is why a video's EXR is rebuilt from the 16-bit sequence and is cut at the run's 0.5 and 99.5 percentiles. The words in the window, the command, the manual and the driving pack now say so. Keeping the raw frames would cost two bytes a pixel for every frame.
+
+## Colour maps answer to every name matplotlib has · 0.11.2 (app/depth/colour.py)
+
+The list drops maps that look the same as one already in it, in alphabetical order, so `gist_gray` stayed and `gray`, the window's own name for Grey, was refused by everything that takes a colour map. `_twins` keeps the dropped names and `lut` follows it. The list itself is unchanged, so it still has 170 maps and a stored choice stays valid.
+
+## Normals come from the surface that is written · 0.11.2 (app/geometry/build.py)
+
+`normals.from_depth` gets `shaped`, the map after Near is white and Adjust, which is what `relief.build` raises. It used to get a near-is-white map without Adjust, so Invert, gamma or a far-is-white result gave normals of another surface. The metric branch already used one array for both.
+
+## A model's older revisions go once the new one is checked · 0.11.2 (app/models/download.py)
+
+The revision is part of a model's folder, so a new pin left the old files with nothing to count or remove them. They are deleted after the last file of the new revision has been verified, never before, and only folders named like a full commit hash that are not links.
+
 ## A key saved before the list of keys shows at once · 0.11.0 (app/core/key_index.py, app/services/keys.py)
 
 `adopt()` ran only when Preferences asked, and only while `keys.json` was absent, so a key saved by an earlier version read as missing until then, or for good when another key was used first. The first `summary()` of a run now adopts, and `adopt()` goes by the marker `.adopted` inside `keys.json`, merging the store's names under what the file already says. A keychain that refuses leaves no marker, so Preferences asks again. `keys.summary()` runs `ready()` first and reads as no key when the store cannot start.

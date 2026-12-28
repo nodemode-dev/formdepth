@@ -28,7 +28,7 @@ export interface DepthResultEntry {
   video?: boolean; first?: number; last?: number; fps?: number; temporal?: number;
   normals?: string; normalMap?: NormalMapRecord; extra?: { camera?: Camera; focalGuessed?: boolean; valid?: number };
 }
-export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; masks?: Record<string, MaskRecord[]>; folder: string }
+export interface ProjectSnapshot { revision: number; items: ProjectItem[]; results: Record<string, DepthResultEntry[]>; masks?: Record<string, MaskRecord[]>; folder: string; damaged?: string }
 export interface ColourMap { name: string; group: 'default' | 'full'; stops: string[] }
 export interface RuntimeReport {
   onnx: { present: boolean; version?: string; providers?: string[]; error?: string };

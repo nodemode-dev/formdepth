@@ -4,7 +4,7 @@ import os
 import threading
 from pathlib import Path
 
-from app.core import config
+from app.core import aside, config
 from app.doc import events
 
 FILE_NAME = "notes.json"
@@ -22,14 +22,22 @@ class Document:
         self.next_id = 1
         self.undo_stack: list[tuple[str, list[dict], list[dict]]] = []
         self.redo_stack: list[tuple[str, list[dict], list[dict]]] = []
+        self.locked = False
         self.load()
 
     def load(self) -> None:
+        self.locked = False
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except FileNotFoundError:
             return
+        except OSError:
+            self.locked = True
+            return
+        except ValueError:
+            data = None
         if not isinstance(data, dict) or data.get("format") != FORMAT:
+            self.locked = aside.keep(self.path) is None
             return
         notes = data.get("notes")
         if isinstance(notes, list):
@@ -53,7 +61,17 @@ class Document:
         part.write_text(json.dumps(body, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         os.replace(part, path)
 
+    def retry(self) -> None:
+        with self.lock:
+            if self.locked:
+                self.load()
+
+    def _writable(self) -> None:
+        if self.locked:
+            raise OSError("%s could not be read, so nothing is saved over it. Close whatever holds it and try again." % self.path.name)
+
     def save(self) -> None:
+        self._writable()
         self._write(self.path, {"format": FORMAT, "version": 1, "revision": self.revision, "next": self.next_id, "notes": self.notes})
         self._write(self.history_path(), {"revision": self.revision, "undo": self.undo_stack, "redo": self.redo_stack})
 
@@ -76,6 +94,8 @@ class Document:
             before = copy.deepcopy(self.notes)
             try:
                 result = work(self)
+                if self.notes != before:
+                    self._writable()
             except BaseException:
                 self.notes = before
                 raise
@@ -119,4 +139,7 @@ def document() -> Document:
     with _doc_lock:
         if _doc["value"] is None:
             _doc["value"] = Document(config.data_dir() / FILE_NAME)
-        return _doc["value"]
+        found = _doc["value"]
+    if found.locked:
+        found.retry()
+    return found

@@ -3,8 +3,8 @@ import { depthApi, type ProjectItem, type ProjectSnapshot } from '../io/depth-ap
 import { el, patchList, q, setAttr, setClass, setHidden, setText, store, stored } from './dom';
 import { icon } from './icons';
 import { registerModule } from './modules';
-import { noticeError } from './notice';
 import { projectStore } from './project-store';
+import { askRemoveItem } from './remove-item';
 import { Viewer } from './viewer';
 
 const SELECTED_KEY = 'formdepth.selectedItem';
@@ -139,7 +139,7 @@ onShellMounted(() => {
     const id = row?.dataset.key;
     if (!id) return;
     if (t.closest('.ui-ws-item-remove')) {
-      void depthApi.removeItem(id).catch(noticeError);
+      askRemoveItem(id);
       return;
     }
     select(id);
