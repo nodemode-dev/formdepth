@@ -173,6 +173,21 @@ FormDepth does not host Form extensions yet: it has no Extensions menu, and Form
 - **Desktop:** a Tauri 2 shell that starts the frozen engine beside the window.
 - **Network:** nothing on its own: no account, no telemetry, no update check. The one exception is a model you choose to download, fetched from its publisher at the pinned revision and checked against its SHA-256; a non-commercial model is never fetched before you accept its licence. The Assistant, when you turn it on, talks only to the provider you chose, and loading a provider's model list asks only that provider. The links to FormVFX, FormVis, FormSculpt and Blender talk only to apps on this computer.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formdepth/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formdepth/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formdepth/score.svg" alt="FormDepth's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormDepth compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formdepth](https://formai.tools/benchmarks/formdepth/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
